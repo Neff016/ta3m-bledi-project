@@ -101,14 +101,12 @@ function envoyerEmail(string $destinataire, string $nomDestinataire, string $suj
     return ['ok' => true];
 }
 
-// Email du code : $motif = 'reset' (mot de passe oublié) ou 'connexion' (se connecter sans mot de passe)
-function envoyerCodeReinitialisation(string $email, string $prenom, string $code, int $minutes, string $motif = 'reset'): array
+// Email du code « mot de passe oublié »
+function envoyerCodeReinitialisation(string $email, string $prenom, string $code, int $minutes): array
 {
     $p = htmlspecialchars($prenom, ENT_QUOTES, 'UTF-8');
-    $raison = $motif === 'connexion'
-        ? 'Voici votre code pour vous connecter à Taam Bledi sans mot de passe :'
-        : 'Vous avez demandé à réinitialiser votre mot de passe. Voici votre code :';
-    $sujet = $motif === 'connexion' ? 'Votre code de connexion Taam Bledi : ' : 'Votre code Taam Bledi : ';
+    $raison = 'Vous avez demandé à réinitialiser votre mot de passe. Voici votre code :';
+    $sujet = 'Votre code Taam Bledi : ';
     $html = <<<HTML
 <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;border:1px solid #e3e8e0;border-radius:12px;overflow:hidden">
   <div style="background:#2f5d3a;color:#fff;padding:18px 24px;font-size:20px;font-weight:bold">Taam Bledi</div>
@@ -129,7 +127,7 @@ HTML;
 // Crée un nouveau code et l'envoie par email.
 // Si l'email ne correspond à aucun compte actif, rien n'est envoyé mais on répond « ok »
 // (on ne révèle pas quels emails existent).
-function demanderCodeParEmail(UtilisateurController $utilisateurC, string $email, string $motif = 'reset'): array
+function demanderCodeParEmail(UtilisateurController $utilisateurC, string $email): array
 {
     $user = $utilisateurC->getByEmail($email);
     $code = $utilisateurC->creerCodeReinitialisation($email);
@@ -137,5 +135,57 @@ function demanderCodeParEmail(UtilisateurController $utilisateurC, string $email
         return ['ok' => true];
     }
     $_SESSION['reset_dernier_envoi'] = time();
-    return envoyerCodeReinitialisation($email, $user['prenom'], $code, UtilisateurController::CODE_DUREE_MINUTES, $motif);
+    return envoyerCodeReinitialisation($email, $user['prenom'], $code, UtilisateurController::CODE_DUREE_MINUTES);
+}
+
+// Gabarit commun des emails de sécurité
+function emailSecurite(string $prenom, string $titre, string $corpsHtml): string
+{
+    $p = htmlspecialchars($prenom, ENT_QUOTES, 'UTF-8');
+    $t = htmlspecialchars($titre, ENT_QUOTES, 'UTF-8');
+    return <<<HTML
+<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;border:1px solid #e3e8e0;border-radius:12px;overflow:hidden">
+  <div style="background:#2f5d3a;color:#fff;padding:18px 24px;font-size:20px;font-weight:bold">Taam Bledi · Sécurité</div>
+  <div style="padding:24px;color:#333">
+    <p>Bonjour {$p},</p>
+    <h2 style="font-size:18px;color:#2f5d3a">{$t}</h2>
+    {$corpsHtml}
+    <p style="color:#888;font-size:13px;margin-top:24px">Si ce n'était pas vous, changez tout de suite votre mot de passe
+      (« Mot de passe oublié » sur la page de connexion) et retirez l'appareil dans votre Centre de sécurité.</p>
+  </div>
+</div>
+HTML;
+}
+
+// Règle métier : connexion depuis un nouvel appareil → email d'alerte
+function envoyerAlerteNouvelAppareil(string $email, string $prenom, string $appareil, string $ip, string $methode): array
+{
+    $date = date('d/m/Y à H:i');
+    $a = htmlspecialchars($appareil, ENT_QUOTES, 'UTF-8');
+    $i = htmlspecialchars($ip, ENT_QUOTES, 'UTF-8');
+    $m = htmlspecialchars($methode, ENT_QUOTES, 'UTF-8');
+    $html = emailSecurite($prenom, 'Nouvelle connexion à votre compte',
+        "<p>Votre compte vient d'être ouvert depuis un appareil que nous ne connaissions pas :</p>
+         <table style=\"border-collapse:collapse;width:100%\">
+           <tr><td style=\"padding:6px 0;color:#666\">Appareil</td><td><strong>{$a}</strong></td></tr>
+           <tr><td style=\"padding:6px 0;color:#666\">Date</td><td><strong>{$date}</strong></td></tr>
+           <tr><td style=\"padding:6px 0;color:#666\">Adresse IP</td><td><strong>{$i}</strong></td></tr>
+           <tr><td style=\"padding:6px 0;color:#666\">Méthode</td><td><strong>{$m}</strong></td></tr>
+         </table>
+         <p>Si c'était bien vous, vous n'avez rien à faire.</p>");
+    $texte = "Bonjour $prenom,\n\nNouvelle connexion à votre compte Taam Bledi : $appareil, le $date, IP $ip ($methode).\n"
+           . "Si ce n'était pas vous, changez votre mot de passe.";
+    return envoyerEmail($email, $prenom, 'Nouvelle connexion à votre compte Taam Bledi', $html, $texte);
+}
+
+// Règle métier : 5 mots de passe faux → compte verrouillé 15 minutes, le titulaire est prévenu
+function envoyerAlerteVerrouillage(string $email, string $prenom, int $essais, int $minutes): array
+{
+    $html = emailSecurite($prenom, 'Votre compte est verrouillé temporairement',
+        "<p>Quelqu'un a saisi <strong>{$essais} mots de passe incorrects</strong> à la suite sur votre compte.</p>
+         <p>Par sécurité, la connexion par mot de passe est bloquée pendant <strong>{$minutes} minutes</strong>.
+            Vous pouvez toujours vous connecter avec Face ID, Google ou Apple.</p>");
+    $texte = "Bonjour $prenom,\n\n$essais mots de passe incorrects ont été saisis sur votre compte Taam Bledi. "
+           . "La connexion par mot de passe est bloquée $minutes minutes.";
+    return envoyerEmail($email, $prenom, 'Compte Taam Bledi verrouillé temporairement', $html, $texte);
 }

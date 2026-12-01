@@ -62,7 +62,7 @@ switch ($action) {
         if ($user['statut'] === 'BLOQUE') {
             repondre(['ok' => false, 'erreur' => "Votre compte est bloqué. Contactez l'administrateur."], 403);
         }
-        repondre(['ok' => true, 'redirection' => demarrerSession($utilisateurC, $user)]);
+        repondre(['ok' => true, 'redirection' => demarrerSession($utilisateurC, $user, 'CLE_ACCES')]);
 
     case 'supprimer':
         $id = requireLogin();

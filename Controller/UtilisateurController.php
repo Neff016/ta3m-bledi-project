@@ -121,10 +121,129 @@ class UtilisateurController
     {
         $req = config::getConnexion()->prepare(
             "UPDATE utilisateur
-             SET motDePasse = :mdp, resetToken = NULL, resetExpiration = NULL, resetTentatives = 0
+             SET motDePasse = :mdp, motDePasseDefini = 1, resetToken = NULL, resetExpiration = NULL, resetTentatives = 0,
+                 echecsConnexion = 0, verrouilleJusqua = NULL
              WHERE id = :id"
         );
         $req->execute(['mdp' => password_hash($motDePasseClair, PASSWORD_DEFAULT), 'id' => $id]);
+    }
+
+    /* =========================================================
+     *  COMPTES LIÉS (Google, Apple) ET CONSENTEMENT (RGPD)
+     * ========================================================= */
+
+    public const FOURNISSEURS = ['google' => 'Google', 'apple' => 'Apple'];
+
+    private static function colonneFournisseur(string $fournisseur): string
+    {
+        return match ($fournisseur) {
+            'google' => 'googleId',
+            'apple'  => 'appleId',
+            default  => throw new InvalidArgumentException('Fournisseur inconnu'),
+        };
+    }
+
+    public function getByFournisseur(string $fournisseur, string $sub)
+    {
+        $req = config::getConnexion()->prepare("SELECT * FROM utilisateur WHERE " . self::colonneFournisseur($fournisseur) . " = :s");
+        $req->execute(['s' => $sub]);
+        return $req->fetch();
+    }
+
+    public function lierFournisseur(int $id, string $fournisseur, string $sub): void
+    {
+        config::getConnexion()->prepare("UPDATE utilisateur SET " . self::colonneFournisseur($fournisseur) . " = :s WHERE id = :id")
+            ->execute(['s' => $sub, 'id' => $id]);
+    }
+
+    public function dissocierFournisseur(int $id, string $fournisseur): void
+    {
+        config::getConnexion()->prepare("UPDATE utilisateur SET " . self::colonneFournisseur($fournisseur) . " = NULL WHERE id = :id")
+            ->execute(['id' => $id]);
+    }
+
+    /**
+     * Règle métier : on ne peut pas retirer le dernier moyen de connexion.
+     * Dissocier Google/Apple est permis seulement s'il reste un mot de passe choisi,
+     * un autre fournisseur lié ou une clé d'accès (Face ID).
+     */
+    public function peutDissocier(array $user, string $fournisseur, int $nbPasskeys): bool
+    {
+        $autre = $fournisseur === 'google' ? $user['appleId'] : $user['googleId'];
+        return (int) $user['motDePasseDefini'] === 1 || !empty($autre) || $nbPasskeys > 0;
+    }
+
+    // Nouveau compte créé avec Google ou Apple (pas de mot de passe choisi : un mot de passe aléatoire est rangé)
+    public function creerDepuisFournisseur(string $fournisseur, string $sub, string $email, string $prenom, string $nom): int
+    {
+        $u = new Utilisateur($nom, $prenom, $email, '', password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT));
+        $id = $this->addUtilisateur($u);
+        config::getConnexion()->prepare(
+            "UPDATE utilisateur SET " . self::colonneFournisseur($fournisseur) . " = :s, motDePasseDefini = 0, dateConsentement = NOW() WHERE id = :id"
+        )->execute(['s' => $sub, 'id' => $id]);
+        return $id;
+    }
+
+    public function enregistrerConsentement(int $id): void
+    {
+        config::getConnexion()->prepare("UPDATE utilisateur SET dateConsentement = NOW() WHERE id = :id")->execute(['id' => $id]);
+    }
+
+    /* =========================================================
+     *  RGPD : export de toutes les données d'un utilisateur
+     *  (jamais de mot de passe haché, de jeton ni d'empreinte d'appareil)
+     * ========================================================= */
+    public function exporterDonnees(int $id): array
+    {
+        $pdo  = config::getConnexion();
+        $user = $this->getUtilisateur($id);
+        if (!$user) {
+            return [];
+        }
+        $requete = function (string $sql) use ($pdo, $id): array {
+            try {
+                $req = $pdo->prepare($sql);
+                $req->execute(['id' => $id]);
+                return $req->fetchAll();
+            } catch (PDOException $e) {
+                return [];   // table d'un autre module pas encore importée
+            }
+        };
+
+        return [
+            'export' => [
+                'site'        => 'Taam Bledi',
+                'date'        => date('c'),
+                'description' => "Copie de toutes les données personnelles liées à votre compte (droit d'accès et de portabilité).",
+            ],
+            'profil' => [
+                'nom'               => $user['nom'],
+                'prenom'            => $user['prenom'],
+                'email'             => $user['email'],
+                'telephone'         => $user['telephone'],
+                'role'              => $user['role'],
+                'statut'            => $user['statut'],
+                'photo'             => $user['photo'],
+                'dateInscription'   => $user['dateInscription'],
+                'derniereConnexion' => $user['derniereConnexion'],
+                'dateConsentement'  => $user['dateConsentement'] ?? null,
+                'motDePasseDefini'  => (int) ($user['motDePasseDefini'] ?? 1) === 1,
+                'compteGoogleLie'   => !empty($user['googleId']),
+                'compteAppleLie'    => !empty($user['appleId']),
+            ],
+            'badges' => $requete("SELECT b.nom, b.description, b.points, ub.dateAttribution, ub.motif
+                                  FROM utilisateur_badge ub JOIN badge b ON b.id = ub.idBadge
+                                  WHERE ub.idUtilisateur = :id ORDER BY ub.dateAttribution"),
+            'certificats' => $requete("SELECT code, badgeNom, badgePoints, dateObtention, dateDelivrance, revoque, dateRevocation, motifRevocation
+                                       FROM certificat WHERE idUtilisateur = :id ORDER BY dateDelivrance"),
+            'terrains' => $requete("SELECT * FROM terrain WHERE idUtilisateur = :id ORDER BY id"),
+            'recoltes' => $requete("SELECT r.* FROM recolte r JOIN terrain t ON t.id = r.idTerrain
+                                    WHERE t.idUtilisateur = :id ORDER BY r.id"),
+            'clesAcces' => $requete("SELECT nom, dateCreation, derniereUtilisation FROM passkey WHERE idUtilisateur = :id ORDER BY dateCreation"),
+            'appareils' => $requete("SELECT nom, derniereIp, premiereConnexion, derniereConnexion FROM appareil WHERE idUtilisateur = :id ORDER BY derniereConnexion DESC"),
+            'journalConnexions' => $requete("SELECT dateConnexion, methode, reussie, motif, ip, navigateur, systeme, nouvelAppareil
+                                             FROM journal_connexion WHERE idUtilisateur = :id ORDER BY dateConnexion DESC"),
+        ];
     }
 
     public function updatePhoto(int $id, ?string $photo): void
@@ -196,19 +315,36 @@ class UtilisateurController
      *  CONNEXION + SESSION UNIQUE
      * ========================================================= */
 
-    // Retourne ['ok' => true, 'user' => [...]] ou ['ok' => false, 'erreur' => '...']
+    /**
+     * Connexion par email + mot de passe.
+     * Retourne ['ok' => true, 'user' => [...]] ou ['ok' => false, 'erreur' => '...'].
+     * Chaque échec est noté dans le journal de sécurité ; au 5e mot de passe faux à la suite,
+     * le compte est verrouillé 15 minutes (SecuriteController).
+     */
     public function connecter(string $email, string $motDePasse): array
     {
+        require_once __DIR__ . '/SecuriteController.php';
+        $securite = new SecuriteController();
         $user = $this->getByEmail($email);
+        $echec = fn(string $motif, string $message) =>
+            ['ok' => false, 'erreur' => $securite->enregistrerEchec($user ?: null, $email, 'MOT_DE_PASSE', $motif, $message)];
+
         if ($user && $user['statut'] === 'SUPPRIME') {
-            return ['ok' => false, 'erreur' => 'Ce compte a été supprimé.'];
+            return $echec('COMPTE_SUPPRIME', 'Ce compte a été supprimé.');
+        }
+        if ($user && ($minutes = SecuriteController::minutesVerrou($user)) > 0) {
+            return $echec('COMPTE_VERROUILLE', "Trop d’essais : ce compte est verrouillé encore $minutes minute(s). "
+                                             . 'Vous pouvez vous connecter avec Face ID, Google ou Apple.');
         }
         // Même message si l'email n'existe pas ou si le mot de passe est faux (sécurité)
-        if (!$user || !password_verify($motDePasse, $user['motDePasse'])) {
-            return ['ok' => false, 'erreur' => 'Email ou mot de passe incorrect.'];
+        if (!$user) {
+            return $echec('EMAIL_INCONNU', 'Email ou mot de passe incorrect.');
+        }
+        if (!password_verify($motDePasse, $user['motDePasse'])) {
+            return $echec('MOT_DE_PASSE_INCORRECT', 'Email ou mot de passe incorrect.');
         }
         if ($user['statut'] === 'BLOQUE') {
-            return ['ok' => false, 'erreur' => "Votre compte est bloqué. Contactez l'administrateur."];
+            return $echec('COMPTE_BLOQUE', "Votre compte est bloqué. Contactez l'administrateur.");
         }
         return ['ok' => true, 'user' => $user];
     }
@@ -300,13 +436,6 @@ class UtilisateurController
         return ['ok' => true, 'id' => (int) $user['id']];
     }
 
-    // Le code ne sert qu'une fois (connexion par code)
-    public function consommerCode(int $id): void
-    {
-        config::getConnexion()
-            ->prepare("UPDATE utilisateur SET resetToken = NULL, resetExpiration = NULL, resetTentatives = 0 WHERE id = :id")
-            ->execute(['id' => $id]);
-    }
 
     /* =========================================================
      *  CONTRÔLE DE SAISIE (côté serveur)
