@@ -76,14 +76,7 @@ $flash         = getFlash();
               <li><a href="consommationEau.php">Consommation d'eau</a></li>
             </ul>
           </li>
-          <li class="dropdown"><a href="#"><span>Mon compte</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-            <ul>
-              <li><a href="profil.php">Mon profil</a></li>
-              <li><a href="mesBadges.php">Mes badges</a></li>
-              <li><a href="connexion.php">Connexion</a></li>
-              <li><a href="inscription.php">Inscription</a></li>
-            </ul>
-          </li>
+<?php require __DIR__ . '/partials/menuCompte.php'; ?>
           <li><a href="contact.html">Contact</a></li>
         </ul>
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
