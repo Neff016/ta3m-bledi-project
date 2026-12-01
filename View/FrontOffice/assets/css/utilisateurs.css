@@ -242,3 +242,19 @@
 .gp-table th { background: #f3f8f1; color: #2f5d3a; font-weight: 600; }
 .gp-table td, .gp-table th { padding: 14px 16px; vertical-align: middle; }
 .gp-prochain { border: 2px dashed #6a994e; background: #f7fbf5; border-radius: 14px; padding: 16px 20px; }
+
+/* ---------- Continuer avec Google / Apple ---------- */
+.ub-fournisseurs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 480px) { .ub-fournisseurs { grid-template-columns: 1fr; } }
+.ub-btn-fournisseur { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 11px 14px;
+  border-radius: 10px; font-weight: 600; font-size: .95rem; text-decoration: none; transition: box-shadow .15s, background .15s; }
+.ub-btn-google, .ub-card a.ub-btn-google { background: #fff; color: #1f1f1f; border: 1px solid #747775; }
+.ub-btn-google:hover, .ub-card a.ub-btn-google:hover { background: #f8faff; color: #1f1f1f; box-shadow: 0 1px 3px rgba(60, 64, 67, .3); }
+.ub-btn-apple, .ub-card a.ub-btn-apple { background: #000; color: #fff; border: 1px solid #000; }
+.ub-btn-apple:hover, .ub-card a.ub-btn-apple:hover { background: #222; color: #fff; }
+.ub-btn-apple i { font-size: 1.15rem; }
+.ub-mention-rgpd { font-size: .8rem; color: #6c757d; text-align: center; margin: 12px 0 0; }
+
+/* ---------- Menu du compte (prénom) ---------- */
+.ub-menu-avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
+  background: #2f5d45; color: #fff; font-size: .8rem; font-weight: 700; margin-inline-end: 6px; }
