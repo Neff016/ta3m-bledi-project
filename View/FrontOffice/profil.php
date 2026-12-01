@@ -16,6 +16,8 @@ if (!$user) {               // compte supprimé entre-temps
 $erreurs     = [];     // onglet "Modifier le profil"
 $erreursMdp  = [];     // onglet "Sécurité"
 $erreursSupp = [];     // onglet "Zone sensible"
+// Compte créé avec Google ou Apple : aucun mot de passe connu tant que l'utilisateur n'en choisit pas un
+$sansMdp     = (int) ($user['motDePasseDefini'] ?? 1) === 0;
 $onglet      = $_GET['onglet'] ?? 'apercu';   // onglet ouvert
 $valeurs     = [
     'nom'       => $user['nom'],
@@ -79,7 +81,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'motdepasse') {
         $onglet = 'securite';
         $ancien = $_POST['ancienMdp'] ?? '';
-        if ($ancien === '') {
+        if ($sansMdp) {
+            // premier mot de passe : rien à vérifier (l'utilisateur est déjà connecté via Google / Apple)
+        } elseif ($ancien === '') {
             $erreursMdp['ancienMdp'] = "L'ancien mot de passe est obligatoire.";
         } elseif (!password_verify($ancien, $user['motDePasse'])) {
             $erreursMdp['ancienMdp'] = "L'ancien mot de passe est incorrect.";
@@ -90,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($erreursMdp)) {
             $utilisateurC->updateMotDePasse($idUtilisateur, $_POST['nouveauMdp']);
-            setFlash('Mot de passe modifié avec succès.');
+            setFlash($sansMdp ? 'Mot de passe défini : vous pouvez aussi vous connecter avec votre email.' : 'Mot de passe modifié avec succès.');
             header('Location: profil.php?onglet=securite');
             exit;
         }
@@ -100,7 +104,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'supprimerCompte') {
         $onglet = 'danger';
         $mdp    = $_POST['mdpSuppression'] ?? '';
-        if ($mdp === '') {
+        if ($sansMdp) {
+            // pas de mot de passe : le mot SUPPRIMER suffit (l'utilisateur est connecté)
+        } elseif ($mdp === '') {
             $erreursSupp['mdpSuppression'] = 'Entrez votre mot de passe pour confirmer.';
         } elseif (!password_verify($mdp, $user['motDePasse'])) {
             $erreursSupp['mdpSuppression'] = 'Mot de passe incorrect.';
@@ -121,9 +127,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
     }
+
+    /* ---------- 5) RGPD : donner mon consentement (comptes créés avant cette règle) ---------- */
+    if ($action === 'consentement') {
+        if (($_POST['accepte'] ?? '') === '1') {
+            $utilisateurC->enregistrerConsentement($idUtilisateur);
+            setFlash('Merci : votre consentement a été enregistré.');
+        } else {
+            setFlash('Cochez la case pour donner votre accord.', 'danger');
+        }
+        header('Location: profil.php?onglet=donnees');
+        exit;
+    }
 }
 
-if (!in_array($onglet, ['apercu', 'infos', 'securite', 'danger'], true)) {
+if (!in_array($onglet, ['apercu', 'infos', 'securite', 'donnees', 'danger'], true)) {
     $onglet = 'apercu';
 }
 
@@ -216,14 +234,7 @@ $completion = (int) round($faites / count($etapes) * 100);
               <li><a href="consommationEau.php">Consommation d'eau</a></li>
             </ul>
           </li>
-          <li class="dropdown"><a href="#"><span>Mon compte</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-            <ul>
-              <li><a href="profil.php" class="active">Mon profil</a></li>
-              <li><a href="mesBadges.php">Mes badges</a></li>
-              <li><a href="connexion.php">Connexion</a></li>
-              <li><a href="inscription.php">Inscription</a></li>
-            </ul>
-          </li>
+<?php require __DIR__ . '/partials/menuCompte.php'; ?>
           <li><a href="contact.html">Contact</a></li>
         </ul>
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
@@ -310,7 +321,8 @@ $completion = (int) round($faites / count($etapes) * 100);
         <div class="pf-carte">
           <ul class="nav pf-onglets" role="tablist">
             <?php foreach (['apercu' => ['bi-grid', 'Aperçu'], 'infos' => ['bi-person', 'Modifier le profil'],
-                            'securite' => ['bi-shield-lock', 'Sécurité'], 'danger' => ['bi-exclamation-triangle', 'Zone sensible']] as $id => [$icone, $titre]): ?>
+                            'securite' => ['bi-shield-lock', 'Sécurité'], 'donnees' => ['bi-file-earmark-lock', 'Mes données'],
+                            'danger' => ['bi-exclamation-triangle', 'Zone sensible']] as $id => [$icone, $titre]): ?>
               <li class="nav-item" role="presentation">
                 <button class="nav-link <?= $onglet === $id ? 'active' : '' ?> <?= $id === 'danger' ? 'pf-onglet-danger' : '' ?>"
                         data-bs-toggle="tab" data-bs-target="#onglet-<?= $id ?>" type="button" role="tab">
@@ -451,19 +463,26 @@ $completion = (int) round($faites / count($etapes) * 100);
                         <strong><?= $precedente ? e($dateFr($precedente) . ' à ' . date('H:i', strtotime($precedente))) : 'première connexion' ?></strong>
                       </li>
                     </ul>
+                    <a href="securite.php" class="ub-btn pf-btn mt-2"><i class="bi bi-shield-lock"></i> Centre de sécurité</a>
+                    <small class="d-block text-muted mt-2">Journal des connexions, appareils reconnus, comptes Google / Apple liés.</small>
                   </div>
                 </div>
                 <div class="col-lg-7">
-                  <h5 class="mb-3">Changer mon mot de passe</h5>
+                  <h5 class="mb-3"><?= $sansMdp ? 'Définir un mot de passe' : 'Changer mon mot de passe' ?></h5>
+                  <?php if ($sansMdp): ?>
+                    <p class="text-muted small">Votre compte a été créé avec Google ou Apple. Choisissez un mot de passe pour pouvoir aussi vous connecter avec votre email.</p>
+                  <?php endif; ?>
                   <form id="formMotDePasse" action="" method="POST" novalidate>
                     <?= champCsrf() ?>
                     <input type="hidden" name="action" value="motdepasse">
+                    <?php if (!$sansMdp): ?>
                     <div class="mb-3">
                       <label for="ancienMdp" class="form-label">Ancien mot de passe</label>
                       <input type="password" class="form-control <?= isset($erreursMdp['ancienMdp']) ? 'is-invalid' : '' ?>"
                              id="ancienMdp" name="ancienMdp">
                       <div class="ub-erreur" id="erreur-ancienMdp"><?= e($erreursMdp['ancienMdp'] ?? '') ?></div>
                     </div>
+                    <?php endif; ?>
                     <div class="row">
                       <div class="col-md-6 mb-3">
                         <label for="nouveauMdp" class="form-label">Nouveau mot de passe</label>
@@ -480,7 +499,7 @@ $completion = (int) round($faites / count($etapes) * 100);
                         <div class="ub-erreur" id="erreur-confirmMdp"><?= e($erreursMdp['confirmMdp'] ?? '') ?></div>
                       </div>
                     </div>
-                    <button type="submit" class="ub-btn pf-btn"><i class="bi bi-lock"></i> Changer le mot de passe</button>
+                    <button type="submit" class="ub-btn pf-btn"><i class="bi bi-lock"></i> <?= $sansMdp ? 'Définir le mot de passe' : 'Changer le mot de passe' ?></button>
                   </form>
                 </div>
               </div>
@@ -495,7 +514,7 @@ $completion = (int) round($faites / count($etapes) * 100);
                     Windows Hello ou le code PIN de votre appareil. Votre empreinte ne quitte jamais votre appareil.
                   </p>
                   <p class="text-muted small mb-0">
-                    Autre possibilité : sur la page de connexion, « Recevoir un code par email ».
+                    Autre possibilité : « Continuer avec Google » ou « Continuer avec Apple » (à lier dans le Centre de sécurité).
                   </p>
                 </div>
                 <div class="col-lg-7">
@@ -538,6 +557,40 @@ $completion = (int) round($faites / count($etapes) * 100);
               </div>
             </div>
 
+            <!-- Mes données (RGPD) -->
+            <div class="tab-pane fade <?= $onglet === 'donnees' ? 'show active' : '' ?>" id="onglet-donnees" role="tabpanel">
+              <div class="row g-4">
+                <div class="col-lg-6">
+                  <h5><i class="bi bi-download"></i> Télécharger mes données</h5>
+                  <p class="text-muted">Un fichier JSON avec votre profil, vos terrains, récoltes, badges, certificats,
+                     clés d'accès, appareils et l'historique de vos connexions. Aucun mot de passe n'y figure.</p>
+                  <form action="mesDonnees.php" method="POST">
+                    <?= champCsrf() ?>
+                    <button type="submit" class="ub-btn pf-btn"><i class="bi bi-filetype-json"></i> Télécharger mes données</button>
+                  </form>
+                </div>
+                <div class="col-lg-6">
+                  <h5><i class="bi bi-check2-square"></i> Mon consentement</h5>
+                  <?php if (!empty($user['dateConsentement'])): ?>
+                    <p class="text-success mb-2"><i class="bi bi-check-circle-fill"></i>
+                      Accepté le <strong><?= e($dateFr($user['dateConsentement']) . ' à ' . date('H:i', strtotime($user['dateConsentement']))) ?></strong>.</p>
+                  <?php else: ?>
+                    <p class="text-muted mb-2">Votre compte a été créé avant la politique de confidentialité : nous n'avons pas encore votre accord.</p>
+                    <form action="" method="POST" class="d-flex flex-column gap-2">
+                      <?= champCsrf() ?>
+                      <input type="hidden" name="action" value="consentement">
+                      <label class="form-check">
+                        <input type="checkbox" class="form-check-input" name="accepte" value="1" required>
+                        <span class="form-check-label">J'ai lu et j'accepte la politique de confidentialité.</span>
+                      </label>
+                      <button type="submit" class="pf-btn-contour align-self-start"><i class="bi bi-check2"></i> J'accepte</button>
+                    </form>
+                  <?php endif; ?>
+                  <p class="mt-3 mb-0"><a href="confidentialite.php"><i class="bi bi-file-text"></i> Lire la politique de confidentialité</a></p>
+                </div>
+              </div>
+            </div>
+
             <!-- Zone sensible -->
             <div class="tab-pane fade <?= $onglet === 'danger' ? 'show active' : '' ?>" id="onglet-danger" role="tabpanel">
               <div class="pf-danger">
@@ -548,12 +601,14 @@ $completion = (int) round($faites / count($etapes) * 100);
                   <?= champCsrf() ?>
                   <input type="hidden" name="action" value="supprimerCompte">
                   <div class="row">
+                    <?php if (!$sansMdp): ?>
                     <div class="col-md-6 mb-3">
                       <label for="mdpSuppression" class="form-label">Votre mot de passe</label>
                       <input type="password" class="form-control <?= isset($erreursSupp['mdpSuppression']) ? 'is-invalid' : '' ?>"
                              id="mdpSuppression" name="mdpSuppression">
                       <div class="ub-erreur" id="erreur-mdpSuppression"><?= e($erreursSupp['mdpSuppression'] ?? '') ?></div>
                     </div>
+                    <?php endif; ?>
                     <div class="col-md-6 mb-3">
                       <label for="confirmation" class="form-label">Tapez <strong>SUPPRIMER</strong> pour confirmer</label>
                       <input type="text" class="form-control <?= isset($erreursSupp['confirmation']) ? 'is-invalid' : '' ?>"

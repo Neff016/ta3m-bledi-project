@@ -24,6 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Contrôle de saisie côté serveur
     $erreurs = $utilisateurC->validateInfos($valeurs)
              + $utilisateurC->validateMotDePasse($motDePasse, $confirmation);
+    // RGPD : le consentement est obligatoire et sa date est enregistrée
+    if (($_POST['consentement'] ?? '') !== '1') {
+        $erreurs['consentement'] = 'Vous devez accepter la politique de confidentialité pour créer un compte.';
+    }
 
     if (empty($erreurs)) {
         $utilisateur = new Utilisateur(
@@ -35,7 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'AGRICULTEUR',
             'ACTIF'
         );
-        $utilisateurC->addUtilisateur($utilisateur);
+        $idNouveau = $utilisateurC->addUtilisateur($utilisateur);
+        $utilisateurC->enregistrerConsentement($idNouveau);
         setFlash('Compte créé avec succès. Vous pouvez vous connecter.');
         header('Location: connexion.php');
         exit;
@@ -107,14 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <li><a href="consommationEau.php">Consommation d'eau</a></li>
             </ul>
           </li>
-          <li class="dropdown"><a href="#"><span>Mon compte</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-            <ul>
-              <li><a href="profil.php">Mon profil</a></li>
-              <li><a href="mesBadges.php">Mes badges</a></li>
-              <li><a href="connexion.php">Connexion</a></li>
-              <li><a href="inscription.php" class="active">Inscription</a></li>
-            </ul>
-          </li>
+<?php require __DIR__ . '/partials/menuCompte.php'; ?>
           <li><a href="contact.html">Contact</a></li>
         </ul>
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
@@ -174,11 +172,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      id="confirmation" name="confirmation">
               <div class="ub-erreur" id="erreur-confirmation"><?= e($erreurs['confirmation'] ?? '') ?></div>
             </div>
+            <div class="mb-3 form-check">
+              <input type="checkbox" class="form-check-input <?= isset($erreurs['consentement']) ? 'is-invalid' : '' ?>"
+                     id="consentement" name="consentement" value="1" <?= ($_POST['consentement'] ?? '') === '1' ? 'checked' : '' ?>>
+              <label class="form-check-label" for="consentement">
+                J'ai lu et j'accepte la <a href="confidentialite.php" target="_blank" rel="noopener">politique de confidentialité</a>
+                (données utilisées, durée de conservation, mes droits).
+              </label>
+              <div class="ub-erreur" id="erreur-consentement"><?= e($erreurs['consentement'] ?? '') ?></div>
+            </div>
             <button type="submit" class="ub-btn">S'inscrire</button>
-            <p class="text-center mt-3 mb-0">
-              Déjà un compte ? <a href="connexion.php">Se connecter</a>
-            </p>
           </form>
+
+          <!-- Inscription en un clic -->
+          <div class="ub-separateur"><span>ou s'inscrire avec</span></div>
+          <?php require __DIR__ . '/partials/boutonsFournisseurs.php'; ?>
+          <p class="ub-mention-rgpd">En continuant avec Google ou Apple, vous acceptez notre
+            <a href="confidentialite.php">politique de confidentialité</a>.</p>
+          <p class="text-center mt-4 mb-0">
+            Déjà un compte ? <a href="connexion.php">Se connecter</a>
+          </p>
         </div>
 
       </div>
