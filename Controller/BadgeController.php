@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../Config/config.php';
 require_once __DIR__ . '/../Model/Badge.php';
 require_once __DIR__ . '/../Model/Attribution.php';
+require_once __DIR__ . '/CertificatController.php';
 
 class BadgeController
 {
@@ -78,6 +79,8 @@ class BadgeController
     // Les attributions de ce badge sont supprimées automatiquement (ON DELETE CASCADE)
     public function deleteBadge(int $id): bool
     {
+        // Règle métier : les certificats déjà délivrés pour ce badge deviennent « révoqués »
+        (new CertificatController())->revoquerBadge($id, "Badge supprimé par l'administrateur");
         $req = config::getConnexion()->prepare("DELETE FROM badge WHERE id = :id");
         $req->execute(['id' => $id]);
         return $req->rowCount() > 0;
@@ -89,10 +92,11 @@ class BadgeController
 
     public function listAttributions(): array
     {
-        $sql = "SELECT ub.*, b.nom AS badgeNom, CONCAT(u.prenom, ' ', u.nom) AS utilisateurNom
+        $sql = "SELECT ub.*, b.nom AS badgeNom, CONCAT(u.prenom, ' ', u.nom) AS utilisateurNom, c.code AS certificatCode
                 FROM utilisateur_badge ub
                 JOIN badge b ON b.id = ub.idBadge
                 JOIN utilisateur u ON u.id = ub.idUtilisateur
+                LEFT JOIN certificat c ON c.idAttribution = ub.id
                 WHERE u.statut <> 'SUPPRIME'
                 ORDER BY ub.dateAttribution DESC";
         return config::getConnexion()->query($sql)->fetchAll();
@@ -117,6 +121,8 @@ class BadgeController
 
     public function deleteAttribution(int $id): bool
     {
+        // Règle métier : le certificat de ce badge reste consultable mais devient « révoqué »
+        (new CertificatController())->revoquerAttribution($id, "Badge retiré par l'administrateur");
         $req = config::getConnexion()->prepare("DELETE FROM utilisateur_badge WHERE id = :id");
         $req->execute(['id' => $id]);
         return $req->rowCount() > 0;
@@ -125,7 +131,7 @@ class BadgeController
     // Front "Mes badges" : TOUS les badges + date d'obtention pour CET utilisateur (NULL si pas obtenu)
     public function badgesDeUtilisateur(int $idUtilisateur): array
     {
-        $sql = "SELECT b.*, ub.dateAttribution
+        $sql = "SELECT b.*, ub.id AS idAttribution, ub.dateAttribution
                 FROM badge b
                 LEFT JOIN utilisateur_badge ub ON ub.idBadge = b.id AND ub.idUtilisateur = :u
                 ORDER BY (ub.dateAttribution IS NULL), ub.dateAttribution DESC, b.points";
