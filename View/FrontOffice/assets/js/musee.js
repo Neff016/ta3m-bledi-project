@@ -122,8 +122,10 @@
   const getAdopted = () => store.get(adoptKey(), []);
   const addAdopted = (name) => {
     const a = getAdopted();
-    if (!a.includes(name)) { a.push(name); store.set(adoptKey(), a); }
+    a.push(name);              // adoptions illimitées : on garde chaque achat
+    store.set(adoptKey(), a);
   };
+  const countAdopted = (name) => getAdopted().filter((x) => x === name).length;
   // Synchronise les adoptions de tous les comptes : newName = null => suppression
   function updateAdoptions(oldName, newName) {
     try {
@@ -152,10 +154,9 @@
   }
 
   function cardHTML(v) {
-    const adopted = getAdopted().includes(v.name);
-    const adoptBtn = adopted
-      ? '<button type="button" class="btn-adopted" disabled><i class="bi bi-check-circle"></i> Graine adoptée</button>'
-      : '<button type="button" class="btn-adopt" data-adopt="' + esc(v.name) + '"><i class="bi bi-heart"></i> Adopter une graine</button>';
+    const nb = countAdopted(v.name);
+    const adoptBtn = '<button type="button" class="btn-adopt" data-adopt="' + esc(v.name) + '">' +
+      '<i class="bi bi-heart"></i> ' + (nb > 0 ? "Adopter encore (×" + nb + ")" : "Adopter une graine") + "</button>";
     const farmerBtns = isFarmer()
       ? '<button type="button" class="btn-edit" data-edit="' + esc(v.name) + '"><i class="bi bi-pencil-square"></i> Modifier</button>' +
         '<button type="button" class="btn-delete" data-delete="' + esc(v.name) + '"><i class="bi bi-trash"></i> Supprimer</button>'
@@ -532,17 +533,124 @@
     return { open, send };
   })();
 
+  /* ---------- Synthèse vocale (partagée) ---------- */
+  const TTS = (function () {
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      return null;
+    }
+    const synth = window.speechSynthesis;
+    window.addEventListener("beforeunload", () => synth.cancel());
+
+    function pickVoice() {
+      const voices = synth.getVoices();
+      return voices.find((v) => /^fr/i.test(v.lang)) || null;
+    }
+
+    // btn : bouton à animer ; getText : fonction retournant le texte à lire
+    function attach(btn, getText) {
+      if (!btn) return;
+      const icon = btn.querySelector("i");
+      function setPlaying(on) {
+        btn.classList.toggle("playing", on);
+        if (icon) icon.className = on ? "bi bi-stop-fill" : "bi bi-volume-up-fill";
+        const label = on ? "Arrêter la lecture" : "Écouter";
+        btn.setAttribute("aria-label", label);
+        btn.title = label;
+      }
+      btn.addEventListener("click", () => {
+        if (synth.speaking) { synth.cancel(); setPlaying(false); return; }
+        const text = (getText() || "").trim();
+        if (!text) return;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "fr-FR";
+        const v = pickVoice();
+        if (v) u.voice = v;
+        u.rate = 0.95;
+        u.onend = u.onerror = () => setPlaying(false);
+        synth.cancel();
+        synth.speak(u);
+        setPlaying(true);
+      });
+    }
+
+    return { attach };
+  })();
+
   /* ---------- Témoignages (page testimonials.html) ---------- */
   (function testimonials() {
     const loginPrompt = $("#testiLoginPrompt");
     const formWrap    = $("#testiFormWrap");
     const form        = $("#testiForm");
+    const listEl      = $("#testiList");
+    const countEl     = $("#testiCount");
     if (!loginPrompt || !formWrap || !form) return;   // pas sur cette page
 
     const msg         = $("#testiMsg");
     const authorInput = $("#tAuthor");
     const varietySel  = $("#tVariety");
     let authorName    = "";
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function stars(n) {
+      let h = "";
+      for (let i = 1; i <= 5; i++) h += '<i class="bi bi-star' + (i <= n ? '-fill' : '') + '"></i>';
+      return h;
+    }
+
+    // Charger et afficher les témoignages
+    function loadList() {
+      if (!listEl) return;
+      fetch("temoignage.php?action=list")
+        .then((r) => r.json())
+        .then((rows) => {
+          if (!Array.isArray(rows) || rows.length === 0) {
+            listEl.innerHTML = '<div class="col-12"><p class="muted text-center py-4">Aucun témoignage pour le moment.</p></div>';
+            if (countEl) countEl.textContent = "";
+            return;
+          }
+          if (countEl) countEl.textContent = rows.length + " témoignage" + (rows.length > 1 ? "s" : "");
+          listEl.innerHTML = rows.map((t) => `
+            <div class="col-md-6">
+              <div class="testi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <strong>${esc(t.author)}</strong>
+                    <div class="small muted">${esc(t.region)} · ${esc(t.variety_name)}</div>
+                  </div>
+                  <span class="testi-stars" title="${t.rating}/5">${stars(parseInt(t.rating, 10) || 0)}</span>
+                </div>
+                <p class="mt-2 mb-2">${esc(t.text)}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <small class="muted">${t.enAttente ? '<span class="badge bg-warning text-dark">En attente de validation</span>' : ""}</small>
+                  <button type="button" class="btn btn-outline-success btn-sm testi-listen" aria-label="Écouter ce témoignage" title="Écouter ce témoignage">
+                    <i class="bi bi-volume-up-fill"></i> Écouter
+                  </button>
+                </div>
+              </div>
+            </div>`).join("");
+
+          // Bouton écouter sur chaque carte
+          if (TTS) {
+            listEl.querySelectorAll(".testi-listen").forEach((btn) => {
+              const card = btn.closest(".testi-card");
+              const text = card ? card.querySelector("p").textContent : "";
+              TTS.attach(btn, () => text);
+            });
+          } else {
+            listEl.querySelectorAll(".testi-listen").forEach((b) => { b.hidden = true; });
+          }
+        })
+        .catch(() => {
+          listEl.innerHTML = '<div class="col-12"><p class="muted text-center py-4">Impossible de charger les témoignages.</p></div>';
+        });
+    }
+
+    loadList();   // affichable même sans connexion
 
     function showMsg(text, type) {
       msg.textContent = text;
@@ -594,6 +702,7 @@
             showMsg("Merci ! Votre témoignage a été envoyé et sera publié après validation.", "success");
             form.reset();
             authorInput.value = authorName;
+            loadList();   // le message apparaît immédiatement dans la liste
           } else {
             const txt = (res.data.erreurs || [res.data.erreur || "Erreur lors de l'envoi."]).join(" ");
             showMsg(txt, "danger");
@@ -601,54 +710,14 @@
         })
         .catch(() => showMsg("Erreur réseau, réessayez.", "danger"));
     });
-  })();
 
-  /* ---------- Écouter le témoignage (synthèse vocale) ---------- */
-  (function ecoute() {
-    const btn = $("#ttsBtn");
-    const txt = $("#tText");
-    if (!btn || !txt) return;
-
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-      btn.hidden = true;
-      return;
+    // 4) Bouton « Écouter » du formulaire (synthèse vocale du texte saisi)
+    const ttsBtn = $("#ttsBtn");
+    if (TTS && ttsBtn) {
+      TTS.attach(ttsBtn, () => $("#tText").value);
+    } else if (ttsBtn) {
+      ttsBtn.hidden = true;
     }
-
-    const synth = window.speechSynthesis;
-    const icon = btn.querySelector("i");
-
-    function setPlaying(on) {
-      btn.classList.toggle("playing", on);
-      icon.className = on ? "bi bi-stop-fill" : "bi bi-volume-up-fill";
-      const label = on ? "Arrêter la lecture" : "Écouter mon témoignage";
-      btn.setAttribute("aria-label", label);
-      btn.title = label;
-    }
-
-    function pickVoice() {
-      const voices = synth.getVoices();
-      return voices.find((v) => /^fr/i.test(v.lang)) || null;
-    }
-
-    btn.addEventListener("click", () => {
-      if (synth.speaking) { synth.cancel(); setPlaying(false); return; }
-
-      const text = txt.value.trim();
-      if (!text) { txt.focus(); return; }
-
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = "fr-FR";
-      const v = pickVoice();
-      if (v) u.voice = v;
-      u.rate = 0.95;
-      u.onend = u.onerror = () => setPlaying(false);
-
-      synth.cancel();
-      synth.speak(u);
-      setPlaying(true);
-    });
-
-    window.addEventListener("beforeunload", () => synth.cancel());
   })();
 
   /* ---------- Démarrage ---------- */

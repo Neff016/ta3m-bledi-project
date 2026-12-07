@@ -5,7 +5,7 @@
  * GET  ?action=prix&name=...      -> prix unitaire de la variété (fixé par l'admin)
  * POST  variety + quantite        -> enregistre les points fidélité et renvoie le code promo
  *
- * Règle métier : 5 points par grain adopté.
+ * Règle métier : 5 points fidélité par achat (adoption).
  * Bonus : à partir de 10 points cumulés, l'utilisateur peut utiliser
  *         une promotion de 10 % sur son prochain achat.
  */
@@ -91,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $pointsGagnes = 5 * $quantite;
+    $pointsGagnes = 5;   // 5 points fidélité par achat
     $total        = (float) $price * $quantite;
 
     $stmt = $pdo->prepare(

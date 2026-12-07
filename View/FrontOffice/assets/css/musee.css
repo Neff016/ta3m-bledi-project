@@ -494,3 +494,15 @@
 .adopt-qr { min-height: 160px; display: flex; align-items: center; justify-content: center; }
 .adopt-qr-icon { font-size: 7rem; color: #116530; }
 #adoptQty { max-width: 140px; }
+
+/* ---------- Cartes témoignages ---------- */
+.testi-card {
+  background: #fff;
+  border: 1px solid #e3efe6;
+  border-radius: 16px;
+  padding: 18px 20px;
+  height: 100%;
+  box-shadow: 0 4px 14px rgba(12,77,34,.06);
+}
+.testi-stars { color: #f0a500; font-size: .95rem; white-space: nowrap; }
+.testi-listen.playing { background: #116530; border-color: #116530; color: #fff; }

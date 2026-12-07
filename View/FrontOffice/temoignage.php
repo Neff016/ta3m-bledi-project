@@ -36,6 +36,30 @@ if ($action === 'varietes') {
     exit;
 }
 
+// ----- Liste des témoignages à afficher -----
+// Tous les "Validé" + les témoignages de l'utilisateur connecté (même "En attente")
+if ($action === 'list') {
+    $idUser = (int)($_SESSION['user_id'] ?? 0);
+    $stmt = $pdo->prepare(
+        "SELECT id, author, region, variety_name, rating, status, text, created_at
+         FROM testimonials
+         WHERE status = 'Validé'" . ($idUser ? " OR author = (SELECT TRIM(CONCAT(COALESCE(prenom,''),' ',COALESCE(nom,''))) FROM utilisateur WHERE id = ?)" : "") . "
+         ORDER BY created_at DESC"
+    );
+    if ($idUser) {
+        $stmt->execute([$idUser]);
+    } else {
+        $stmt->execute();
+    }
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($rows as &$r) {
+        $r['enAttente'] = ($r['status'] !== 'Validé');
+    }
+    unset($r);
+    echo json_encode($rows);
+    exit;
+}
+
 // ----- Ajout d'un témoignage -----
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($_SESSION['user_id'])) {
