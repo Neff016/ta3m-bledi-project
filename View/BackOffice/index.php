@@ -1,9 +1,9 @@
 <?php
 
 require_once __DIR__ . '/config.php';
-require_once __DIR__ . '/controller/AuthController.php';
-require_once __DIR__ . '/controller/VarietyController.php';
-require_once __DIR__ . '/controller/TestimonialController.php';
+require_once __DIR__ . '/../../Controller/AuthController.php';
+require_once __DIR__ . '/../../Controller/VarietyController.php';
+require_once __DIR__ . '/../../Controller/TestimonialController.php';
 
 $page = $_GET['page'] ?? (isset($_SESSION['user']) ? 'dashboard' : 'login');
 $action = $_GET['action'] ?? '';
