@@ -325,8 +325,50 @@
 
   /* ---------- Adoption : modal + actions de la grille ---------- */
   let pending = null;
+  let unitPrice = 0;
   const modalEl = $("#adoptModal");
   const modal = modalEl && window.bootstrap ? new bootstrap.Modal(modalEl) : null;
+  const stepForm = $("#adoptStepForm");
+  const stepSuccess = $("#adoptStepSuccess");
+  const qtyInput = $("#adoptQty");
+  const priceEl = $("#adoptPrice");
+  const totalEl = $("#adoptTotal");
+
+  function fmtPrice(n) { return n.toFixed(2).replace(".", ",") + " DT"; }
+
+  function updateAdoptTotal() {
+    const q = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+    totalEl.textContent = fmtPrice(unitPrice * q);
+  }
+
+  function loadAdoptPrice() {
+    priceEl.textContent = "…";
+    totalEl.textContent = "…";
+    fetch("adoption.php?action=prix&name=" + encodeURIComponent(pending))
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.ok) {
+          unitPrice = d.price;
+          priceEl.textContent = fmtPrice(d.price);
+          updateAdoptTotal();
+        } else {
+          priceEl.textContent = "—";
+          totalEl.textContent = "—";
+        }
+      })
+      .catch(() => { priceEl.textContent = "—"; totalEl.textContent = "—"; });
+  }
+
+  function resetAdoptModal() {
+    if (stepForm) stepForm.hidden = false;
+    if (stepSuccess) stepSuccess.hidden = true;
+    if (qtyInput) qtyInput.value = 1;
+  }
+
+  if (modalEl) {
+    modalEl.addEventListener("hidden.bs.modal", resetAdoptModal);
+  }
+  if (qtyInput) qtyInput.addEventListener("input", updateAdoptTotal);
 
   if (grid) {
     grid.addEventListener("click", (e) => {
@@ -356,10 +398,19 @@
       // Adopter
       const adopt = e.target.closest("[data-adopt]");
       if (adopt) {
-        if (!Auth.user()) { location.href = "connexion.html"; return; }
-        pending = adopt.dataset.adopt;
-        $("#adoptName").textContent = pending;
-        modal && modal.show();
+        const name = adopt.dataset.adopt;
+        // Session PHP obligatoire (les points sont enregistrés côté serveur)
+        fetch("adoption.php?action=me")
+          .then((r) => r.json())
+          .then((d) => {
+            if (!d.loggedIn) { location.href = "connexion.php"; return; }
+            pending = name;
+            $("#adoptName").textContent = name;
+            resetAdoptModal();
+            loadAdoptPrice();
+            modal && modal.show();
+          })
+          .catch(() => { location.href = "connexion.php"; });
         return;
       }
     });
@@ -368,10 +419,45 @@
   const confirmBtn = $("#adoptConfirm");
   if (confirmBtn) {
     confirmBtn.addEventListener("click", () => {
-      if (pending) addAdopted(pending);
-      pending = null;
-      modal && modal.hide();
-      renderGrid();
+      if (!pending) return;
+      const q = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      confirmBtn.disabled = true;
+
+      const fd = new FormData();
+      fd.append("variety", pending);
+      fd.append("quantite", q);
+
+      fetch("adoption.php", { method: "POST", body: fd })
+        .then((r) => r.json().then((d) => ({ status: r.status, data: d })))
+        .then((res) => {
+          confirmBtn.disabled = false;
+          if (!res.data.ok) {
+            alert(res.data.erreur || "Erreur lors de l'adoption.");
+            return;
+          }
+          const d = res.data;
+          addAdopted(pending);   // marque la carte « Graine adoptée »
+
+          // Étape 2 : succès + QR code
+          $("#adoptPoints").textContent = d.pointsGagnes;
+          $("#adoptCode").textContent = d.code;
+          $("#adoptPromo").hidden = !d.promoEligible;
+
+          const qrImg = $("#adoptQrImg");
+          const qrIcon = $("#adoptQrIcon");
+          const qrData = encodeURIComponent(d.code + "|" + pending + "|" + d.pointsGagnes + "pts");
+          qrImg.onload = () => { qrImg.hidden = false; qrIcon.hidden = true; };
+          qrImg.onerror = () => { qrImg.hidden = true; qrIcon.hidden = false; };
+          qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=" + qrData;
+
+          if (stepForm) stepForm.hidden = true;
+          if (stepSuccess) stepSuccess.hidden = false;
+          renderGrid();
+        })
+        .catch(() => {
+          confirmBtn.disabled = false;
+          alert("Erreur réseau, réessayez.");
+        });
     });
   }
 
@@ -444,6 +530,125 @@
     form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); input.value = ""; });
 
     return { open, send };
+  })();
+
+  /* ---------- Témoignages (page testimonials.html) ---------- */
+  (function testimonials() {
+    const loginPrompt = $("#testiLoginPrompt");
+    const formWrap    = $("#testiFormWrap");
+    const form        = $("#testiForm");
+    if (!loginPrompt || !formWrap || !form) return;   // pas sur cette page
+
+    const msg         = $("#testiMsg");
+    const authorInput = $("#tAuthor");
+    const varietySel  = $("#tVariety");
+    let authorName    = "";
+
+    function showMsg(text, type) {
+      msg.textContent = text;
+      msg.className = "alert mt-3 alert-" + type;
+      msg.hidden = false;
+    }
+
+    // 1) Vérifier la connexion (session PHP via temoignage.php)
+    fetch("temoignage.php?action=me")
+      .then((r) => r.json())
+      .then((data) => {
+        if (!data.loggedIn) {
+          loginPrompt.hidden = false;
+          return;
+        }
+        authorName = data.nom || "";
+        authorInput.value = authorName;
+        formWrap.hidden = false;
+
+        // 2) Charger les variétés
+        fetch("temoignage.php?action=varietes")
+          .then((r) => r.json())
+          .then((names) => {
+            varietySel.innerHTML = '<option value="">Choisir une variété…</option>';
+            names.forEach((n) => {
+              const o = document.createElement("option");
+              o.value = n; o.textContent = n;
+              varietySel.appendChild(o);
+            });
+          });
+      })
+      .catch(() => { loginPrompt.hidden = false; });
+
+    // 3) Soumettre le témoignage
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      msg.hidden = true;
+
+      const fd = new FormData();
+      fd.append("region",  $("#tRegion").value.trim());
+      fd.append("variety", varietySel.value);
+      fd.append("rating",  $("#tRating").value);
+      fd.append("text",    $("#tText").value.trim());
+
+      fetch("temoignage.php", { method: "POST", body: fd })
+        .then((r) => r.json().then((d) => ({ status: r.status, data: d })))
+        .then((res) => {
+          if (res.data.ok) {
+            showMsg("Merci ! Votre témoignage a été envoyé et sera publié après validation.", "success");
+            form.reset();
+            authorInput.value = authorName;
+          } else {
+            const txt = (res.data.erreurs || [res.data.erreur || "Erreur lors de l'envoi."]).join(" ");
+            showMsg(txt, "danger");
+          }
+        })
+        .catch(() => showMsg("Erreur réseau, réessayez.", "danger"));
+    });
+  })();
+
+  /* ---------- Écouter le témoignage (synthèse vocale) ---------- */
+  (function ecoute() {
+    const btn = $("#ttsBtn");
+    const txt = $("#tText");
+    if (!btn || !txt) return;
+
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      btn.hidden = true;
+      return;
+    }
+
+    const synth = window.speechSynthesis;
+    const icon = btn.querySelector("i");
+
+    function setPlaying(on) {
+      btn.classList.toggle("playing", on);
+      icon.className = on ? "bi bi-stop-fill" : "bi bi-volume-up-fill";
+      const label = on ? "Arrêter la lecture" : "Écouter mon témoignage";
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+    }
+
+    function pickVoice() {
+      const voices = synth.getVoices();
+      return voices.find((v) => /^fr/i.test(v.lang)) || null;
+    }
+
+    btn.addEventListener("click", () => {
+      if (synth.speaking) { synth.cancel(); setPlaying(false); return; }
+
+      const text = txt.value.trim();
+      if (!text) { txt.focus(); return; }
+
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "fr-FR";
+      const v = pickVoice();
+      if (v) u.voice = v;
+      u.rate = 0.95;
+      u.onend = u.onerror = () => setPlaying(false);
+
+      synth.cancel();
+      synth.speak(u);
+      setPlaying(true);
+    });
+
+    window.addEventListener("beforeunload", () => synth.cancel());
   })();
 
   /* ---------- Démarrage ---------- */

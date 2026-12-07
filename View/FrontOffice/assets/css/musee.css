@@ -481,3 +481,16 @@
   .jedda-fab, .jedda-toggle, #jeddaToggle { right: 14px; bottom: 14px; padding: 12px 18px !important; }
   .jedda-panel, #jeddaPanel { right: 14px; bottom: 76px; }
 }
+/* ---------- Modal adoption ---------- */
+.adopt-offer {
+  background: #eaf6ec;
+  border: 1px solid #bfe3c8;
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: #0c4d22;
+  font-weight: 600;
+}
+.adopt-offer i { color: #116530; }
+.adopt-qr { min-height: 160px; display: flex; align-items: center; justify-content: center; }
+.adopt-qr-icon { font-size: 7rem; color: #116530; }
+#adoptQty { max-width: 140px; }

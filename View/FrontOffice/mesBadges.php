@@ -1,12 +1,32 @@
 <?php
 require_once __DIR__ . '/../../Controller/AuthGuard.php';
 require_once __DIR__ . '/../../Controller/BadgeController.php';
+require_once __DIR__ . '/../../Config/config.php';
 
 $idUtilisateur = requireLogin();
 $badges        = (new BadgeController())->badgesDeUtilisateur($idUtilisateur);
 
 $obtenus = array_filter($badges, fn($b) => $b['dateAttribution'] !== null);
-$points  = array_sum(array_map(fn($b) => (int) $b['points'], $obtenus));
+$pointsBadges = array_sum(array_map(fn($b) => (int) $b['points'], $obtenus));
+
+// Points fidélité (adoption de graines) — table créée par adoption.php
+$pdo = config::getConnexion();
+$pdo->exec(
+    "CREATE TABLE IF NOT EXISTS utilisateur_points (
+       id INT AUTO_INCREMENT PRIMARY KEY,
+       idUtilisateur INT NOT NULL,
+       points INT NOT NULL,
+       motif VARCHAR(255) NOT NULL,
+       dateAttribution DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+       INDEX idx_up_user (idUtilisateur)
+     ) ENGINE=InnoDB"
+);
+$stmt = $pdo->prepare('SELECT COALESCE(SUM(points), 0) FROM utilisateur_points WHERE idUtilisateur = ?');
+$stmt->execute([$idUtilisateur]);
+$pointsFidelite = (int) $stmt->fetchColumn();
+
+$points = $pointsBadges + $pointsFidelite;
+$promoDisponible = $pointsFidelite >= 10;   // 10 points = 10 % sur le prochain achat
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -99,14 +119,23 @@ $points  = array_sum(array_map(fn($b) => (int) $b['points'], $obtenus));
           <h1>Mes badges</h1>
         </div>
 
-        <p class="text-center mb-5">
-          <?php if (count($obtenus) === 0): ?>
+        <p class="text-center mb-3">
+          <?php if (count($obtenus) === 0 && $pointsFidelite === 0): ?>
             Vous n'avez pas encore de badge. Ajoutez vos premières plantations pour en gagner !
           <?php else: ?>
             Vous avez obtenu <strong><?= count($obtenus) ?> badge<?= count($obtenus) > 1 ? 's' : '' ?></strong>
-            (<?= $points ?> points). Continuez comme ça !
+            et <strong><?= $pointsFidelite ?> point<?= $pointsFidelite > 1 ? 's' : '' ?> de fidélité</strong>
+            (<?= $points ?> points au total). Continuez comme ça !
           <?php endif; ?>
         </p>
+
+        <?php if ($promoDisponible): ?>
+          <div class="alert alert-success text-center" role="alert">
+            <i class="bi bi-stars"></i>
+            <strong>Bonus débloqué :</strong> vous avez <?= $pointsFidelite ?> points de fidélité.
+            Vous pouvez utiliser votre promotion de <strong>10 %</strong> sur votre prochain achat.
+          </div>
+        <?php endif; ?>
 
         <?php if (empty($badges)): ?>
           <div class="ub-card text-center">Aucun badge n'existe encore.</div>
