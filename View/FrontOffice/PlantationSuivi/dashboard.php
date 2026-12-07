@@ -1,7 +1,7 @@
 <?php
 $e = static fn($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 $needsAttention = static function (array $suivi): bool {
-    $state = strtolower((string) ($suivi['etat'] ?? ''));
+    $state = (string) ($suivi['etatNormalise'] ?? $suivi['etat'] ?? '');
     return str_contains($state, 'stress') || str_contains($state, 'maladie') || str_contains($state, 'attention') || str_contains($state, 'surveill');
 };
 ?>
@@ -9,15 +9,15 @@ $needsAttention = static function (array $suivi): bool {
     <div><p class="eyebrow">Votre jardin, en un regard</p><h1>Bonjour ! 🌱</h1><p>Voici l’état des plantations et les dernières observations.</p></div>
 </section>
 <section class="stats-grid dashboard-stats" aria-label="Résumé des plantations">
-    <article class="stat-card"><span>Mes plantations</span><strong><?= (int) $plantationSummary['plantations'] ?></strong></article>
+    <article class="stat-card"><span>Plantations enregistrées</span><strong><?= (int) $plantationSummary['plantations'] ?></strong></article>
     <article class="stat-card"><span>Suivis enregistrés</span><strong><?= (int) $plantationSummary['suivis'] ?></strong></article>
-    <article class="stat-card stat-warning"><span>Points à vérifier</span><strong><?= (int) $plantationSummary['alertes'] ?></strong></article>
-    <article class="stat-card"><span>Variétés référencées</span><strong><?= (int) $plantationSummary['varietes'] ?></strong></article>
+    <article class="stat-card stat-warning"><span>Plantations à surveiller</span><strong><?= (int) $plantationSummary['surveiller'] ?></strong></article>
+    <article class="stat-card"><span>Cultures au catalogue</span><strong><?= (int) $plantationSummary['culturesCatalogue'] ?></strong></article>
 </section>
 <section class="dashboard-grid">
     <article class="dashboard-panel dashboard-plantations"><div class="panel-heading"><h2>Mes plantations</h2><a href="index.php?action=plantations">Voir toutes →</a></div>
         <?php if (!$plantationSummary['plantationList']): ?><p class="dashboard-empty">Ajoutez votre première plantation pour commencer son suivi.</p><?php else: ?>
-            <?php foreach ($plantationSummary['plantationList'] as $p): ?><div class="dashboard-plant-row"><span class="plant-icon" aria-hidden="true">🌱</span><div class="plant-row-main"><strong><?= $e($p['nom']) ?></strong><small><?= $e($p['varieteNom'] ?: 'Variété non précisée') ?> · <?= $e($p['adresse']) ?></small><small>Surface <?= $e($p['surface']) ?> m² · <?= $e($p['dateCreation']) ?></small></div><a class="small-action" href="index.php?action=suivis&amp;plantation=<?= (int) $p['idPlantation'] ?>">Suivi</a></div><?php endforeach; ?>
+            <?php foreach ($plantationSummary['plantationList'] as $p): ?><div class="dashboard-plant-row"><span class="plant-icon" aria-hidden="true">🌱</span><div class="plant-row-main"><strong><?= $e($p['nom']) ?></strong><small><?= $e($p['varieteNom'] ?: 'Culture / variété non précisée') ?> · <?= $e($p['adresse']) ?></small><small>Surface <?= $e($p['surface']) ?> m² · <?= $e($p['dateCreation']) ?></small></div><a class="small-action" href="index.php?action=suivis&amp;plantation=<?= (int) $p['idPlantation'] ?>">Suivi</a></div><?php endforeach; ?>
         <?php endif; ?>
         <a class="button button-primary dashboard-add" href="index.php?action=plantation_create">+ Ajouter une plantation</a>
     </article>
@@ -28,7 +28,7 @@ $needsAttention = static function (array $suivi): bool {
     </article>
     <article class="dashboard-panel dashboard-alerts"><div class="panel-heading"><h2>À surveiller</h2><span class="alert-count"><?= (int) $plantationSummary['alertes'] ?></span></div>
         <?php if (!$plantationSummary['alertesRecent']): ?><p class="dashboard-empty">Aucun état signalé dans vos suivis.</p><?php else: ?>
-            <?php foreach ($plantationSummary['alertesRecent'] as $s): ?><a class="alert-row" href="index.php?action=suivis&amp;plantation=<?= (int) $s['idPlantation'] ?>"><strong><?= $e($s['plantationNom']) ?></strong><span><?= $e($s['etat']) ?></span></a><?php endforeach; ?>
+            <?php foreach ($plantationSummary['alertesRecent'] as $p): ?><a class="alert-row" href="index.php?action=plantation_show&amp;id=<?= (int) $p['idPlantation'] ?>"><strong><?= $e($p['nom']) ?></strong><span>Dernier état : <?= $e($p['etatActuel']) ?></span></a><?php endforeach; ?>
         <?php endif; ?>
         <a class="button button-light dashboard-add" href="index.php?action=suivis">Consulter mes suivis</a>
     </article>

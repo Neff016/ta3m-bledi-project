@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../Config/config.php';
+require_once __DIR__ . '/PlantationDemoDatabase.php';
 
 final class SuiviModel
 {
@@ -9,15 +10,87 @@ final class SuiviModel
 
     public function __construct()
     {
-        $this->db = config::getConnexion();
+        $this->db = defined('PLANTATION_DEMO_MODE') && PLANTATION_DEMO_MODE === true
+            ? PlantationDemoDatabase::getConnexion()
+            : config::getConnexion();
     }
 
     private function selectSql(): string
     {
+        $username = defined('PLANTATION_DEMO_MODE') && PLANTATION_DEMO_MODE === true
+            ? "'Compte local'"
+            : "CASE WHEN p.user_id IS NULL THEN 'Non attribuee' ELSE COALESCE(NULLIF(CONCAT_WS(' ', NULLIF(u.prenom, ''), NULLIF(u.nom, '')), ''), CONCAT('Utilisateur #', p.user_id)) END";
+        $userJoin = defined('PLANTATION_DEMO_MODE') && PLANTATION_DEMO_MODE === true
+            ? ''
+            : ' LEFT JOIN utilisateur u ON u.id = p.user_id';
+
         return 'SELECT s.id AS idSuivi, s.plantation_id AS idPlantation, s.followup_date AS dateSuivi, '
-            . 's.photo, s.etat, s.arrosage, s.observation, s.diagnosticIA, p.name AS plantationNom, '
-            . "CASE WHEN p.user_id IS NULL THEN 'Non attribuee' ELSE COALESCE(NULLIF(CONCAT_WS(' ', NULLIF(u.prenom, ''), NULLIF(u.nom, '')), ''), CONCAT('Utilisateur #', p.user_id)) END AS username "
-            . 'FROM suivis s JOIN plantations p ON p.id = s.plantation_id LEFT JOIN utilisateur u ON u.id = p.user_id';
+            . 's.photo, s.etat, s.condition_state AS etatNormalise, s.arrosage, s.observation, s.diagnosticIA, p.name AS plantationNom, '
+            . $username . ' AS username '
+            . 'FROM suivis s JOIN plantations p ON p.id = s.plantation_id' . $userJoin;
+    }
+
+    public function countAll(): int
+    {
+        return (int) $this->db->query('SELECT COUNT(*) FROM suivis')->fetchColumn();
+    }
+
+    public function countForUser(int $userId): int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM suivis s JOIN plantations p ON p.id = s.plantation_id '
+            . 'WHERE p.user_id = :user AND p.owner_verified = 1'
+        );
+        $stmt->execute(['user' => $userId]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function plantationOverviewForUser(int $userId, string $search = '', string $state = ''): array
+    {
+        $latestState = '(SELECT COALESCE(s.condition_state, s.etat) FROM suivis s '
+            . 'WHERE s.plantation_id = p.id ORDER BY s.followup_date DESC, s.id DESC LIMIT 1)';
+        $sql = 'SELECT p.id AS idPlantation, p.name AS nom, COALESCE(p.address, p.region) AS adresse, '
+            . 'p.surface, p.planted_date AS dateCreation, p.type_support AS typeSupport, '
+            . 'COALESCE(v.nom, p.variety) AS varieteNom, '
+            . $latestState . ' AS etatActuel, '
+            . '(SELECT s.followup_date FROM suivis s WHERE s.plantation_id = p.id '
+            . 'ORDER BY s.followup_date DESC, s.id DESC LIMIT 1) AS dernierSuivi, '
+            . '(SELECT s.photo FROM suivis s WHERE s.plantation_id = p.id '
+            . 'ORDER BY s.followup_date DESC, s.id DESC LIMIT 1) AS photoActuelle, '
+            . '(SELECT COUNT(*) FROM suivis s WHERE s.plantation_id = p.id) AS nombreSuivis '
+            . 'FROM plantations p LEFT JOIN varietes v ON v.idVariete = p.variety_id '
+            . 'WHERE p.user_id = :user AND p.owner_verified = 1';
+        $parameters = ['user' => $userId];
+
+        if ($search !== '') {
+            $sql .= ' AND p.name LIKE :search';
+            $parameters['search'] = '%' . $search . '%';
+        }
+        if ($state !== '') {
+            $sql .= ' AND ' . $latestState . ' = :state';
+            $parameters['state'] = $state;
+        }
+
+        $stmt = $this->db->prepare($sql . ' ORDER BY p.name, p.id');
+        $stmt->execute($parameters);
+        return $stmt->fetchAll();
+    }
+
+    public function statsForPlantation(int $plantationId, ?int $userId = null): array
+    {
+        $sql = 'SELECT COUNT(s.id) AS totalSuivis, MAX(s.followup_date) AS dernierSuivi, '
+            . "COALESCE(SUM(CASE WHEN COALESCE(s.condition_state, s.etat) = 'Bon' THEN 1 ELSE 0 END), 0) AS bon, "
+            . "COALESCE(SUM(CASE WHEN COALESCE(s.condition_state, s.etat) = 'Moyen' THEN 1 ELSE 0 END), 0) AS moyen, "
+            . "COALESCE(SUM(CASE WHEN COALESCE(s.condition_state, s.etat) = 'À surveiller' THEN 1 ELSE 0 END), 0) AS surveiller "
+            . 'FROM suivis s JOIN plantations p ON p.id = s.plantation_id WHERE p.id = :plantation';
+        $parameters = ['plantation' => $plantationId];
+        if ($userId !== null) {
+            $sql .= ' AND p.user_id = :user AND p.owner_verified = 1';
+            $parameters['user'] = $userId;
+        }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($parameters);
+        return $stmt->fetch() ?: ['totalSuivis' => 0, 'dernierSuivi' => null, 'bon' => 0, 'moyen' => 0, 'surveiller' => 0];
     }
 
     public function forPlantation(int $plantationId, ?int $userId = null): array

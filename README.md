@@ -39,6 +39,30 @@ Plantation et Suivi réutilisent les sessions de connexion du projet, Controller
 
 Les routes du module sont disponibles depuis les menus après connexion. La liste du CRUD Utilisateur est accessible à View/BackOffice/listeUtilisateurs.php.
 
+## Démonstration locale Plantation/Suivi (sans connexion)
+
+Les deux interfaces autonomes ne sont **pas activées par défaut** et restent réservées aux connexions locales :
+
+- Front Office : `http://localhost/ta3m-bledi-project/plantation-demo.php`
+- Back Office : `http://localhost/ta3m-bledi-project/plantation-demo-backoffice.php`
+
+Pour les activer dans XAMPP :
+
+1. Importer manuellement `SQL/plantation_suivi_demo.sql` dans phpMyAdmin. Le script crée `ta3m_bledi_demo` et des exemples fictifs ; il ne lit, ne copie et ne modifie pas `ta3m_bledi`.
+2. Pour remplir la liste Culture / Variété, exécuter `SQL/plantation_cultures_demo.sql` dans phpMyAdmin après vérification. Il cible uniquement `ta3m_bledi_demo.varietes`, ajoute les cultures manquantes sans doublons et conserve l’identifiant de la culture de démonstration existante.
+3. Dans la configuration Apache locale (`httpd-xampp.conf` ou le VirtualHost local), ajouter ces lignes à la configuration du répertoire du projet, puis redémarrer Apache :
+
+   ```apache
+   SetEnv APP_ENV local
+   SetEnv PLANTATION_DEMO_LOCAL 1
+   ```
+
+4. Si MySQL n'utilise pas `root` sans mot de passe, configurer localement `PLANTATION_DEMO_DB_USER` et `PLANTATION_DEMO_DB_PASSWORD` dans l'environnement Apache. La connexion de démonstration est codée pour cibler uniquement `ta3m_bledi_demo`.
+5. Ouvrir les URLs locales ci-dessus. L'accès exige également un hôte local et une adresse cliente de boucle locale ; un accès distant est refusé.
+6. Pour désactiver la démonstration, retirer `PLANTATION_DEMO_LOCAL 1` (ou définir `APP_ENV` autrement) et redémarrer Apache.
+
+Les routes ordinaires de `index.php` conservent leurs appels à `requireLogin()` et `requireAdmin()`. Les deux entrées de démonstration réutilisent les contrôleurs, modèles et vues Plantation/Suivi, avec les données uniquement dans la base locale distincte. La suite CRUD `tests/PlantationSuiviCrudSmokeTest.php` ne s'exécute que si `PLANTATION_DEMO_TEST=1` est explicitement défini ; elle cible exclusivement `ta3m_bledi_demo` et annule ses changements de test.
+
 ## Contributeurs
 
 Yasmine Neffeti, Yomna Ghannem, Lemis Zmander, Meriam Guerrida, Youssef Trabelsi et Belhassen Ghaleb.

@@ -21,15 +21,16 @@ final class PlantationController
     {
         $plantations = $this->plantations->allForUser($userId);
         $suivis = $this->suivis->allForUser($userId);
-        $alerts = array_filter($suivis, static function (array $suivi): bool {
-            $state = function_exists('mb_strtolower') ? mb_strtolower((string) $suivi['etat'], 'UTF-8') : strtolower((string) $suivi['etat']);
-            return str_contains($state, 'stress') || str_contains($state, 'maladie') || str_contains($state, 'attention') || str_contains($state, 'surveill');
-        });
+        $stats = $this->plantations->trackingSummaryForUser($userId);
+        $alerts = array_filter($plantations, static fn(array $plantation): bool => $plantation['etatActuel'] === 'À surveiller');
         return [
-            'plantations' => count($plantations),
-            'suivis' => count($suivis),
-            'varietes' => $this->plantations->countVarieties(),
-            'alertes' => count($alerts),
+            'plantations' => (int) $stats['plantations'],
+            'suivis' => $this->suivis->countForUser($userId),
+            'bon' => (int) $stats['bon'],
+            'moyen' => (int) $stats['moyen'],
+            'surveiller' => (int) $stats['surveiller'],
+            'culturesCatalogue' => $this->plantations->countVarieties(),
+            'alertes' => (int) $stats['surveiller'],
             'alertesRecent' => array_slice(array_values($alerts), 0, 3),
             'plantationList' => array_slice($plantations, 0, 4),
             'suiviRecent' => array_slice($suivis, 0, 4),
@@ -58,9 +59,12 @@ final class PlantationController
             $this->notFound();
             return;
         }
+        $suivis = $this->suivis->forPlantation($id, $userId);
         $this->render('plantation_show.php', [
             'plantation' => $plantation,
-            'suivis' => $this->suivis->forPlantation($id, $userId),
+            'suivis' => $suivis,
+            'chronologicalSuivis' => array_reverse($suivis),
+            'suiviStats' => $this->suivis->statsForPlantation($id, $userId),
             'csrfToken' => $this->csrfToken(),
             'flash' => $this->takeFlash(),
         ], 'Détail de plantation | Taam Bledi');
@@ -73,10 +77,9 @@ final class PlantationController
             $this->notFound();
             return;
         }
-        $old = $existing ?? [
-            'nom' => '', 'adresse' => '', 'latitude' => '', 'longitude' => '',
-            'surface' => '', 'typeSupport' => '', 'dateCreation' => date('Y-m-d'), 'idVariete' => '',
-        ];
+        $old = $existing
+            ? $this->plantationFormValues($existing)
+            : $this->plantationInput(['dateCreation' => date('Y-m-d')]);
         $errors = [];
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $old = $this->plantationInput($_POST);
@@ -90,7 +93,7 @@ final class PlantationController
                         : $this->plantations->create($old, $userId);
                     if ($saved) {
                         $this->setFlash($id ? 'Plantation modifiée.' : 'Plantation ajoutée.');
-                        $this->redirect($id ? 'index.php?action=plantation_show&id=' . $id : 'index.php?action=plantations');
+                        $this->redirect($this->frontEntryPoint() . ($id ? '?action=plantation_show&id=' . $id : '?action=plantations'));
                     }
                     $errors[] = 'La plantation n’a pas pu être enregistrée.';
                 }
@@ -111,7 +114,7 @@ final class PlantationController
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !$this->validCsrf($_POST['csrf_token'] ?? null)) {
             http_response_code(400);
             $this->setFlash('Suppression refusée : formulaire invalide ou expiré.');
-            $this->redirect('index.php?action=plantations');
+            $this->redirect($this->frontEntryPoint() . '?action=plantations');
         }
         $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
         if (!$id || !$this->plantations->findForUser((int) $id, $userId)) {
@@ -121,22 +124,25 @@ final class PlantationController
         }
         $this->plantations->deleteById((int) $id, $userId);
         $this->setFlash('Plantation supprimée avec ses suivis associés.');
-        $this->redirect('index.php?action=plantations');
+        $this->redirect($this->frontEntryPoint() . '?action=plantations');
     }
 
     public function adminIndex(): void
     {
         $errors = [];
-        $old = ['nom' => '', 'adresse' => '', 'latitude' => '', 'longitude' => '', 'surface' => '', 'typeSupport' => '', 'dateCreation' => date('Y-m-d'), 'idVariete' => ''];
+        $old = $this->plantationInput(['dateCreation' => date('Y-m-d')]);
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $old = $this->plantationInput($_POST);
             if (!$this->validCsrf($_POST['csrf_token'] ?? null)) {
                 $errors[] = 'Votre session de formulaire a expiré. Rechargez la page puis réessayez.';
             } else {
                 $errors = $this->validatePlantation($old);
-                if (!$errors && $this->plantations->create($old, null)) {
-                    $this->setFlash('Plantation ajoutée.');
-                    $this->redirect('index.php?action=admin_plantations');
+                if (!$errors) {
+                    if ($this->plantations->create($old, null)) {
+                        $this->setFlash('Plantation ajoutée.');
+                        $this->redirect($this->adminEntryPoint() . '?action=admin_plantations');
+                    }
+                    $errors[] = 'La plantation n’a pas pu être enregistrée.';
                 }
             }
         }
@@ -147,8 +153,49 @@ final class PlantationController
             'old' => $old,
             'varieties' => $this->plantations->varieties(),
             'csrfToken' => $this->csrfToken(),
-            'suiviCount' => count($this->suivis->all()),
+            'stats' => $this->adminStats(),
         ], 'Gestion des plantations | Taam Bledi', 'plantations', true);
+    }
+
+    public function adminEdit(int $id): void
+    {
+        $existing = $this->plantations->find($id);
+        if (!$existing) {
+            $this->notFound(true);
+            return;
+        }
+        $old = $this->plantationFormValues($existing);
+        $errors = [];
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $old = $this->plantationInput($_POST);
+            if (!$this->validCsrf($_POST['csrf_token'] ?? null)) {
+                $errors[] = 'Votre session de formulaire a expiré. Rechargez la page puis réessayez.';
+            } else {
+                $errors = $this->validatePlantation($old);
+                if (!$errors && $this->plantations->updateById($id, $old)) {
+                    $this->setFlash('Plantation modifiée.');
+                    $this->redirect($this->adminEntryPoint() . '?action=admin_plantations');
+                }
+                if (!$errors) {
+                    $errors[] = 'La plantation n’a pas pu être modifiée.';
+                }
+            }
+        }
+        $this->render('plantation_form.php', [
+            'old' => $old, 'recordId' => $id, 'errors' => $errors,
+            'varieties' => $this->plantations->varieties(), 'csrfToken' => $this->csrfToken(),
+            'editing' => true, 'adminMode' => true,
+        ], 'Modifier une plantation | Administration', 'plantations', true);
+    }
+
+    public function adminUpdate(): void
+    {
+        $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+        if (!$id) {
+            $this->notFound(true);
+            return;
+        }
+        $this->adminEdit((int) $id);
     }
 
     public function adminShow(int $id): void
@@ -158,18 +205,30 @@ final class PlantationController
             $this->notFound(true);
             return;
         }
+        $suivis = $this->suivis->forPlantation($id);
         $this->render('plantation_show.php', [
             'plantation' => $plantation,
-            'suivis' => $this->suivis->forPlantation($id),
+            'suivis' => $suivis,
+            'chronologicalSuivis' => array_reverse($suivis),
+            'suiviStats' => $this->suivis->statsForPlantation($id),
             'csrfToken' => $this->csrfToken(),
+            'adminMode' => true,
         ], 'Détail plantation | Administration', 'plantations', true);
+    }
+
+    private function adminStats(): array
+    {
+        $stats = $this->plantations->trackingSummaryAll();
+        $stats['suivis'] = $this->suivis->countAll();
+        $stats['culturesCatalogue'] = $this->plantations->countVarieties();
+        return $stats;
     }
 
     public function adminDeletePlantation(): void
     {
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !$this->validCsrf($_POST['csrf_token'] ?? null)) {
             http_response_code(400);
-            $this->redirect('index.php?action=admin_plantations');
+            $this->redirect($this->adminEntryPoint() . '?action=admin_plantations');
         }
         $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
         if (!$id || !$this->plantations->find((int) $id)) {
@@ -178,17 +237,40 @@ final class PlantationController
         }
         $this->plantations->deleteById((int) $id);
         $this->setFlash('Plantation et suivis associés supprimés.');
-        $this->redirect('index.php?action=admin_plantations');
+        $this->redirect($this->adminEntryPoint() . '?action=admin_plantations');
     }
 
     private function plantationInput(array $input): array
     {
-        $keys = ['nom', 'adresse', 'latitude', 'longitude', 'surface', 'typeSupport', 'dateCreation', 'idVariete'];
+        $keys = ['nom', 'adresse', 'latitude', 'longitude', 'surface', 'typeSupport', 'dateCreation', 'idVariete', 'cultureAutre'];
         $data = [];
         foreach ($keys as $key) {
             $data[$key] = isset($input[$key]) && is_scalar($input[$key]) ? trim((string) $input[$key]) : '';
         }
         return $data;
+    }
+
+    private function plantationFormValues(array $plantation): array
+    {
+        $idVariete = (string) ($plantation['idVariete'] ?? '');
+        $cultureAutre = '';
+        $varieteNom = trim((string) ($plantation['varieteNom'] ?? ''));
+        if ($idVariete === '' && $varieteNom !== '' && !in_array($varieteNom, ['Non precisee', 'Non précisée'], true)) {
+            $idVariete = '__autre__';
+            $cultureAutre = $varieteNom;
+        }
+
+        return [
+            'nom' => $plantation['nom'] ?? '',
+            'adresse' => $plantation['adresse'] ?? '',
+            'latitude' => $plantation['latitude'] ?? '',
+            'longitude' => $plantation['longitude'] ?? '',
+            'surface' => $plantation['surface'] ?? '',
+            'typeSupport' => $plantation['typeSupport'] ?? '',
+            'dateCreation' => $plantation['dateCreation'] ?? date('Y-m-d'),
+            'idVariete' => $idVariete,
+            'cultureAutre' => $cultureAutre,
+        ];
     }
 
     private function validatePlantation(array $data): array
@@ -199,24 +281,32 @@ final class PlantationController
                 $errors[] = $key === 'nom' ? 'Le nom est obligatoire (100 caractères maximum).' : 'L’adresse est obligatoire (100 caractères maximum, selon le schéma existant).';
             }
         }
-        if (!is_numeric($data['surface']) || (float) $data['surface'] <= 0 || (float) $data['surface'] > 10000000) {
-            $errors[] = 'La surface doit être un nombre positif valide.';
+        if (!preg_match('/^\d+(?:\.\d{1,2})?$/', $data['surface']) || (float) $data['surface'] <= 0 || (float) $data['surface'] > 9999999999.99) {
+            $errors[] = 'La surface doit être positive et comporter au plus deux décimales.';
         }
         if (!in_array($data['typeSupport'], ['toit', 'balcon', 'jardin'], true)) {
             $errors[] = 'Choisissez un type de support valide.';
         }
-        if (!$this->validDate($data['dateCreation'])) {
-            $errors[] = 'La date de création doit être une date valide.';
+        if (!$this->validDate($data['dateCreation']) || $data['dateCreation'] > date('Y-m-d')) {
+            $errors[] = 'La date de plantation doit être valide et ne peut pas être dans le futur.';
         }
         foreach (['latitude' => [-90, 90], 'longitude' => [-180, 180]] as $key => [$min, $max]) {
-            if ($data[$key] !== '' && (!is_numeric($data[$key]) || (float) $data[$key] < $min || (float) $data[$key] > $max)) {
+            if ($data[$key] !== '' && (!preg_match('/^-?\d+(?:\.\d{1,7})?$/', $data[$key]) || (float) $data[$key] < $min || (float) $data[$key] > $max)) {
                 $errors[] = $key === 'latitude' ? 'La latitude doit être comprise entre -90 et 90.' : 'La longitude doit être comprise entre -180 et 180.';
             }
         }
-        if ($data['idVariete'] !== '') {
+        $cultureAutre = (string) ($data['cultureAutre'] ?? '');
+        if ($this->length($cultureAutre) > 100) {
+            $errors[] = 'La culture personnalisée ne peut pas dépasser 100 caractères.';
+        }
+        if ($data['idVariete'] === '__autre__' && $cultureAutre === '') {
+            $errors[] = 'Saisissez une culture ou variété après avoir choisi « Autre ».';
+        } elseif ($data['idVariete'] !== '__autre__' && $cultureAutre !== '') {
+            $errors[] = 'Choisissez « Autre » pour enregistrer une culture personnalisée.';
+        } elseif ($data['idVariete'] !== '' && $data['idVariete'] !== '__autre__') {
             $validIds = array_map(static fn(array $row): string => (string) $row['idVariete'], $this->plantations->varieties());
             if (!ctype_digit($data['idVariete']) || !in_array($data['idVariete'], $validIds, true)) {
-                $errors[] = 'La variété sélectionnée n’existe pas.';
+                $errors[] = 'La culture sélectionnée n’existe pas.';
             }
         }
         return $errors;
@@ -264,6 +354,20 @@ final class PlantationController
         exit;
     }
 
+    private function frontEntryPoint(): string
+    {
+        return defined('PLANTATION_DEMO_MODE') && PLANTATION_DEMO_MODE === true
+            ? 'plantation-demo.php'
+            : 'index.php';
+    }
+
+    private function adminEntryPoint(): string
+    {
+        return defined('PLANTATION_DEMO_ADMIN_MODE') && PLANTATION_DEMO_ADMIN_MODE === true
+            ? 'plantation-demo-backoffice.php'
+            : 'index.php';
+    }
+
     private function notFound(bool $admin = false): void
     {
         http_response_code(404);
@@ -272,6 +376,11 @@ final class PlantationController
 
     private function render(string $view, array $data, string $title, string $activePage = 'dashboard', bool $admin = false): void
     {
+        $demoMode = !$admin && defined('PLANTATION_DEMO_MODE') && PLANTATION_DEMO_MODE === true;
+        $demoAdminMode = $admin && defined('PLANTATION_DEMO_ADMIN_MODE') && PLANTATION_DEMO_ADMIN_MODE === true;
+        $data['entryPoint'] = $demoAdminMode
+            ? 'plantation-demo-backoffice.php'
+            : ($demoMode ? 'plantation-demo.php' : 'index.php');
         extract($data, EXTR_SKIP);
         $viewDirectory = $admin ? 'View/BackOffice/PlantationSuivi' : 'View/FrontOffice/PlantationSuivi';
         ob_start();
@@ -279,7 +388,16 @@ final class PlantationController
         $content = (string) ob_get_clean();
 
         if ($admin) {
+            if ($demoAdminMode) {
+                require __DIR__ . '/../View/BackOffice/PlantationSuivi/demo_base.php';
+                return;
+            }
             require __DIR__ . '/../View/BackOffice/base.php';
+            return;
+        }
+
+        if ($demoMode) {
+            require __DIR__ . '/../View/FrontOffice/PlantationSuivi/demo_base.php';
             return;
         }
 

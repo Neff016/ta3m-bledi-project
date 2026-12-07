@@ -237,24 +237,6 @@ textarea {
   background: #e1ece1;
 }
 
-.plantation-carousel {
-  position: relative;
-}
-
-.plantation-track {
-  display: flex;
-  gap: 32px;
-  overflow-x: auto;
-  padding: 0 0 16px;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.plantation-track::-webkit-scrollbar {
-  display: none;
-}
-
 .plantation-card {
   min-width: 0;
   flex: 0 0 calc((100% - 64px) / 3);
@@ -396,35 +378,6 @@ textarea {
   background: #f7faf7;
   color: var(--green-dark);
   padding-left: 30px;
-}
-
-.carousel-arrow {
-  position: absolute;
-  z-index: 1;
-  top: 16px;
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(91, 94, 92, 0.82);
-  cursor: pointer;
-  font-size: 36px;
-  line-height: 1;
-}
-
-.carousel-arrow:hover {
-  background: #4a544e;
-}
-
-.carousel-previous {
-  left: 8px;
-}
-
-.carousel-next {
-  right: 8px;
 }
 
 .page-hero-compact {
@@ -937,12 +890,7 @@ thead {
   .button-dark {
     font-size: 15px;
   }
-
-  .plantation-track {
-    gap: 16px;
-  }
-
-  .plantation-card {
+.plantation-card {
     flex-basis: 100%;
   }
 

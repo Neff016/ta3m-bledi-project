@@ -99,6 +99,12 @@ switch ($action) {
         (new PlantationController())->adminShow((int) ($_GET['id'] ?? 0));
         break;
 
+    case 'admin_plantation_edit':
+    case 'admin_plantation_update':
+        requireAdmin();
+        (new PlantationController())->adminUpdate();
+        break;
+
     case 'admin_plantation_delete':
         requireAdmin();
         (new PlantationController())->adminDeletePlantation();
@@ -107,6 +113,12 @@ switch ($action) {
     case 'admin_suivis':
         requireAdmin();
         (new SuiviController())->adminIndex();
+        break;
+
+    case 'admin_suivi_edit':
+    case 'admin_suivi_update':
+        requireAdmin();
+        (new SuiviController())->adminUpdate();
         break;
 
     case 'admin_suivi_delete':

@@ -1,4 +1,5 @@
 <?php
+$entryPoint = $entryPoint ?? 'index.php';
 if (!defined('APP_ENTRY')) {
     header('Location: ../index.php?action=plantations');
     exit;
@@ -6,31 +7,44 @@ if (!defined('APP_ENTRY')) {
 $e = static fn($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 ?>
 <section class="page-hero page-hero-compact">
-    <div><p class="eyebrow">Mon espace Taam Bledi</p><h1>Mes plantations</h1><p>Retrouvez vos cultures et leur évolution.</p></div>
-    <a class="button button-light" href="index.php?action=plantation_create">+ Ajouter une plantation</a>
+    <div><p class="eyebrow">Taam Bledi · Plantations et Suivis</p><h1>Mes plantations</h1><p>Consultez les cultures et les observations enregistrées.</p></div>
+    <a class="button button-light" href="<?= $entryPoint ?>?action=plantation_create">+ Ajouter une plantation</a>
 </section>
 <?php if ($flash): ?><div class="flash flash-success" role="status"><?= $e($flash) ?></div><?php endif; ?>
-<section class="stats-grid" aria-label="Résumé">
-    <article class="stat-card"><span>Mes plantations</span><strong><?= (int) $summary['plantations'] ?></strong></article>
+<section class="stats-grid plantation-summary-stats" aria-label="Totaux calculés depuis la base">
+    <article class="stat-card"><span>Plantations enregistrées</span><strong><?= (int) $summary['plantations'] ?></strong></article>
     <article class="stat-card"><span>Suivis enregistrés</span><strong><?= (int) $summary['suivis'] ?></strong></article>
-    <article class="stat-card"><span>Variétés référencées</span><strong><?= (int) $summary['varietes'] ?></strong></article>
+    <article class="stat-card"><span>Cultures au catalogue</span><strong><?= (int) $summary['culturesCatalogue'] ?></strong></article>
 </section>
 <?php if (!$plantations): ?>
-    <section class="empty-state"><h2>Votre première plantation vous attend</h2><p>Ajoutez une plantation pour commencer son suivi.</p><a class="button button-primary" href="index.php?action=plantation_create">Ajouter une plantation</a></section>
+    <section class="empty-state"><h2>Votre première plantation vous attend</h2><p>Ajoutez une plantation pour commencer son suivi.</p><a class="button button-primary" href="<?= $entryPoint ?>?action=plantation_create">Ajouter une plantation</a></section>
 <?php else: ?>
     <section class="plantation-list" aria-label="Liste de mes plantations">
         <?php foreach ($plantations as $p): ?>
             <article class="plantation-card">
                 <div class="card-content">
-                    <div class="card-heading"><h2><?= $e($p['nom']) ?></h2><span class="status-badge"><?= $e($p['typeSupport']) ?></span></div>
-                    <p class="variety"><?= $e($p['varieteNom'] ?: 'Variété non précisée') ?></p>
+                    <?php
+                    $currentState = (string) ($p['etatActuel'] ?? '');
+                    $stateClass = ['Bon' => 'status-good', 'Moyen' => 'status-medium', 'À surveiller' => 'status-watch'][$currentState] ?? 'status-unknown';
+                    ?>
+                    <div class="card-heading"><h2><?= $e($p['nom']) ?></h2><span class="status-badge <?= $stateClass ?>"><?= $e($currentState !== '' ? $currentState : 'Aucun suivi') ?></span></div>
+                    <p class="variety"><a class="plantation-variety-link" href="<?= $entryPoint ?>?action=plantation_show&amp;id=<?= (int) $p['idPlantation'] ?>"><?= $e($p['varieteNom'] ?: 'Culture / variété non précisée') ?></a></p>
                     <ul class="plantation-details">
-                        <li><span class="detail-icon icon-pin" aria-hidden="true"></span><?= $e($p['adresse']) ?></li>
+                        <li><span class="detail-icon icon-pin" aria-hidden="true"></span>Localisation : <?= $e($p['adresse']) ?></li>
                         <li><span class="detail-icon" aria-hidden="true">◫</span>Surface : <?= $e($p['surface']) ?> m²</li>
-                        <li><span class="detail-icon icon-calendar" aria-hidden="true"></span>Créée le <?= $e($p['dateCreation']) ?></li>
+                        <li><span class="detail-icon icon-calendar" aria-hidden="true"></span>Plantée le <?= $e($p['dateCreation']) ?></li>
                     </ul>
                 </div>
-                <div class="card-footer-links"><a class="card-footer-link" href="index.php?action=plantation_show&amp;id=<?= (int) $p['idPlantation'] ?>">Détails →</a><a class="card-footer-link" href="index.php?action=suivis&amp;plantation=<?= (int) $p['idPlantation'] ?>">Suivi →</a></div>
+                <div class="card-footer-links">
+                    <a class="card-footer-link" href="<?= $entryPoint ?>?action=plantation_show&amp;id=<?= (int) $p['idPlantation'] ?>">Voir les détails</a>
+                    <a class="card-footer-link" href="<?= $entryPoint ?>?action=suivis&amp;plantation=<?= (int) $p['idPlantation'] ?>">Voir les suivis</a>
+                    <a class="card-footer-link" href="<?= $entryPoint ?>?action=plantation_update&amp;id=<?= (int) $p['idPlantation'] ?>">Modifier</a>
+                    <form class="card-footer-form" method="post" action="<?= $entryPoint ?>?action=plantation_delete" data-confirm="Supprimer cette plantation et tous ses suivis ?">
+                        <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
+                        <input type="hidden" name="id" value="<?= (int) $p['idPlantation'] ?>">
+                        <button class="card-footer-link" type="submit">Supprimer</button>
+                    </form>
+                </div>
             </article>
         <?php endforeach; ?>
     </section>
