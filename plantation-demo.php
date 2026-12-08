@@ -29,6 +29,9 @@ switch ($action) {
     case 'plantation_show':
         (new PlantationController())->show((int) ($_GET['id'] ?? 0), $userId);
         break;
+    case 'plantation_report':
+        (new PlantationController())->generateReport((int) ($_GET['id'] ?? 0), $userId);
+        break;
     case 'plantation_create':
         (new PlantationController())->form(null, $userId);
         break;

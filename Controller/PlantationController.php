@@ -30,6 +30,7 @@ final class PlantationController
             'moyen' => (int) $stats['moyen'],
             'surveiller' => (int) $stats['surveiller'],
             'culturesCatalogue' => $this->plantations->countVarieties(),
+            'mesuresHauteur' => $this->suivis->countHeightMeasurementsForUser($userId),
             'alertes' => (int) $stats['surveiller'],
             'alertesRecent' => array_slice(array_values($alerts), 0, 3),
             'plantationList' => array_slice($plantations, 0, 4),
@@ -65,6 +66,7 @@ final class PlantationController
             'suivis' => $suivis,
             'chronologicalSuivis' => array_reverse($suivis),
             'suiviStats' => $this->suivis->statsForPlantation($id, $userId),
+            'automaticReportState' => $this->reportState($id, $userId, false),
             'csrfToken' => $this->csrfToken(),
             'flash' => $this->takeFlash(),
         ], 'Détail de plantation | Taam Bledi');
@@ -211,9 +213,249 @@ final class PlantationController
             'suivis' => $suivis,
             'chronologicalSuivis' => array_reverse($suivis),
             'suiviStats' => $this->suivis->statsForPlantation($id),
+            'automaticReportState' => $this->reportState($id, 0, true),
             'csrfToken' => $this->csrfToken(),
+            'flash' => $this->takeFlash(),
             'adminMode' => true,
         ], 'Détail plantation | Administration', 'plantations', true);
+    }
+
+    public function generateReport(int $id, int $userId): void
+    {
+        $plantation = $this->plantations->findForUser($id, $userId);
+        if (!$plantation) {
+            $this->notFound();
+            return;
+        }
+        if (!$this->validReportRequest($id, $userId, false)) {
+            return;
+        }
+
+        $suivis = $this->suivis->forPlantation($id, $userId);
+        $this->storeReport($id, $userId, false, $plantation, $suivis);
+        $this->redirect($this->frontEntryPoint() . '?action=plantation_show&id=' . $id);
+    }
+
+    public function adminGenerateReport(int $id): void
+    {
+        $plantation = $this->plantations->find($id);
+        if (!$plantation) {
+            $this->notFound(true);
+            return;
+        }
+        if (!$this->validReportRequest($id, 0, true)) {
+            return;
+        }
+
+        $suivis = $this->suivis->forPlantation($id);
+        $this->storeReport($id, 0, true, $plantation, $suivis);
+        $this->redirect($this->adminEntryPoint() . '?action=admin_plantation_show&id=' . $id);
+    }
+
+    private function validReportRequest(int $id, int $userId, bool $admin): bool
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            http_response_code(405);
+            return false;
+        }
+        if (!$this->validCsrf($_POST['csrf_token'] ?? null)) {
+            http_response_code(400);
+            $this->setReportError($id, $userId, $admin, 'La demande de rapport a expiré. Rechargez la fiche puis réessayez.');
+            return false;
+        }
+        return true;
+    }
+
+    private function storeReport(int $id, int $userId, bool $admin, array $plantation, array $suivis): void
+    {
+        $key = $this->reportSessionKey($id, $userId, $admin);
+        $_SESSION[$key] = [
+            'report' => $this->buildAutomaticReport($plantation, $suivis),
+            'generatedAt' => date(DATE_ATOM),
+            'error' => null,
+        ];
+    }
+
+    private function buildAutomaticReport(array $plantation, array $suivis): array
+    {
+        $latestSuivi = $suivis[0] ?? [];
+        $latestState = trim((string) ($latestSuivi['etatNormalise'] ?? ''));
+        if ($latestState === '') {
+            $latestState = trim((string) ($latestSuivi['etat'] ?? ''));
+        }
+        $latestStage = trim((string) ($latestSuivi['stade'] ?? ''));
+
+        $heightMeasurements = [];
+        foreach ($suivis as $suivi) {
+            if (!is_numeric($suivi['hauteurCm'] ?? null) || (float) $suivi['hauteurCm'] <= 0) {
+                continue;
+            }
+            $heightMeasurements[] = [
+                'date' => substr((string) ($suivi['dateSuivi'] ?? ''), 0, 10),
+                'id' => (int) ($suivi['idSuivi'] ?? 0),
+                'value' => (float) $suivi['hauteurCm'],
+            ];
+        }
+        usort($heightMeasurements, static function (array $first, array $second): int {
+            $dateOrder = strcmp($first['date'], $second['date']);
+            return $dateOrder !== 0 ? $dateOrder : $first['id'] <=> $second['id'];
+        });
+
+        $latestHeight = $heightMeasurements ? $heightMeasurements[count($heightMeasurements) - 1] : null;
+        $heightEvolution = null;
+        if (count($heightMeasurements) >= 2) {
+            $previousHeight = $heightMeasurements[count($heightMeasurements) - 2];
+            $heightEvolution = [
+                'previous' => $previousHeight,
+                'latest' => $latestHeight,
+                'difference' => $latestHeight['value'] - $previousHeight['value'],
+            ];
+        }
+
+        $observations = [];
+        foreach (array_slice($suivis, 0, 5) as $suivi) {
+            $observation = trim((string) ($suivi['observation'] ?? ''));
+            if ($observation !== '') {
+                $observations[] = [
+                    'date' => substr((string) ($suivi['dateSuivi'] ?? ''), 0, 10),
+                    'text' => $observation,
+                ];
+            }
+        }
+
+        $culture = trim((string) ($plantation['varieteNom'] ?? ''));
+        if (in_array($culture, ['Non precisee', 'Non précisée'], true)) {
+            $culture = '';
+        }
+        $watering = trim((string) ($latestSuivi['arrosage'] ?? ''));
+        $advice = $this->buildPersonalizedAdvice(
+            $culture,
+            $latestState,
+            $latestStage,
+            $watering,
+            $suivis,
+            $observations,
+            $heightMeasurements,
+            $heightEvolution
+        );
+
+        return [
+            'plantationName' => trim((string) ($plantation['nom'] ?? '')),
+            'culture' => $culture,
+            'latestState' => $latestState,
+            'latestStateDate' => substr((string) ($latestSuivi['dateSuivi'] ?? ''), 0, 10),
+            'latestStage' => $latestStage,
+            'latestHeight' => $latestHeight,
+            'heightMeasurementCount' => count($heightMeasurements),
+            'heightEvolution' => $heightEvolution,
+            'watering' => $watering,
+            'observations' => $observations,
+            'advice' => $advice,
+        ];
+    }
+
+    private function buildPersonalizedAdvice(
+        string $culture,
+        string $state,
+        string $stage,
+        string $watering,
+        array $suivis,
+        array $observations,
+        array $heightMeasurements,
+        ?array $heightEvolution
+    ): array {
+        $isWatered = preg_match('/^oui(?:\b|\s*-)/iu', $watering) === 1;
+        $isNotWatered = preg_match('/^non\b/iu', $watering) === 1;
+
+        if ($state === 'À surveiller') {
+            $wateringContext = $watering !== '' ? ' Le dernier suivi indique « ' . $watering . ' ».' : ' L’arrosage n’est pas renseigné.';
+            $wateringAdvice = 'L’état est à surveiller.' . $wateringContext . ' Vérifiez si la terre est très sèche ou détrempée avant de décider d’arroser.';
+        } elseif ($isNotWatered) {
+            $wateringAdvice = 'Le dernier suivi indique « Non ». Touchez la terre sur quelques centimètres et arrosez seulement si elle est sèche.';
+        } elseif ($isWatered) {
+            $wateringAdvice = 'Un arrosage est noté au dernier suivi. Vérifiez que la terre a séché avant d’arroser de nouveau.';
+        } elseif ($watering !== '') {
+            $wateringAdvice = 'Arrosage noté : ' . $watering . '. Vérifiez l’humidité de la terre avant de décider d’un nouvel arrosage.';
+        } else {
+            $wateringAdvice = 'L’arrosage n’est pas renseigné. Vérifiez l’humidité de la terre avant d’arroser et notez votre choix au prochain suivi.';
+        }
+
+        $cultureLower = function_exists('mb_strtolower') ? mb_strtolower($culture, 'UTF-8') : strtolower($culture);
+        if ($culture === '') {
+            $environmentAdvice = 'Culture non renseignée : notez-la et observez l’exposition ainsi que l’évacuation de l’eau avant d’adapter l’entretien.';
+        } elseif (str_contains($cultureLower, 'tomate')) {
+            $environmentAdvice = 'Tomate : vérifiez l’humidité de la terre et évitez les alternances entre sol très sec et arrosage abondant.';
+        } elseif (str_contains($cultureLower, 'olivier')) {
+            $environmentAdvice = 'Olivier : vérifiez que l’eau s’évacue sans stagner et adaptez l’arrosage à l’humidité réellement observée.';
+        } elseif (str_contains($cultureLower, 'fraise')) {
+            $environmentAdvice = 'Fraise : surveillez l’humidité de la terre et versez l’eau au pied pour éviter de mouiller inutilement les fruits.';
+        } elseif (str_contains($cultureLower, 'blé') || str_contains($cultureLower, 'ble')) {
+            $environmentAdvice = 'Blé : notez le stade de développement et observez les feuilles et les tiges pour relever tout signe visible de stress.';
+        } else {
+            $environmentAdvice = 'Pour ' . $culture . ', notez l’exposition et l’humidité du sol; les suivis ne précisent pas de besoin particulier pour cette culture.';
+        }
+
+        $stageText = $stage !== '' ? 'Au stade « ' . $stage . ' », ' : '';
+        if ($heightEvolution !== null) {
+            $difference = (float) $heightEvolution['difference'];
+            $amount = number_format(abs($difference), 2, ',', ' ');
+            if ($difference > 0) {
+                $growthAdvice = $stageText . 'la hauteur mesurée a augmenté de ' . $amount . ' cm. Reprenez-la au même point pour comparer les prochains suivis.';
+            } elseif ($difference < 0) {
+                $growthAdvice = $stageText . 'la dernière mesure est inférieure de ' . $amount . ' cm à la première. Reprenez la mesure au même point et vérifiez les conditions avant de conclure à un problème.';
+            } else {
+                $growthAdvice = $stageText . 'les mesures comparées sont identiques. Reprenez la hauteur au même point et vérifiez lumière et humidité; cette stagnation seule ne prouve pas un problème.';
+            }
+        } elseif ($heightMeasurements) {
+            $growthAdvice = $stageText . 'une seule hauteur est enregistrée. Mesurez-la de nouveau au même point après quelques jours pour obtenir une comparaison.';
+        } else {
+            $growthAdvice = $stageText . 'aucune hauteur n’est enregistrée. Ajoutez une mesure en centimètres au prochain suivi si elle est adaptée à cette plante.';
+        }
+
+        if ($state === 'Bon') {
+            $healthAdvice = 'État « Bon » : inspectez les feuilles et les tiges au prochain passage et notez tout changement pour conserver un historique utile.';
+        } elseif ($state === 'Moyen') {
+            $healthAdvice = 'État « Moyen » : regardez les feuilles et les tiges, puis notez précisément les changements visibles dans le prochain suivi.';
+        } elseif ($state === 'À surveiller') {
+            $healthAdvice = 'État « À surveiller » : inspectez les feuilles, les tiges et l’humidité du sol; si les symptômes persistent, demandez un avis agricole.';
+        } else {
+            $healthAdvice = 'Aucun état récent n’est enregistré. Choisissez un état observé et décrivez les signes visibles au prochain suivi.';
+        }
+
+        if (!$suivis) {
+            $nextFollowupAdvice = 'Créez un premier suivi daté et décrivez un signe concret observé sur la plantation.';
+        } elseif (!$observations) {
+            $nextFollowupAdvice = 'Ajoutez une observation datée au prochain suivi pour pouvoir la comparer aux précédentes.';
+        } elseif ($stage === '') {
+            $nextFollowupAdvice = 'Notez le stade de développement au prochain suivi s’il peut être identifié.';
+        } else {
+            $nextFollowupAdvice = 'Datez le prochain contrôle, comparez les observations et mesures à cet historique, puis notez tout changement visible.';
+        }
+
+        return [
+            ['category' => '💧 Arrosage', 'text' => $wateringAdvice],
+            ['category' => '☀️ Lumière et environnement', 'text' => $environmentAdvice],
+            ['category' => '🌱 Croissance', 'text' => $growthAdvice],
+            ['category' => '🍂 Santé de la plante', 'text' => $healthAdvice],
+            ['category' => '📅 Prochain suivi', 'text' => $nextFollowupAdvice],
+        ];
+    }
+
+    private function setReportError(int $id, int $userId, bool $admin, string $message): void
+    {
+        $key = $this->reportSessionKey($id, $userId, $admin);
+        $_SESSION[$key] = $_SESSION[$key] ?? [];
+        $_SESSION[$key]['error'] = $message;
+    }
+
+    private function reportState(int $id, int $userId, bool $admin): array
+    {
+        return $_SESSION[$this->reportSessionKey($id, $userId, $admin)] ?? [];
+    }
+
+    private function reportSessionKey(int $id, int $userId, bool $admin): string
+    {
+        return 'plantation_followup_report_v3_' . ($admin ? 'admin' : 'user_' . $userId) . '_' . $id;
     }
 
     private function adminStats(): array
@@ -221,6 +463,7 @@ final class PlantationController
         $stats = $this->plantations->trackingSummaryAll();
         $stats['suivis'] = $this->suivis->countAll();
         $stats['culturesCatalogue'] = $this->plantations->countVarieties();
+        $stats['mesuresHauteur'] = $this->suivis->countAllHeightMeasurements();
         return $stats;
     }
 
@@ -376,11 +619,12 @@ final class PlantationController
 
     private function render(string $view, array $data, string $title, string $activePage = 'dashboard', bool $admin = false): void
     {
-        $demoMode = !$admin && defined('PLANTATION_DEMO_MODE') && PLANTATION_DEMO_MODE === true;
+        $frontDemoMode = !$admin && defined('PLANTATION_DEMO_MODE') && PLANTATION_DEMO_MODE === true;
         $demoAdminMode = $admin && defined('PLANTATION_DEMO_ADMIN_MODE') && PLANTATION_DEMO_ADMIN_MODE === true;
         $data['entryPoint'] = $demoAdminMode
             ? 'plantation-demo-backoffice.php'
-            : ($demoMode ? 'plantation-demo.php' : 'index.php');
+            : ($frontDemoMode ? 'plantation-demo.php' : 'index.php');
+        $data['demoMode'] = $frontDemoMode || $demoAdminMode;
         extract($data, EXTR_SKIP);
         $viewDirectory = $admin ? 'View/BackOffice/PlantationSuivi' : 'View/FrontOffice/PlantationSuivi';
         ob_start();
@@ -396,7 +640,7 @@ final class PlantationController
             return;
         }
 
-        if ($demoMode) {
+        if ($frontDemoMode) {
             require __DIR__ . '/../View/FrontOffice/PlantationSuivi/demo_base.php';
             return;
         }

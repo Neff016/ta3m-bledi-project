@@ -28,6 +28,9 @@ switch ($action) {
     case 'admin_plantation_show':
         (new PlantationController())->adminShow((int) ($_GET['id'] ?? 0));
         break;
+    case 'admin_plantation_report':
+        (new PlantationController())->adminGenerateReport((int) ($_GET['id'] ?? 0));
+        break;
     case 'admin_plantation_edit':
     case 'admin_plantation_update':
         (new PlantationController())->adminUpdate();

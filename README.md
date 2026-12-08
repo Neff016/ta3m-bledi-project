@@ -63,6 +63,12 @@ Pour les activer dans XAMPP :
 
 Les routes ordinaires de `index.php` conservent leurs appels à `requireLogin()` et `requireAdmin()`. Les deux entrées de démonstration réutilisent les contrôleurs, modèles et vues Plantation/Suivi, avec les données uniquement dans la base locale distincte. La suite CRUD `tests/PlantationSuiviCrudSmokeTest.php` ne s'exécute que si `PLANTATION_DEMO_TEST=1` est explicitement défini ; elle cible exclusivement `ta3m_bledi_demo` et annule ses changements de test.
 
+Les photos de suivi acceptent les formats JPG, PNG et WebP jusqu'à 5 Mo. Les fichiers sont stockés sous `uploads/plantation_suivi/` avec un nom généré ; seul leur chemin est enregistré dans la colonne `photo` déjà existante. Le fichier `.htaccess` de ce dossier désactive l'indexation et bloque l'accès aux extensions exécutables.
+
+### Rapport de suivi agricole
+
+La fiche détail peut générer gratuitement un rapport automatique à partir de la plantation et de ses suivis déjà enregistrés. Le PHP affiche les dernières observations, l’état, le stade, l’arrosage et les mesures de hauteur disponibles, puis propose des conseils généraux et des points à vérifier au prochain suivi. Il n’y a aucun appel à OpenAI, aucune clé API à configurer et aucune nouvelle donnée à enregistrer; le rapport généré est conservé dans la session PHP. Le rapport reste une aide descriptive basée sur des règles simples; ce n’est ni une intelligence artificielle ni un diagnostic agricole. Les photos ne sont pas interprétées par cette fonctionnalité.
+
 ## Contributeurs
 
 Yasmine Neffeti, Yomna Ghannem, Lemis Zmander, Meriam Guerrida, Youssef Trabelsi et Belhassen Ghaleb.

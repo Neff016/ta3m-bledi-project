@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS suivis (
     etat VARCHAR(100) NULL,
     arrosage VARCHAR(100) NULL,
     diagnosticIA TEXT NULL,
+    height_cm DECIMAL(6,2) NULL,
     KEY idx_demo_suivi_plantation_date (plantation_id, followup_date),
     CONSTRAINT fk_demo_suivi_plantation FOREIGN KEY (plantation_id)
         REFERENCES plantations(id) ON UPDATE CASCADE ON DELETE CASCADE

@@ -24,6 +24,7 @@ $photoIsSafe = static function ($value): bool {
         <article class="stat-card"><span>État moyen</span><strong class="status-text-medium"><?= (int) $stats['moyen'] ?></strong></article>
         <article class="stat-card"><span>À surveiller</span><strong class="status-text-watch"><?= (int) $stats['surveiller'] ?></strong></article>
         <article class="stat-card"><span>Suivis réalisés</span><strong><?= (int) $stats['suivis'] ?></strong></article>
+        <?php if ($demoMode ?? false): ?><article class="stat-card"><span>Mesures de hauteur</span><strong><?= (int) ($stats['mesuresHauteur'] ?? 0) ?></strong></article><?php endif; ?>
     </section>
     <form class="filter-form tracking-filters" method="get" action="<?= $entryPoint ?>">
         <input type="hidden" name="action" value="suivis">
@@ -52,6 +53,8 @@ $photoIsSafe = static function ($value): bool {
                         <ul class="plantation-details">
                             <li><span class="detail-icon icon-pin" aria-hidden="true"></span><?= $e($plantation['adresse']) ?></li>
                             <li><span class="detail-icon" aria-hidden="true">◫</span><?= $e($plantation['surface']) ?> m²</li>
+                            <?php if (!empty($plantation['stadeActuel'])): ?><li><span class="detail-icon" aria-hidden="true">✦</span>Stade : <?= $e($plantation['stadeActuel']) ?></li><?php endif; ?>
+                            <?php if (($plantation['hauteurActuelle'] ?? null) !== null): ?><li><span class="detail-icon" aria-hidden="true">↕</span>Hauteur mesurée : <?= $e($plantation['hauteurActuelle']) ?> cm</li><?php endif; ?>
                         </ul>
                         <div class="tracking-meta"><span>Dernier suivi</span><strong><?= $e($plantation['dernierSuivi'] ?: 'Aucun suivi') ?></strong></div>
                         <div class="tracking-meta"><span>Suivis réalisés</span><strong><?= (int) $plantation['nombreSuivis'] ?></strong></div>

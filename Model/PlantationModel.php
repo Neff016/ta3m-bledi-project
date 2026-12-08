@@ -64,6 +64,11 @@ final class PlantationModel
             . 'COALESCE(v.nom, p.variety) AS varieteNom, p.status, '
             . '(SELECT COALESCE(s.condition_state, s.etat) FROM suivis s WHERE s.plantation_id = p.id '
             . 'ORDER BY s.followup_date DESC, s.id DESC LIMIT 1) AS etatActuel, '
+            . '(SELECT s.stage FROM suivis s WHERE s.plantation_id = p.id '
+            . 'ORDER BY s.followup_date DESC, s.id DESC LIMIT 1) AS stadeActuel, '
+            . ($demoMode
+                ? '(SELECT s.height_cm FROM suivis s WHERE s.plantation_id = p.id AND s.height_cm IS NOT NULL ORDER BY s.followup_date DESC, s.id DESC LIMIT 1)'
+                : 'NULL') . ' AS hauteurActuelle, '
             . '(SELECT s.photo FROM suivis s WHERE s.plantation_id = p.id '
             . 'ORDER BY s.followup_date DESC, s.id DESC LIMIT 1) AS photoActuelle, '
             . '(SELECT s.followup_date FROM suivis s WHERE s.plantation_id = p.id '

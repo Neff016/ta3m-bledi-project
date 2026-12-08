@@ -45,6 +45,7 @@ final class SuiviController
         }
         $stats = $this->plantations->trackingSummaryForUser($userId);
         $stats['suivis'] = $this->suivis->countForUser($userId);
+        $stats['mesuresHauteur'] = $this->suivis->countHeightMeasurementsForUser($userId);
         $this->render('front/suivis.php', [
             'overviewMode' => true,
             'plantations' => $this->suivis->plantationOverviewForUser($userId, $search, $state),
@@ -74,26 +75,45 @@ final class SuiviController
             return;
         }
 
-        $old = $existing ?? [
-            'dateSuivi' => date('Y-m-d'), 'photo' => '', 'etat' => '', 'arrosage' => '',
+        $old = $this->formValues($existing ?? [
+            'dateSuivi' => date('Y-m-d'), 'stade' => '', 'hauteurCm' => '', 'photo' => '', 'etat' => '', 'arrosage' => '',
             'observation' => '', 'diagnosticIA' => '',
-        ];
+        ]);
         $errors = [];
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-            $old = $this->input($_POST, (string) ($existing['diagnosticIA'] ?? ''));
+            $old = $this->input(
+                $_POST,
+                (string) ($existing['diagnosticIA'] ?? ''),
+                (string) ($existing['arrosage'] ?? ''),
+                (string) ($existing['photo'] ?? '')
+            );
             if (!$this->validCsrf($_POST['csrf_token'] ?? null)) {
                 $errors[] = 'Votre session de formulaire a expiré. Rechargez la page puis réessayez.';
             } else {
-                $errors = $this->validate($old, $plantation, (string) ($existing['etat'] ?? ''));
+                $errors = $this->validate($old, $plantation, (string) ($existing['etat'] ?? ''), (string) ($existing['stade'] ?? ''), $id !== null);
+                $photoUpload = $this->validatePhotoUpload($_FILES['photoFichier'] ?? null, $errors);
                 if (!$errors) {
-                    $saved = $id
-                        ? $this->suivis->updateById($id, $old, $plantationId, $userId)
-                        : $this->suivis->create($old, $plantationId, $userId);
+                    $newPhoto = $photoUpload ? $this->storeUploadedPhoto($photoUpload, $errors) : null;
+                    if ($newPhoto !== null) {
+                        $old['photo'] = $newPhoto;
+                    }
+                    $saved = false;
+                    try {
+                        $saved = !$errors && ($id
+                            ? $this->suivis->updateById($id, $old, $plantationId, $userId)
+                            : $this->suivis->create($old, $plantationId, $userId));
+                    } finally {
+                        if (!$saved && $newPhoto !== null) {
+                            $this->removeNewPhoto($newPhoto);
+                        }
+                    }
                     if ($saved) {
-                        $this->setFlash($id ? 'Suivi modifié.' : 'Suivi ajouté.');
+                        $this->setFlash($id ? 'Votre suivi a été modifié avec succès 🌱' : 'Votre suivi a été enregistré avec succès 🌱');
                         $this->redirect($this->frontEntryPoint() . '?action=plantation_show&id=' . $plantationId);
                     }
-                    $errors[] = 'Le suivi n’a pas pu être enregistré.';
+                    if (!$errors) {
+                        $errors[] = 'Le suivi n’a pas pu être enregistré.';
+                    }
                 }
             }
         }
@@ -130,11 +150,11 @@ final class SuiviController
     {
         $errors = [];
         $requestedPlantation = filter_var($_GET['plantation'] ?? null, FILTER_VALIDATE_INT);
-        $old = [
+        $old = $this->formValues([
             'idPlantation' => $requestedPlantation ? (string) $requestedPlantation : '',
-            'dateSuivi' => date('Y-m-d'), 'photo' => '', 'etat' => '',
+            'dateSuivi' => date('Y-m-d'), 'stade' => '', 'hauteurCm' => '', 'photo' => '', 'etat' => '',
             'arrosage' => '', 'observation' => '', 'diagnosticIA' => '',
-        ];
+        ]);
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $old = $this->input($_POST);
             $plantationId = filter_var($_POST['idPlantation'] ?? null, FILTER_VALIDATE_INT);
@@ -145,18 +165,34 @@ final class SuiviController
                 $errors[] = 'Sélectionnez une plantation existante.';
             } else {
                 $errors = $this->validate($old, $plantation);
-                if (!$errors && $this->suivis->create($old, (int) $plantationId)) {
-                    $this->setFlash('Suivi ajouté.');
-                    $this->redirect($this->adminEntryPoint() . '?action=admin_suivis');
-                }
+                $photoUpload = $this->validatePhotoUpload($_FILES['photoFichier'] ?? null, $errors);
                 if (!$errors) {
-                    $errors[] = 'Le suivi n’a pas pu être enregistré.';
+                    $newPhoto = $photoUpload ? $this->storeUploadedPhoto($photoUpload, $errors) : null;
+                    if ($newPhoto !== null) {
+                        $old['photo'] = $newPhoto;
+                    }
+                    $saved = false;
+                    try {
+                        $saved = !$errors && $this->suivis->create($old, (int) $plantationId);
+                    } finally {
+                        if (!$saved && $newPhoto !== null) {
+                            $this->removeNewPhoto($newPhoto);
+                        }
+                    }
+                    if ($saved) {
+                        $this->setFlash('Votre suivi a été enregistré avec succès 🌱');
+                        $this->redirect($this->adminEntryPoint() . '?action=admin_plantation_show&id=' . (int) $plantationId);
+                    }
+                    if (!$errors) {
+                        $errors[] = 'Le suivi n’a pas pu être enregistré.';
+                    }
                 }
             }
         }
         $stats = $this->plantations->trackingSummaryAll();
         $stats['suivis'] = $this->suivis->countAll();
         $stats['culturesCatalogue'] = $this->plantations->countVarieties();
+        $stats['mesuresHauteur'] = $this->suivis->countAllHeightMeasurements();
         $this->render('back/suivis.php', [
             'suivis' => $this->suivis->all(),
             'plantations' => $this->plantations->all(),
@@ -180,20 +216,40 @@ final class SuiviController
             $this->notFound(true);
             return;
         }
-        $old = $existing + ['idPlantation' => (string) $existing['idPlantation']];
+        $old = $this->formValues($existing + ['idPlantation' => (string) $existing['idPlantation']]);
         $errors = [];
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-            $old = $this->input($_POST, (string) ($existing['diagnosticIA'] ?? ''));
+            $old = $this->input(
+                $_POST,
+                (string) ($existing['diagnosticIA'] ?? ''),
+                (string) ($existing['arrosage'] ?? ''),
+                (string) ($existing['photo'] ?? '')
+            );
             if (!$this->validCsrf($_POST['csrf_token'] ?? null)) {
                 $errors[] = 'Votre session de formulaire a expiré. Rechargez la page puis réessayez.';
             } else {
-                $errors = $this->validate($old, $plantation, (string) ($existing['etat'] ?? ''));
-                if (!$errors && $this->suivis->updateById($id, $old, (int) $existing['idPlantation'])) {
-                    $this->setFlash('Suivi modifié.');
-                    $this->redirect($this->adminEntryPoint() . '?action=admin_suivis');
-                }
+                $errors = $this->validate($old, $plantation, (string) ($existing['etat'] ?? ''), (string) ($existing['stade'] ?? ''), true);
+                $photoUpload = $this->validatePhotoUpload($_FILES['photoFichier'] ?? null, $errors);
                 if (!$errors) {
-                    $errors[] = 'Le suivi n’a pas pu être modifié.';
+                    $newPhoto = $photoUpload ? $this->storeUploadedPhoto($photoUpload, $errors) : null;
+                    if ($newPhoto !== null) {
+                        $old['photo'] = $newPhoto;
+                    }
+                    $saved = false;
+                    try {
+                        $saved = !$errors && $this->suivis->updateById($id, $old, (int) $existing['idPlantation']);
+                    } finally {
+                        if (!$saved && $newPhoto !== null) {
+                            $this->removeNewPhoto($newPhoto);
+                        }
+                    }
+                    if ($saved) {
+                        $this->setFlash('Votre suivi a été modifié avec succès 🌱');
+                        $this->redirect($this->adminEntryPoint() . '?action=admin_plantation_show&id=' . (int) $existing['idPlantation']);
+                    }
+                    if (!$errors) {
+                        $errors[] = 'Le suivi n’a pas pu être modifié.';
+                    }
                 }
             }
         }
@@ -230,20 +286,54 @@ final class SuiviController
         $this->redirect($this->adminEntryPoint() . '?action=admin_suivis');
     }
 
-    private function input(array $input, string $existingDiagnosis = ''): array
+    private function input(
+        array $input,
+        string $existingDiagnosis = '',
+        string $existingWatering = '',
+        string $existingPhoto = ''
+    ): array
     {
-        $keys = ['idPlantation', 'dateSuivi', 'photo', 'etat', 'arrosage', 'observation'];
+        $keys = ['idPlantation', 'dateSuivi', 'stade', 'hauteurCm', 'arrosageChoix', 'quantiteEau', 'etat', 'observation'];
         $data = [];
         foreach ($keys as $key) {
             $data[$key] = isset($input[$key]) && is_scalar($input[$key])
                 ? trim((string) $input[$key])
                 : '';
         }
+        $data['arrosage'] = $existingWatering;
+        if ($data['arrosageChoix'] === 'oui') {
+            $data['arrosage'] = $data['quantiteEau'] === ''
+                ? 'Oui'
+                : 'Oui - ' . $data['quantiteEau'] . ' L';
+        } elseif ($data['arrosageChoix'] === 'non') {
+            $data['arrosage'] = 'Non';
+        }
+        $data['photo'] = $existingPhoto;
         $data['diagnosticIA'] = $existingDiagnosis;
         return $data;
     }
 
-    private function validate(array $data, array $plantation, string $existingState = ''): array
+    private function formValues(array $data): array
+    {
+        $data['arrosageChoix'] = '';
+        $data['quantiteEau'] = '';
+        $watering = trim((string) ($data['arrosage'] ?? ''));
+        if (preg_match('/^Oui(?:\s*-\s*(\d+(?:\.\d{1,2})?)\s*L)?$/u', $watering, $matches)) {
+            $data['arrosageChoix'] = 'oui';
+            $data['quantiteEau'] = $matches[1] ?? '';
+        } elseif (strcasecmp($watering, 'Non') === 0) {
+            $data['arrosageChoix'] = 'non';
+        }
+        return $data;
+    }
+
+    private function validate(
+        array $data,
+        array $plantation,
+        string $existingState = '',
+        string $existingStage = '',
+        bool $editingExisting = false
+    ): array
     {
         $errors = [];
         $date = DateTime::createFromFormat('!Y-m-d', $data['dateSuivi']);
@@ -258,12 +348,120 @@ final class SuiviController
         } elseif (!in_array($data['etat'], $allowedStates, true) && ($existingState === '' || $data['etat'] !== $existingState)) {
             $errors[] = 'Choisissez un état valide : Bon, Moyen ou À surveiller.';
         }
+        $allowedStages = ['Semis / Germination', 'Croissance', 'Floraison', 'Fructification', 'Récolte'];
+        if (in_array($existingStage, ['Semis', 'Germination', 'Maturité'], true)) {
+            $allowedStages[] = $existingStage;
+        }
+        if (!in_array($data['stade'], $allowedStages, true) && ($existingStage === '' || $data['stade'] !== $existingStage)) {
+            $errors[] = 'Choisissez un stade de développement valide.';
+        }
+        if ($this->isDemoMode() && $data['hauteurCm'] !== '' && (!preg_match('/^\d+(?:\.\d{1,2})?$/', $data['hauteurCm']) || (float) $data['hauteurCm'] <= 0 || (float) $data['hauteurCm'] > 9999.99)) {
+            $errors[] = 'La hauteur doit être positive et ne pas dépasser 9 999,99 cm.';
+        }
+        $wateringChoice = $data['arrosageChoix'] ?? '';
+        $waterAmount = $data['quantiteEau'] ?? '';
+        if (!in_array($wateringChoice, ['', 'oui', 'non'], true)) {
+            $errors[] = 'Choisissez Oui ou Non pour l’arrosage.';
+        } elseif ($wateringChoice === '' && !$editingExisting) {
+            $errors[] = 'Choisissez Oui ou Non pour l’arrosage.';
+        }
+        if ($waterAmount !== '' && (
+            $wateringChoice !== 'oui' ||
+            !preg_match('/^\d+(?:\.\d{1,2})?$/', $waterAmount) ||
+            (float) $waterAmount <= 0 ||
+            (float) $waterAmount > 9999.99
+        )) {
+            $errors[] = 'La quantité d’eau doit être positive et ne pas dépasser 9 999,99 litres.';
+        }
         foreach (['photo' => 500, 'arrosage' => 100, 'observation' => 2000] as $key => $max) {
             if ($this->length($data[$key]) > $max) {
                 $errors[] = 'Le champ ' . $key . ' dépasse la longueur maximale de ' . $max . ' caractères.';
             }
         }
         return $errors;
+    }
+
+    private function validatePhotoUpload(mixed $upload, array &$errors): ?array
+    {
+        if ($upload === null) {
+            return null;
+        }
+        if (!is_array($upload) || !isset($upload['error'], $upload['tmp_name'])) {
+            $errors[] = 'Le fichier photo transmis est invalide.';
+            return null;
+        }
+        $uploadError = (int) $upload['error'];
+        if ($uploadError === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+        if ($uploadError !== UPLOAD_ERR_OK) {
+            $errors[] = in_array($uploadError, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+                ? 'La photo ne peut pas dépasser 5 Mo.'
+                : 'La photo n’a pas pu être téléversée. Réessayez.';
+            return null;
+        }
+
+        $temporaryPath = (string) $upload['tmp_name'];
+        if (!is_uploaded_file($temporaryPath)) {
+            $errors[] = 'Le fichier photo transmis est invalide.';
+            return null;
+        }
+        $fileSize = filesize($temporaryPath);
+        if ($fileSize === false || $fileSize <= 0 || $fileSize > 5 * 1024 * 1024) {
+            $errors[] = 'La photo doit peser au maximum 5 Mo.';
+            return null;
+        }
+
+        $fileInfo = new finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $fileInfo->file($temporaryPath);
+        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        if (!is_string($mimeType) || !isset($extensions[$mimeType])) {
+            $errors[] = 'Choisissez une image JPG, PNG ou WebP.';
+            return null;
+        }
+        $imageInfo = @getimagesize($temporaryPath);
+        if (
+            $imageInfo === false ||
+            ($imageInfo['mime'] ?? '') !== $mimeType ||
+            (int) ($imageInfo[0] ?? 0) <= 0 ||
+            (int) ($imageInfo[1] ?? 0) <= 0 ||
+            (int) $imageInfo[0] * (int) $imageInfo[1] > 40000000
+        ) {
+            $errors[] = 'Le fichier choisi n’est pas une image valide ou ses dimensions sont trop grandes.';
+            return null;
+        }
+        return ['temporaryPath' => $temporaryPath, 'extension' => $extensions[$mimeType]];
+    }
+
+    private function storeUploadedPhoto(array $upload, array &$errors): ?string
+    {
+        $directory = __DIR__ . '/../uploads/plantation_suivi';
+        if (!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory)) {
+            $errors[] = 'Le dossier des photos ne peut pas être créé.';
+            return null;
+        }
+        if (!is_writable($directory)) {
+            $errors[] = 'Le dossier des photos ne permet pas l’enregistrement.';
+            return null;
+        }
+
+        $fileName = bin2hex(random_bytes(16)) . '.' . $upload['extension'];
+        if (!move_uploaded_file($upload['temporaryPath'], $directory . DIRECTORY_SEPARATOR . $fileName)) {
+            $errors[] = 'La photo n’a pas pu être enregistrée sur le serveur.';
+            return null;
+        }
+        return 'uploads/plantation_suivi/' . $fileName;
+    }
+
+    private function removeNewPhoto(string $photo): void
+    {
+        if (!preg_match('#^uploads/plantation_suivi/[a-f0-9]{32}\.(?:jpg|png|webp)$#', $photo)) {
+            return;
+        }
+        $path = __DIR__ . '/../' . $photo;
+        if (is_file($path) && !unlink($path)) {
+            error_log('Unable to remove a newly uploaded plantation follow-up photo after a failed save.');
+        }
     }
 
     private function length(string $value): int
@@ -309,6 +507,11 @@ final class SuiviController
             : 'index.php';
     }
 
+    private function isDemoMode(): bool
+    {
+        return defined('PLANTATION_DEMO_MODE') && PLANTATION_DEMO_MODE === true;
+    }
+
     private function adminEntryPoint(): string
     {
         return defined('PLANTATION_DEMO_ADMIN_MODE') && PLANTATION_DEMO_ADMIN_MODE === true
@@ -324,11 +527,12 @@ final class SuiviController
 
     private function render(string $view, array $data, string $title, string $activePage = 'dashboard', bool $admin = false): void
     {
-        $demoMode = !$admin && defined('PLANTATION_DEMO_MODE') && PLANTATION_DEMO_MODE === true;
+        $frontDemoMode = !$admin && defined('PLANTATION_DEMO_MODE') && PLANTATION_DEMO_MODE === true;
         $demoAdminMode = $admin && defined('PLANTATION_DEMO_ADMIN_MODE') && PLANTATION_DEMO_ADMIN_MODE === true;
         $data['entryPoint'] = $demoAdminMode
             ? 'plantation-demo-backoffice.php'
-            : ($demoMode ? 'plantation-demo.php' : 'index.php');
+            : ($frontDemoMode ? 'plantation-demo.php' : 'index.php');
+        $data['demoMode'] = $frontDemoMode || $demoAdminMode;
         extract($data, EXTR_SKIP);
         $viewDirectory = $admin ? 'View/BackOffice/PlantationSuivi' : 'View/FrontOffice/PlantationSuivi';
         ob_start();
@@ -344,7 +548,7 @@ final class SuiviController
             return;
         }
 
-        if ($demoMode) {
+        if ($frontDemoMode) {
             require __DIR__ . '/../View/FrontOffice/PlantationSuivi/demo_base.php';
             return;
         }

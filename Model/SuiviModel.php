@@ -25,9 +25,32 @@ final class SuiviModel
             : ' LEFT JOIN utilisateur u ON u.id = p.user_id';
 
         return 'SELECT s.id AS idSuivi, s.plantation_id AS idPlantation, s.followup_date AS dateSuivi, '
+            . 's.stage AS stade, '
+            . ($this->isDemoMode() ? 's.height_cm AS hauteurCm, ' : 'NULL AS hauteurCm, ')
             . 's.photo, s.etat, s.condition_state AS etatNormalise, s.arrosage, s.observation, s.diagnosticIA, p.name AS plantationNom, '
             . $username . ' AS username '
             . 'FROM suivis s JOIN plantations p ON p.id = s.plantation_id' . $userJoin;
+    }
+
+    public function countHeightMeasurementsForUser(int $userId): int
+    {
+        if (!$this->isDemoMode()) {
+            return 0;
+        }
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM suivis s JOIN plantations p ON p.id = s.plantation_id '
+            . 'WHERE p.user_id = :user AND p.owner_verified = 1 AND s.height_cm IS NOT NULL'
+        );
+        $stmt->execute(['user' => $userId]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function countAllHeightMeasurements(): int
+    {
+        if (!$this->isDemoMode()) {
+            return 0;
+        }
+        return (int) $this->db->query('SELECT COUNT(*) FROM suivis WHERE height_cm IS NOT NULL')->fetchColumn();
     }
 
     public function countAll(): int
@@ -53,6 +76,11 @@ final class SuiviModel
             . 'p.surface, p.planted_date AS dateCreation, p.type_support AS typeSupport, '
             . 'COALESCE(v.nom, p.variety) AS varieteNom, '
             . $latestState . ' AS etatActuel, '
+            . '(SELECT s.stage FROM suivis s WHERE s.plantation_id = p.id '
+            . 'ORDER BY s.followup_date DESC, s.id DESC LIMIT 1) AS stadeActuel, '
+            . ($this->isDemoMode()
+                ? '(SELECT s.height_cm FROM suivis s WHERE s.plantation_id = p.id AND s.height_cm IS NOT NULL ORDER BY s.followup_date DESC, s.id DESC LIMIT 1)'
+                : 'NULL') . ' AS hauteurActuelle, '
             . '(SELECT s.followup_date FROM suivis s WHERE s.plantation_id = p.id '
             . 'ORDER BY s.followup_date DESC, s.id DESC LIMIT 1) AS dernierSuivi, '
             . '(SELECT s.photo FROM suivis s WHERE s.plantation_id = p.id '
@@ -136,8 +164,10 @@ final class SuiviModel
 
     public function create(array $data, int $plantationId, ?int $userId = null): bool
     {
-        $sql = 'INSERT INTO suivis (plantation_id, user_id, followup_date, stage, condition_state, observation, photo, etat, arrosage, diagnosticIA) '
-            . 'SELECT p.id, p.user_id, :dateSuivi, p.status, :conditionState, :observation, :photo, :etat, :arrosage, :diagnosticIA '
+        $heightColumn = $this->isDemoMode() ? ', height_cm' : '';
+        $heightValue = $this->isDemoMode() ? ', :hauteurCm' : '';
+        $sql = 'INSERT INTO suivis (plantation_id, user_id, followup_date, stage, condition_state, observation, photo, etat, arrosage, diagnosticIA' . $heightColumn . ') '
+            . 'SELECT p.id, p.user_id, :dateSuivi, :stade, :conditionState, :observation, :photo, :etat, :arrosage, :diagnosticIA' . $heightValue . ' '
             . 'FROM plantations p WHERE p.id = :plantation';
         $parameters = $this->parameters($data, $plantationId);
         if ($userId !== null) {
@@ -145,14 +175,17 @@ final class SuiviModel
             $parameters['owner'] = $userId;
         }
         $parameters['conditionState'] = $this->conditionState($data['etat']);
-        return $this->db->prepare($sql)->execute($parameters);
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($parameters);
+        return $stmt->rowCount() === 1;
     }
 
     public function updateById(int $id, array $data, int $plantationId, ?int $userId = null): bool
     {
-        $sql = 'UPDATE suivis SET followup_date = :dateSuivi, photo = :photo, etat = :etat, '
+        $heightUpdate = $this->isDemoMode() ? ', height_cm = :hauteurCm' : '';
+        $sql = 'UPDATE suivis SET followup_date = :dateSuivi, stage = :stade, photo = :photo, etat = :etat, '
             . 'condition_state = :conditionState, arrosage = :arrosage, observation = :observation, '
-            . 'diagnosticIA = :diagnosticIA WHERE id = :id AND plantation_id = :plantation';
+            . 'diagnosticIA = :diagnosticIA' . $heightUpdate . ' WHERE id = :id AND plantation_id = :plantation';
         $parameters = $this->parameters($data, $plantationId);
         $parameters['id'] = $id;
         $parameters['conditionState'] = $this->conditionState($data['etat']);
@@ -176,8 +209,9 @@ final class SuiviModel
 
     private function parameters(array $data, int $plantationId): array
     {
-        return [
+        $parameters = [
             'dateSuivi' => $data['dateSuivi'],
+            'stade' => $data['stade'] ?? '',
             'photo' => $data['photo'],
             'etat' => $data['etat'],
             'arrosage' => $data['arrosage'],
@@ -185,6 +219,15 @@ final class SuiviModel
             'diagnosticIA' => $data['diagnosticIA'],
             'plantation' => $plantationId,
         ];
+        if ($this->isDemoMode()) {
+            $parameters['hauteurCm'] = ($data['hauteurCm'] ?? '') === '' ? null : $data['hauteurCm'];
+        }
+        return $parameters;
+    }
+
+    private function isDemoMode(): bool
+    {
+        return defined('PLANTATION_DEMO_MODE') && PLANTATION_DEMO_MODE === true;
     }
 
     private function conditionState(string $etat): string

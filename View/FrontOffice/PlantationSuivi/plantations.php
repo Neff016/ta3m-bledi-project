@@ -5,6 +5,17 @@ if (!defined('APP_ENTRY')) {
     exit;
 }
 $e = static fn($value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+$photoIsSafe = static function ($value): bool {
+    $photo = trim((string) ($value ?? ''));
+    if ($photo === '' || str_contains($photo, '..')) {
+        return false;
+    }
+    $scheme = strtolower((string) parse_url($photo, PHP_URL_SCHEME));
+    if (filter_var($photo, FILTER_VALIDATE_URL) && in_array($scheme, ['http', 'https'], true)) {
+        return true;
+    }
+    return preg_match('#^/?[A-Za-z0-9_-]+(?:/[A-Za-z0-9_.-]+)*\.(?:jpe?g|png|gif|webp)$#i', $photo) === 1;
+};
 ?>
 <section class="page-hero page-hero-compact">
     <div><p class="eyebrow">Taam Bledi · Plantations et Suivis</p><h1>Mes plantations</h1><p>Consultez les cultures et les observations enregistrées.</p></div>
@@ -22,6 +33,9 @@ $e = static fn($value): string => htmlspecialchars((string) ($value ?? ''), ENT_
     <section class="plantation-list" aria-label="Liste de mes plantations">
         <?php foreach ($plantations as $p): ?>
             <article class="plantation-card">
+                <a class="plantation-card-image" href="<?= $entryPoint ?>?action=plantation_show&amp;id=<?= (int) $p['idPlantation'] ?>" aria-label="Voir les détails de <?= $e($p['nom']) ?>">
+                    <?php if ($photoIsSafe($p['photoActuelle'] ?? '')): ?><img src="<?= $e($p['photoActuelle']) ?>" alt="Photo de <?= $e($p['nom']) ?>" loading="lazy"><?php else: ?><span aria-hidden="true">🌱</span><?php endif; ?>
+                </a>
                 <div class="card-content">
                     <?php
                     $currentState = (string) ($p['etatActuel'] ?? '');
@@ -33,6 +47,8 @@ $e = static fn($value): string => htmlspecialchars((string) ($value ?? ''), ENT_
                         <li><span class="detail-icon icon-pin" aria-hidden="true"></span>Localisation : <?= $e($p['adresse']) ?></li>
                         <li><span class="detail-icon" aria-hidden="true">◫</span>Surface : <?= $e($p['surface']) ?> m²</li>
                         <li><span class="detail-icon icon-calendar" aria-hidden="true"></span>Plantée le <?= $e($p['dateCreation']) ?></li>
+                        <?php if (!empty($p['stadeActuel'])): ?><li><span class="detail-icon" aria-hidden="true">✦</span>Stade : <?= $e($p['stadeActuel']) ?></li><?php endif; ?>
+                        <?php if (($p['hauteurActuelle'] ?? null) !== null): ?><li><span class="detail-icon" aria-hidden="true">↕</span>Dernière hauteur mesurée : <?= $e($p['hauteurActuelle']) ?> cm</li><?php endif; ?>
                     </ul>
                 </div>
                 <div class="card-footer-links">

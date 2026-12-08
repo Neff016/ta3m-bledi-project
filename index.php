@@ -49,6 +49,11 @@ switch ($action) {
         (new PlantationController())->show((int) ($_GET['id'] ?? 0), $userId);
         break;
 
+    case 'plantation_report':
+        $userId = requireLogin();
+        (new PlantationController())->generateReport((int) ($_GET['id'] ?? 0), $userId);
+        break;
+
     case 'suivis':
         $userId = requireLogin();
         (new SuiviController())->index($userId);
@@ -97,6 +102,11 @@ switch ($action) {
     case 'admin_plantation_show':
         requireAdmin();
         (new PlantationController())->adminShow((int) ($_GET['id'] ?? 0));
+        break;
+
+    case 'admin_plantation_report':
+        requireAdmin();
+        (new PlantationController())->adminGenerateReport((int) ($_GET['id'] ?? 0));
         break;
 
     case 'admin_plantation_edit':
