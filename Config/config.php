@@ -16,7 +16,7 @@ class config
             try {
 
                 self::$pdo = new PDO(
-                    'mysql:host=localhost;dbname=taam_bledi;charset=utf8mb4',
+                    'mysql:host=localhost;dbname=ta3m_bledi;charset=utf8mb4',
                     'root',
                     '',
                     [

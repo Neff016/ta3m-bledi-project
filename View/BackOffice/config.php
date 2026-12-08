@@ -9,7 +9,7 @@ if (class_exists('config', false)) {
     $pdo = config::getConnexion();
 } else {
     $dbHost = getenv('DB_HOST') ?: '127.0.0.1';
-    $dbName = getenv('DB_NAME') ?: 'taam_bledi';
+    $dbName = getenv('DB_NAME') ?: 'ta3m_bledi';
     $dbUser = getenv('DB_USER') ?: 'root';
     $dbPass = getenv('DB_PASS') ?: '';
 
