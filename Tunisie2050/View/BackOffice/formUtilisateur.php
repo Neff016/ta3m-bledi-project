@@ -103,10 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <!-- Sidebar - Brand -->
             <a class="sidebar-brand d-flex align-items-center justify-content-center" href="dashboard.php">
-                <div class="sidebar-brand-icon rotate-n-15">
-                    <i class="fas fa-seedling"></i>
-                </div>
-                <div class="sidebar-brand-text mx-3">Taam Bledi</div>
+                <img src="assets/images/taam-bledi-logo.png" alt="Taam Bledi" style="width:100%;max-width:150px;height:auto;background:#fff;border-radius:14px;padding:3px;">
             </a>
 
             <hr class="sidebar-divider my-0">

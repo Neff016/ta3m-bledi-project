@@ -8,9 +8,9 @@ class AuthController extends AdminController
 
     public function login(): void
     {
-        // Already logged in as admin: go straight to the dashboard
-        if (!empty($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === 'admin') {
-            $this->redirect('dashboard');
+        // Already logged in: admin -> dashboard, utilisateur -> front office
+        if (!empty($_SESSION['user_id'])) {
+            $this->redirectAfterLogin($_SESSION['role'] ?? '');
         }
 
         $error = null;
@@ -39,13 +39,13 @@ class AuthController extends AdminController
                     $error = 'Identifiants incorrects.';
                 } elseif ($u['statut'] !== 'actif') {
                     $error = 'Ce compte est bloqué.';
-                } elseif ($u['role'] !== 'admin') {
-                    $error = 'Accès réservé aux administrateurs.';
                 } else {
                     // New session id after login: protects against session fixation
                     session_regenerate_id(true);
                     $_SESSION['user_id']       = (int)$u['idUtilisateur'];
                     $_SESSION['role']          = $u['role'];
+                    $_SESSION['nom']           = $u['nom'];
+                    $_SESSION['prenom']        = $u['prenom'];
                     $_SESSION['last_activity'] = time();
                     $_SESSION['fails']         = 0;
                     unset($_SESSION['lock_until']);
@@ -54,7 +54,7 @@ class AuthController extends AdminController
                         $u['motDePasse'] = password_hash($pass, PASSWORD_DEFAULT);
                         Utilisateur::save($u);
                     }
-                    $this->redirect('dashboard');
+                    $this->redirectAfterLogin($u['role']);
                 }
             }
         }
@@ -62,8 +62,19 @@ class AuthController extends AdminController
         require __DIR__ . '/../View/BackOffice/pages/login.php';
     }
 
+    // admin -> back office dashboard ; utilisateur -> front office
+    private function redirectAfterLogin(string $role): void
+    {
+        if ($role === 'admin') {
+            $this->redirect('dashboard');
+        }
+        header('Location: ' . url(['page' => 'tounes']));
+        exit;
+    }
+
     public function logout(): void
     {
+        $role = $_SESSION['role'] ?? '';
         if ($this->isPost() && csrf_valid()) {
             $_SESSION = [];
             if (ini_get('session.use_cookies')) {
@@ -72,6 +83,11 @@ class AuthController extends AdminController
             }
             session_destroy();
             session_start();
+        }
+        // A visitor who was a simple utilisateur goes back to the public site
+        if ($role === 'utilisateur') {
+            header('Location: ' . url(['page' => 'tounes']));
+            exit;
         }
         $this->redirect('login');
     }

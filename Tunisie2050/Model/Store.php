@@ -4,7 +4,7 @@ class Store
     private const DIR = __DIR__ . '/../storage';
 
     // Tables that "reset" must never wipe
-    private const KEEP = ['utilisateurs'];
+    private const KEEP = ['utilisateurs', 'feedback'];
 
     private static function path(string $key): string
     {
@@ -40,7 +40,7 @@ class Store
         return $ids ? max($ids) + 1 : 1;
     }
 
-    // Back to the seed data (villes + projections only, users are kept)
+    // Back to the seed data (villes + projections; users and feedback are kept)
     public static function reset(): void
     {
         foreach (glob(self::DIR . '/*.json') ?: [] as $file) {

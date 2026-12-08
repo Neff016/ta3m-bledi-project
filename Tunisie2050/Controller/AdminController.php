@@ -17,6 +17,15 @@ abstract class AdminController extends Controller
         $u = isset($_SESSION['user_id']) ? Utilisateur::findById((int)$_SESSION['user_id']) : null;
         $expired = isset($_SESSION['last_activity']) && time() - $_SESSION['last_activity'] > self::IDLE_TIMEOUT;
 
+        // Logged-in utilisateur (not admin): access denied, but he stays signed in on the public site
+        if ($u && $u['statut'] === 'actif' && $u['role'] !== 'admin' && !$expired) {
+            $_SESSION['last_activity'] = time();
+            http_response_code(403);
+            $this->flash('Accès réservé aux administrateurs.', 'danger');
+            header('Location: ' . url(['page' => 'tounes']));
+            exit;
+        }
+
         if (!$u || $u['statut'] !== 'actif' || $u['role'] !== 'admin' || $expired) {
             $wasLogged = isset($_SESSION['user_id']);
             unset($_SESSION['user_id'], $_SESSION['role'], $_SESSION['last_activity']);

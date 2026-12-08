@@ -9,3 +9,6 @@
 .badge-statut.actif { background: rgba(33, 150, 83, .12); color: #219653; }
 .badge-statut.bloque { background: rgba(213, 1, 0, .1); color: #d50100; }
 .action button { background: none; border: 0; padding: 0; }
+
+/* Brand logo (sidebar) */
+.sidebar-nav-wrapper .navbar-logo .brand-logo { display: block; width: 100%; max-width: 170px; height: auto; margin: 0 auto; }

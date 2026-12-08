@@ -1,77 +1,3 @@
-<<<<<<< HEAD
-# Taam Bledi – Préservation des variétés agricoles tunisiennes
-
-## Présentation
-
-Ce projet a été développé dans le cadre du **Projet Technologies Web** à **l’École Supérieure Privée d’Ingénierie et de Technologies (Esprit)** – Tunisie, durant l’année universitaire 2026–2027.
-
-**Ta3m Bledi** est une plateforme web permettant de découvrir, préserver, cultiver et échanger des variétés agricoles traditionnelles tunisiennes menacées par le changement climatique.
-
-## Fonctionnalités
-
-- Comptes utilisateurs et badges
-- Musée des variétés disparues et témoignages
-- Mes plantations&#x20;
-- Tounes 2050&#x20;
-- Échange de récoltes
-- Ateliers&#x20;
-
-## Technologies utilisées
-
-### Frontend
-
-- HTML5, CSS, JavaScript
-
-
-### Backend
-
-- PHP&#x20;
-- MySQL
-- XAMPP / Apache
-
-## Architecture
-
-Le projet suit le modèle **MVC (Modèle – Vue – Contrôleur)** :
-
-- `Controllers/` : gèrent les requêtes et choisissent la vue à afficher
-- `Models/` : contiennent les classes et assurent l'accès aux données
-- `Views/` : contiennent les pages du Front Office et du Back Office, avec `includes/` et `partials/`
-
-## Contributeurs
-
-- Yasmine Neffeti
-- Yomna Ghannem
-- Lemis Zmander
-- Meriam Guerrida
-- Youssef Trabelsi
-- Belhassen Ghaleb
-
-## Contexte académique
-
-Développé à **l’École Supérieure Privée d’Ingénierie et de Technologies (Esprit)** – Tunisie.
-
-Projet Technologies Web | 2026–2027
-
-## Démarrage du projet
-
-1. Cloner le repository :
-
-```bash
-git clone https://github.com/Neff016/ta3m-bledi-project.git
-```
-
-2. Placer le projet dans le dossier `htdocs` de XAMPP.
-3. Démarrer **Apache** et **MySQL** depuis le panneau de contrôle XAMPP.
-4. Ouvrir dans le navigateur :
-
-```text
-http://localhost/ta3m-bledi-project//index.php
-```
-
-## Remerciements
-
-Nous remercions nos tuteurs à **l’École Supérieure Privée d’Ingénierie et de Technologies (Esprit)** pour leur accompagnement et leurs conseils.
-=======
 # Tunisie2050 – Taam Bledi (Module 2)
 
 Module **Tounes 2050** du projet Web 2A « Taam Bledi » (Esprit School of Engineering) :
@@ -82,12 +8,13 @@ explorer comment le climat transformera l'agriculture de chaque région tunisien
 
 **Front-Office** (thème vert Taam Bledi)
 - Carte Leaflet + liste des régions avec recherche
+- Connexion / déconnexion depuis la barre de navigation
 - Page région : navigation dans le temps (2025 → 2050), graphique température / pluie, cultures menacées
 - Page « Cultures menacées » par année
 - Explication simulée par IA (service `Model/ExplicationIA.php`, remplaçable par une vraie API)
 
 **Back-Office** (template PlainAdmin)
-- Connexion par e-mail + mot de passe, réservée au rôle `admin`
+- Connexion par e-mail + mot de passe pour les deux rôles : `admin` (→ back-office) et `utilisateur` (→ site public)
 - CRUD **Régions** (Ville), CRUD **Projections**, CRUD **Utilisateurs** (rôles, blocage / déblocage)
 - Tableau de bord + réinitialisation des données de démonstration
 
@@ -117,7 +44,7 @@ Le lien actif du menu est calculé avec `$currentPage`.
 - Déconnexion : session détruite et cookie supprimé (POST + jeton CSRF)
 - Protection des routes : chaque contrôleur du back-office appelle `requireLogin()` ; le compte est relu
   à chaque requête (un admin bloqué ou rétrogradé perd l'accès immédiatement) ; expiration après 30 min d'inactivité
-- Rôles : `admin` / `utilisateur` ; un simple utilisateur est refusé au back-office
+- Rôles : `admin` / `utilisateur` ; un simple utilisateur peut se connecter mais est refusé au back-office (403 + retour au site public)
 - Règles métier : on ne peut pas se supprimer, se bloquer ou se rétrograder soi-même ; il reste toujours un admin actif
 - Jeton **CSRF** sur tous les formulaires POST
 - Anti **XSS** : toute sortie passe par `e()` / `h()` ; JSON injecté dans les pages avec `JSON_HEX_*`
@@ -147,13 +74,15 @@ Pour afficher les erreurs PHP en développement : variable d'environnement `APP_
 |------|-----|
 | Front-Office | `index.php?page=tounes` |
 | Back-Office | `index.php?page=admin-login` |
+| Connexion (admin ou utilisateur) | `index.php?page=connexion` |
+| Déconnexion | bouton de la barre de navigation (POST + CSRF) |
 
 ### Comptes de test
 
 | Rôle | E-mail | Mot de passe |
 |------|--------|--------------|
 | admin | `admin@tunisie2050.tn` | `Admin@2050` |
-| utilisateur (refusé au back-office) | `user@tunisie2050.tn` | `User@2050` |
+| utilisateur (site public uniquement) | `user@tunisie2050.tn` | `User@2050` |
 
 Supprimer `storage/*.json` régénère toutes les données depuis `Model/seed/`.
 
@@ -168,4 +97,3 @@ ne dépend que de `$_SESSION['user_id']` et de `Utilisateur::findById()`.
 
 Une branche par fonctionnalité, commits réguliers, fusion vers `main` par pull request.
 Nom du dépôt : respecter la nomenclature demandée (ex. `2A20-PCPP-2A22-Group-2-...`).
->>>>>>> 8f8c5a5 (Add my project updates*)

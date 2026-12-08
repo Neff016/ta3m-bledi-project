@@ -111,6 +111,7 @@ class VilleController extends Controller
             return;
         }
 
-        $this->json(['texte' => ExplicationIA::generate($ville, $ps[0], $cible)]);
+        $lang = in_array($_GET['lang'] ?? '', ['fr', 'ar', 'en'], true) ? $_GET['lang'] : 'fr';
+        $this->json(['texte' => ExplicationIA::generate($ville, $ps[0], $cible, $lang)]);
     }
 }

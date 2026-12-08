@@ -12,7 +12,7 @@ if (!function_exists('isActive')) {
 <!-- ======== sidebar-nav start =========== -->
 <aside class="sidebar-nav-wrapper">
   <div class="navbar-logo">
-    <a href="<?= admin_url(['page' => 'dashboard']) ?>"><h4 class="m-0 text-primary">Tunisie2050</h4></a>
+    <a href="<?= admin_url(['page' => 'dashboard']) ?>" aria-label="Taam Bledi"><img class="brand-logo" src="<?= BO_URL ?>assets/images/taam-bledi-logo.png" alt="Taam Bledi"></a>
   </div>
   <nav class="sidebar-nav">
     <ul>
@@ -38,6 +38,12 @@ if (!function_exists('isActive')) {
         <a href="<?= admin_url(['page' => 'users']) ?>" class="<?= isActive('users', $currentPage) ?>">
           <span class="icon"><i class="lni lni-users"></i></span>
           <span class="text">Utilisateurs</span>
+        </a>
+      </li>
+      <li class="nav-item <?= isActive('feedback', $currentPage) ?>">
+        <a href="<?= admin_url(['page' => 'feedback']) ?>" class="<?= isActive('feedback', $currentPage) ?>">
+          <span class="icon"><i class="lni lni-comments"></i></span>
+          <span class="text">Suggestions</span>
         </a>
       </li>
       <span class="divider"><hr /></span>

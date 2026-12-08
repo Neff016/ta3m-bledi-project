@@ -8,6 +8,9 @@
   const fmt = (n, d = 1) => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const signed = (n, d = 1) => (n >= 0 ? '+' : '−') + fmt(Math.abs(n), d);
   const esc = (s) => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+  // Translation helpers (taam-i18n.js); plain French fallback if it is not loaded
+  const T_ = (k, fb) => (window.Taam ? Taam.t(k) : fb);
+  const TR = (s) => (window.Taam ? Taam.tr(s) : s);
 
   const pills = Array.from(document.querySelectorAll('.year-pill'));
   const range = $('yearRange');
@@ -25,24 +28,24 @@
 
     $('yearLabel').textContent = p.annee;
     const badge = $('stressBadge');
-    badge.textContent = 'Stress hydrique : ' + p.stressHydrique;
+    badge.textContent = T_('ville.stress', 'Stress hydrique') + ' : ' + TR(p.stressHydrique);
     badge.className = 'badge-pill ' + p.stressClass;
 
     $('tempValue').textContent = fmt(p.temperatureMoy) + ' °C';
     $('tempDelta').textContent = i === 0
-      ? 'Année de référence'
-      : signed(p.temperatureMoy - base.temperatureMoy) + ' °C par rapport à ' + base.annee;
+      ? T_('ville.refyear', 'Année de référence')
+      : signed(p.temperatureMoy - base.temperatureMoy) + ' °C ' + T_('ville.vs', 'par rapport à') + ' ' + base.annee;
 
     $('rainValue').textContent = fmt(p.pluviometrie, 0) + ' mm';
     const pct = base.pluviometrie > 0 ? (p.pluviometrie - base.pluviometrie) / base.pluviometrie * 100 : 0;
     $('rainDelta').textContent = i === 0
-      ? 'Année de référence'
-      : signed(pct, 0) + ' % par rapport à ' + base.annee;
+      ? T_('ville.refyear', 'Année de référence')
+      : signed(pct, 0) + ' % ' + T_('ville.vs', 'par rapport à') + ' ' + base.annee;
 
-    $('projDesc').textContent = p.description || '';
+    $('projDesc').textContent = TR(p.description || '');
     $('crops').innerHTML = p.cultures.length
-      ? p.cultures.map(c => '<span class="chip">' + esc(c) + '</span>').join('')
-      : '<span class="muted">Aucune culture menacée à cet horizon.</span>';
+      ? p.cultures.map(c => '<span class="chip">' + esc(TR(c)) + '</span>').join('')
+      : '<span class="muted">' + T_('ville.nocrop', 'Aucune culture menacée à cet horizon.') + '</span>';
 
     pills.forEach((b, k) => b.classList.toggle('active', k === i));
     range.value = i;
@@ -62,10 +65,10 @@
 
     stopTyping();
     box.classList.remove('d-none');
-    out.textContent = 'Analyse en cours…';
+    out.textContent = T_('ville.analysing', 'Analyse en cours…');
 
     try {
-      const res = await fetch(cfg.explainUrl + '&annee=' + year);
+      const res = await fetch(cfg.explainUrl + '&annee=' + year + '&lang=' + (window.Taam ? Taam.lang : 'fr'));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Erreur');
       if (T[current].annee !== year) return;   // the visitor changed year meanwhile
@@ -78,7 +81,7 @@
         if (k >= text.length) stopTyping();
       }, 12);
     } catch (e) {
-      out.textContent = "Impossible d'obtenir l'explication pour le moment.";
+      out.textContent = T_('ville.explainfail', "Impossible d'obtenir l'explication pour le moment.");
     }
   });
 
@@ -115,4 +118,6 @@
   }
 
   render(cfg.startIndex);
+  // Re-draw the dynamic texts when the visitor changes language
+  document.addEventListener('taam:lang', () => render(current));
 })();

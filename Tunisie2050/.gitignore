@@ -1,7 +1,6 @@
-<<<<<<< HEAD
 # Images envoyées par les utilisateurs (photos de profil, icônes de badges)
 View/FrontOffice/assets/img/uploads/
-=======
+
+# Données JSON du module Tunisie2050 (régénérées depuis Model/seed/)
 storage/*.json
 storage/tmp*
->>>>>>> 8f8c5a5 (Add my project updates*)

@@ -6,6 +6,8 @@ require_once __DIR__ . '/Controller/DashboardController.php';
 require_once __DIR__ . '/Controller/RegionsController.php';
 require_once __DIR__ . '/Controller/ProjectionsController.php';
 require_once __DIR__ . '/Controller/UsersController.php';
+require_once __DIR__ . '/Controller/ExploreController.php';
+require_once __DIR__ . '/Controller/FeedbackController.php';
 
 $page = $_GET['page'] ?? 'tounes';
 $id   = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -29,6 +31,8 @@ $adminRoutes = [
     'admin-projection-form'   => ['ProjectionsController', 'form'],
     'admin-projection-save'   => ['ProjectionsController', 'save'],
     'admin-projection-delete' => ['ProjectionsController', 'delete'],
+    'admin-feedback'          => ['FeedbackController', 'index'],
+    'admin-feedback-delete'   => ['FeedbackController', 'delete'],
 ];
 
 if (isset($adminRoutes[$page])) {
@@ -49,6 +53,23 @@ switch ($page) {
         break;
     case 'explication':
         $controller->explication();
+        break;
+    // Taam Bledi extras (map, discovery, missions, profile, comparison)
+    case 'carte':
+    case 'decouvrir':
+    case 'missions':
+    case 'profil':
+    case 'comparer':
+        (new ExploreController())->$page();
+        break;
+    case 'connexion':
+        (new AuthController())->login();
+        break;
+    case 'deconnexion':
+        (new AuthController())->logout();
+        break;
+    case 'feedback-send':
+        (new ExploreController())->feedback();
         break;
     default:
         $controller->notFound();
