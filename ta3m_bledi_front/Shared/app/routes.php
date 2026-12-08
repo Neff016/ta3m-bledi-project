@@ -1,6 +1,7 @@
 <?php
 return [
     'GET ateliers' => [WorkshopController::class, 'index'],
+    'GET calendrier' => [WorkshopController::class, 'calendar'],
     'GET login' => [AuthController::class, 'loginForm'],
     'POST login' => [AuthController::class, 'login'],
     'GET register' => [AuthController::class, 'registerForm'],
@@ -13,6 +14,7 @@ return [
     'GET admin-ateliers' => [AdminController::class, 'workshops'],
     'POST admin-atelier-save' => [AdminController::class, 'saveWorkshop'],
     'POST admin-atelier-delete' => [AdminController::class, 'deleteWorkshop'],
+    'GET admin-calendrier' => [AdminController::class, 'calendar'],
     'GET admin-inscriptions' => [AdminController::class, 'registrations'],
     'POST admin-inscription-delete' => [AdminController::class, 'deleteRegistration'],
 ];

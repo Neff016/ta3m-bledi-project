@@ -17,6 +17,13 @@ class AdminController extends Controller
         $this->render('admin/ateliers', ['workshops' => $workshops], 'Gestion des ateliers');
     }
 
+    public function calendar(): void
+    {
+        require_admin();
+        $events = (new Workshop())->calendarEvents(false);
+        $this->render('admin/calendrier', ['events' => $events], 'Calendrier des ateliers');
+    }
+
     public function saveWorkshop(): void
     {
         require_admin();
@@ -63,7 +70,26 @@ class AdminController extends Controller
     {
         require_admin();
         $registrations = (new Registration())->all();
-        $this->render('admin/inscriptions', ['registrations' => $registrations], 'Gestion des inscriptions');
+        $workshops = (new Workshop())->all(false);
+        $this->render('admin/inscriptions', ['registrations' => $registrations, 'workshops' => $workshops], 'Gestion des inscriptions');
+    }
+
+    /** Export PDF de la liste des inscrits (tous les ateliers ou un seul). */
+    public function exportRegistrations(): void
+    {
+        require_admin();
+        $workshopId = (int) ($_GET['workshop_id'] ?? 0);
+        $rows = (new Registration())->all($workshopId);
+        $subtitle = 'Tous les ateliers';
+        if ($workshopId > 0) {
+            $workshop = (new Workshop())->find($workshopId);
+            if (!$workshop) {
+                flash('error', 'Atelier introuvable.');
+                redirect('index.php?page=admin-inscriptions');
+            }
+            $subtitle = $workshop['title'] . ' - ' . date('d/m/Y', strtotime($workshop['workshop_date'])) . ' - ' . $workshop['location'];
+        }
+        (new RegistrationPdf($subtitle))->download($rows);
     }
 
     public function deleteRegistration(): void

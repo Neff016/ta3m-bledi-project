@@ -14,6 +14,31 @@ class Workshop
         return db()->query($sql)->fetchAll();
     }
 
+    /**
+     * Données prêtes à être envoyées au calendrier JavaScript.
+     * @param int[] $registeredIds ids des ateliers auxquels l'utilisateur est inscrit
+     */
+    public function calendarEvents(bool $activeOnly = true, array $registeredIds = []): array
+    {
+        $events = [];
+        foreach ($this->all($activeOnly) as $w) {
+            $events[] = [
+                'id' => (int) $w['id'],
+                'title' => $w['title'],
+                'category' => $w['category'],
+                'description' => $w['description'],
+                'date' => $w['workshop_date'],
+                'location' => $w['location'],
+                'capacity' => (int) $w['capacity'],
+                'places_left' => max(0, (int) $w['places_left']),
+                'icon' => $w['icon'],
+                'status' => $w['status'],
+                'registered' => in_array((int) $w['id'], $registeredIds, true),
+            ];
+        }
+        return $events;
+    }
+
     public function find(int $id): ?array
     {
         $stmt = db()->prepare('SELECT * FROM workshops WHERE id = ?');

@@ -9,3 +9,7 @@ TA3M BLEDI - FRONT OFFICE
 Inscription depuis un atelier : cliquer sur Se connecter sur la carte choisie, se connecter ou créer un compte, puis se connecter. L'inscription est alors créée automatiquement et visible dans le Back Office > Inscriptions.
 
 Le Front Office utilise TA3M_FRONT_SESSION et ne contient aucune route de gestion Admin. Ne pas importer le SQL une deuxième fois si la base existe déjà.
+
+CALENDRIER DES ATELIERS (nouveau)
+Ouvrir http://localhost/ta3m_bledi_front/Front_Office/index.php?page=calendrier
+Vue mensuelle des ateliers actifs ; un clic sur un jour affiche les ateliers, avec inscription directe (utilisateur connecte) ou lien de connexion (visiteur). Les ateliers auxquels l'utilisateur est deja inscrit sont signales.

@@ -12,3 +12,10 @@ TA3M BLEDI - BACK OFFICE
 Compte initial : admin@ta3mbledi.tn / Admin123! (changer le mot de passe immédiatement).
 
 Le Back Office utilise TA3M_ADMIN_SESSION et seules ses routes exigent le rôle admin. Le lien Voir le Front Office ouvre l'espace public. Le Front Office ne contient aucun lien ni route vers l'administration.
+
+CALENDRIER DES ATELIERS (nouveau)
+Ouvrir http://localhost/ta3m_bledi_back/Back_Office/index.php?page=admin-calendrier
+Vue mensuelle de tous les ateliers (actifs, complets, brouillons). Un clic sur un jour permet de modifier un atelier ou d'en ajouter un a la date choisie.
+
+EXPORT PDF DES INSCRITS
+Back Office > Inscriptions : choisir un atelier (ou tous) puis cliquer sur Exporter en PDF.

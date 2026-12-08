@@ -56,4 +56,17 @@
     });
   });
 
+  // Depuis le calendrier Back Office : pré-remplir la date (?date=) ou ouvrir un atelier (?edit=)
+  const params = new URLSearchParams(window.location.search);
+  const form = document.querySelector('.admin-form');
+  if (form && params.get('date') && /^\d{4}-\d{2}-\d{2}$/.test(params.get('date'))) {
+    const dateInput = form.querySelector('[name="workshop_date"]');
+    if (dateInput) dateInput.value = params.get('date');
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  if (params.get('edit')) {
+    const btn = document.querySelector(`.edit-workshop[data-id="${CSS.escape(params.get('edit'))}"]`);
+    btn?.click();
+  }
+
 })();

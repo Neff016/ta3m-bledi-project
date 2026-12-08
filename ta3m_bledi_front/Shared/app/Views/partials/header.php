@@ -6,6 +6,7 @@
     <?php if (is_admin()): ?>
      <a class="nav-link <?= $currentPage === 'admin' ? 'active' : '' ?>" href="index.php?page=admin">Tableau de bord</a>
      <a class="nav-link <?= $currentPage === 'admin-ateliers' ? 'active' : '' ?>" href="index.php?page=admin-ateliers">Gérer les ateliers</a>
+     <a class="nav-link <?= $currentPage === 'admin-calendrier' ? 'active' : '' ?>" href="index.php?page=admin-calendrier">Calendrier</a>
      <a class="nav-link <?= $currentPage === 'admin-inscriptions' ? 'active' : '' ?>" href="index.php?page=admin-inscriptions">Inscriptions</a>
      <a class="nav-link" href="../frontoffice/index.php?page=ateliers" target="_blank">Voir le Front Office</a>
      <span class="nav-user">Administrateur <?= e(current_user()['name']) ?></span>
@@ -15,6 +16,7 @@
     <?php endif; ?>
    <?php else: ?>
     <a class="nav-pill" href="index.php?page=ateliers">Ateliers</a>
+    <a class="nav-link <?= $currentPage === 'calendrier' ? 'active' : '' ?>" href="index.php?page=calendrier">Calendrier</a>
     <?php if (is_logged_in() && !is_admin()): ?>
      <a class="nav-link <?= $currentPage === 'mes-inscriptions' ? 'active' : '' ?>" href="index.php?page=mes-inscriptions">Mes inscriptions</a>
      <span class="nav-user"><?= e(current_user()['name']) ?></span>

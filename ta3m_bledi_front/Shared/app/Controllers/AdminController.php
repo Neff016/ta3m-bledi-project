@@ -17,6 +17,13 @@ class AdminController extends Controller
         $this->render('admin/ateliers', ['workshops' => $workshops], 'Gestion des ateliers');
     }
 
+    public function calendar(): void
+    {
+        require_admin();
+        $events = (new Workshop())->calendarEvents(false);
+        $this->render('admin/calendrier', ['events' => $events], 'Calendrier des ateliers');
+    }
+
     public function saveWorkshop(): void
     {
         require_admin();

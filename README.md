@@ -14,6 +14,7 @@ Ce projet a été développé dans le cadre du **Projet Technologies Web** à **
 - Tounes 2050&#x20;
 - Échange de récoltes
 - Ateliers&#x20;
+- Calendrier des ateliers (FO : `?page=calendrier`, BO : `?page=admin-calendrier`)
 
 ## Technologies utilisées
 

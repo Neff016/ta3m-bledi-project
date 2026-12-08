@@ -15,6 +15,7 @@ require_once __DIR__ . '/../Shared/app/bootstrap.php';
 
 $routes = [
     'GET ateliers' => [WorkshopController::class, 'index'],
+    'GET calendrier' => [WorkshopController::class, 'calendar'],
     'GET login' => [AuthController::class, 'loginForm'],
     'POST login' => [AuthController::class, 'login'],
     'GET register' => [AuthController::class, 'registerForm'],

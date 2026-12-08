@@ -55,16 +55,21 @@ class Registration
         $stmt->execute([$registrationId, $userId]);
     }
 
-    public function all(): array
+    /** @param int $workshopId 0 = tous les ateliers */
+    public function all(int $workshopId = 0): array
     {
-        return db()->query(
+        $where = $workshopId > 0 ? 'WHERE r.workshop_id = ?' : '';
+        $stmt = db()->prepare(
             'SELECT r.id AS registration_id, r.created_at, u.name, u.email,
                     w.title AS workshop_title, w.workshop_date, w.location
              FROM registrations r
              JOIN users u ON u.id = r.user_id
              JOIN workshops w ON w.id = r.workshop_id
+             ' . $where . '
              ORDER BY r.created_at DESC'
-        )->fetchAll();
+        );
+        $stmt->execute($workshopId > 0 ? [$workshopId] : []);
+        return $stmt->fetchAll();
     }
 
     public function delete(int $id): void
