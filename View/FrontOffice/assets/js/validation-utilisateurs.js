@@ -78,6 +78,15 @@ document.addEventListener('DOMContentLoaded', function () {
     return ok;
   }
 
+  // Case à cocher obligatoire (consentement RGPD)
+  function verifierCoche(id, message) {
+    const champ = document.getElementById(id);
+    if (!champ) return true;
+    if (!champ.checked) return afficherErreur(id, message), false;
+    afficherErreur(id, '');
+    return true;
+  }
+
   function verifierPhoto(id) {
     const champ = document.getElementById(id);
     if (!champ || champ.files.length === 0) { afficherErreur(id, ''); return true; }
@@ -107,6 +116,10 @@ document.addEventListener('DOMContentLoaded', function () {
     return a && b;
   });
 
+  brancher('formCodeEmail', function () {
+    return verifierEmail('email');
+  });
+
   brancher('formInscription', function () {
     const resultats = [
       verifierNomPrenom('nom', 'Le nom'),
@@ -114,6 +127,7 @@ document.addEventListener('DOMContentLoaded', function () {
       verifierEmail('email'),
       verifierTelephone('telephone'),
       verifierMotDePasse('motDePasse', 'confirmation'),
+      verifierCoche('consentement', 'Vous devez accepter la politique de confidentialité pour créer un compte.'),
     ];
     return resultats.every(Boolean);
   });
@@ -130,16 +144,13 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   brancher('formMotDePasse', function () {
-    const a = verifierNonVide('ancienMdp', "L'ancien mot de passe est obligatoire.");
+    // Compte créé avec Google/Apple : pas encore de mot de passe, donc pas de champ « ancien mot de passe »
+    const a = document.getElementById('ancienMdp') ? verifierNonVide('ancienMdp', "L'ancien mot de passe est obligatoire.") : true;
     const b = verifierMotDePasse('nouveauMdp', 'confirmMdp');
     return a && b;
   });
 
   brancher('formMotDePasseOublie', function () {
-    return verifierEmail('email');
-  });
-
-  brancher('formCodeEmail', function () {
     return verifierEmail('email');
   });
 
@@ -172,8 +183,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const formSupp = document.getElementById('formSuppression');
   if (formSupp) {
     formSupp.addEventListener('submit', function (event) {
-      const a = erreur('mdpSuppression',
-        document.getElementById('mdpSuppression').value === '' ? 'Entrez votre mot de passe pour confirmer.' : '');
+      const champMdp = document.getElementById('mdpSuppression');   // absent si le compte n'a pas de mot de passe
+      const a = !champMdp || erreur('mdpSuppression', champMdp.value === '' ? 'Entrez votre mot de passe pour confirmer.' : '');
       const b = erreur('confirmation',
         document.getElementById('confirmation').value.trim() !== 'SUPPRIMER' ? 'Tapez SUPPRIMER en majuscules pour confirmer.' : '');
       if (!a || !b || !confirm('Dernière confirmation : supprimer votre compte ?')) {

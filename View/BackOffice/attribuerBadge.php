@@ -29,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $utilisateurs = $utilisateurC->listUtilisateurs();
 $badges       = $badgeC->listBadges();
 $attributions = $badgeC->listAttributions();
+$revoques     = (new CertificatController())->listRevoques();
 $flash        = getFlash();
 ?>
 <!DOCTYPE html>
@@ -99,6 +100,11 @@ $flash        = getFlash();
                 <a class="nav-link" href="attribuerBadge.php">
                     <i class="fas fa-fw fa-medal"></i>
                     <span>Attribuer un badge</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="journalConnexions.php">
+                    <i class="fas fa-fw fa-user-shield"></i>
+                    <span>Journal des connexions</span></a>
             </li>
 
             <hr class="sidebar-divider">
@@ -448,12 +454,13 @@ $flash        = getFlash();
                                                     <th>Badge</th>
                                                     <th>Date</th>
                                                     <th>Motif</th>
+                                                    <th>Certificat</th>
                                                     <th>Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <?php if (empty($attributions)): ?>
-                                                    <tr><td colspan="5" class="text-center">Aucune attribution.</td></tr>
+                                                    <tr><td colspan="6" class="text-center">Aucune attribution.</td></tr>
                                                 <?php endif; ?>
                                                 <?php foreach ($attributions as $a): ?>
                                                     <tr>
@@ -462,8 +469,16 @@ $flash        = getFlash();
                                                         <td><?= e(date('d/m/Y', strtotime($a['dateAttribution']))) ?></td>
                                                         <td><?= e($a['motif']) ?></td>
                                                         <td>
+                                                            <?php if ($a['certificatCode']): ?>
+                                                                <a href="../FrontOffice/verifierCertificat.php?code=<?= e($a['certificatCode']) ?>" target="_blank" rel="noopener"
+                                                                   class="badge badge-success" title="Vérifier le certificat <?= e(CertificatController::formater($a['certificatCode'])) ?>"><i class="fas fa-certificate"></i> <?= e(substr($a['certificatCode'], 0, 4)) ?>…</a>
+                                                            <?php else: ?>
+                                                                <span class="text-muted" title="L’utilisateur n’a pas encore ouvert son certificat">—</span>
+                                                            <?php endif; ?>
+                                                        </td>
+                                                        <td>
                                                             <form action="supprimerAttribution.php" method="POST" class="d-inline"
-                                                                  onsubmit="return confirm('Retirer ce badge à cet utilisateur ?');">
+                                                                  onsubmit="return confirm('Retirer ce badge à cet utilisateur ? Son certificat deviendra « révoqué ».');">
                                                               <?= champCsrf() ?>
                                                                 <input type="hidden" name="id" value="<?= e($a['id']) ?>">
                                                                 <button type="submit" class="btn btn-danger btn-sm" title="Retirer"><i class="fas fa-trash"></i></button>
@@ -474,6 +489,35 @@ $flash        = getFlash();
                                             </tbody>
                                         </table>
                                     </div>
+                                </div>
+                            </div>
+
+                            <!-- Certificats révoqués (règle : badge retiré => certificat révoqué) -->
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-danger">Certificats révoqués (<?= count($revoques) ?>)</h6>
+                                </div>
+                                <div class="card-body">
+                                    <?php if (empty($revoques)): ?>
+                                        <p class="text-muted mb-0">Aucun certificat révoqué.</p>
+                                    <?php else: ?>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered">
+                                                <thead><tr><th>Code</th><th>Titulaire</th><th>Badge</th><th>Révoqué le</th><th>Motif</th></tr></thead>
+                                                <tbody>
+                                                    <?php foreach ($revoques as $c): ?>
+                                                        <tr>
+                                                            <td><a href="../FrontOffice/verifierCertificat.php?code=<?= e($c['code']) ?>" target="_blank" rel="noopener"><?= e(CertificatController::formater($c['code'])) ?></a></td>
+                                                            <td><?= e($c['titulaire']) ?></td>
+                                                            <td><?= e($c['badgeNom']) ?></td>
+                                                            <td><?= e(date('d/m/Y H:i', strtotime($c['dateRevocation']))) ?></td>
+                                                            <td><?= e($c['motifRevocation']) ?></td>
+                                                        </tr>
+                                                    <?php endforeach; ?>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </div>

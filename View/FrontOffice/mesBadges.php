@@ -9,7 +9,7 @@ $badges        = (new BadgeController())->badgesDeUtilisateur($idUtilisateur);
 $obtenus = array_filter($badges, fn($b) => $b['dateAttribution'] !== null);
 $pointsBadges = array_sum(array_map(fn($b) => (int) $b['points'], $obtenus));
 
-// Points fidélité (adoption de graines) — table créée par adoption.php
+// Points fidélité (adoption de graines, module Musée) — table créée par adoption.php
 $pdo = config::getConnexion();
 $pdo->exec(
     "CREATE TABLE IF NOT EXISTS utilisateur_points (
@@ -27,7 +27,6 @@ $pointsFidelite = (int) $stmt->fetchColumn();
 
 $points = $pointsBadges + $pointsFidelite;
 $promoDisponible = $pointsFidelite >= 10;   // 10 points = 10 % sur le prochain achat
-
 
 // Niveaux selon le total de points
 $niveaux = [0 => 'Graine', 20 => 'Pousse', 50 => 'Jeune arbre', 100 => 'Arbre fruitier', 200 => 'Gardien de la terre'];
@@ -48,6 +47,7 @@ $progression = $prochainSeuil === null ? 100
 $aGagner = array_values(array_filter($badges, fn($b) => $b['dateAttribution'] === null));
 usort($aGagner, fn($a, $b) => $a['points'] <=> $b['points']);
 $prochainBadge = $aGagner[0] ?? null;
+$flash = getFlash();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -117,14 +117,7 @@ $prochainBadge = $aGagner[0] ?? null;
               <li><a href="bilanEnvironnemental.php">Bilan environnemental</a></li>
             </ul>
           </li>
-          <li class="dropdown"><a href="#"><span>Mon compte</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-            <ul>
-              <li><a href="profil.php">Mon profil</a></li>
-              <li><a href="mesBadges.php" class="active">Mes badges</a></li>
-              <li><a href="connexion.php">Connexion</a></li>
-              <li><a href="inscription.php">Inscription</a></li>
-            </ul>
-          </li>
+<?php require __DIR__ . '/partials/menuCompte.php'; ?>
           <li><a href="contact.html">Contact</a></li>
         </ul>
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
@@ -142,13 +135,19 @@ $prochainBadge = $aGagner[0] ?? null;
           <h1>Mes badges</h1>
         </div>
 
-        <p class="text-center mb-3">
+        <?php if ($flash): ?>
+          <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
+        <?php endif; ?>
+
+        <p class="text-center mb-5">
           <?php if (count($obtenus) === 0 && $pointsFidelite === 0): ?>
             Vous n'avez pas encore de badge. Ajoutez vos premières plantations pour en gagner !
           <?php else: ?>
             Vous avez obtenu <strong><?= count($obtenus) ?> badge<?= count($obtenus) > 1 ? 's' : '' ?></strong>
             et <strong><?= $pointsFidelite ?> point<?= $pointsFidelite > 1 ? 's' : '' ?> de fidélité</strong>
             (<?= $points ?> points au total). Continuez comme ça !
+            <br><small class="text-muted">Chaque badge obtenu a un certificat vérifiable (QR code) à imprimer ou à partager.
+              <a href="verifierCertificat.php">Vérifier un certificat</a></small>
           <?php endif; ?>
         </p>
 
@@ -181,6 +180,11 @@ $prochainBadge = $aGagner[0] ?? null;
                         ? 'Obtenu le ' . e(date('d/m/Y', strtotime($b['dateAttribution'])))
                         : 'Pas encore obtenu : ' . e($b['critere']) ?>
                   </small>
+                  <?php if ($obtenu): ?>
+                    <a href="certificat.php?attribution=<?= (int) $b['idAttribution'] ?>" class="btn btn-sm btn-outline-success mt-3">
+                      <i class="bi bi-patch-check"></i> Certificat
+                    </a>
+                  <?php endif; ?>
                 </div>
               </div>
             <?php endforeach; ?>

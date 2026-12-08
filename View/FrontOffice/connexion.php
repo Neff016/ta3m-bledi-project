@@ -114,14 +114,7 @@ $flash = getFlash();
               <li><a href="bilanEnvironnemental.php">Bilan environnemental</a></li>
             </ul>
           </li>
-          <li class="dropdown"><a href="#"><span>Mon compte</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-            <ul>
-              <li><a href="profil.php">Mon profil</a></li>
-              <li><a href="mesBadges.php">Mes badges</a></li>
-              <li><a href="connexion.php" class="active">Connexion</a></li>
-              <li><a href="inscription.php">Inscription</a></li>
-            </ul>
-          </li>
+<?php require __DIR__ . '/partials/menuCompte.php'; ?>
           <li><a href="contact.html">Contact</a></li>
         </ul>
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
@@ -175,13 +168,17 @@ $flash = getFlash();
 
           <!-- Se connecter SANS mot de passe -->
           <div class="ub-separateur"><span>ou sans mot de passe</span></div>
-          <button type="button" id="btnPasskeyConnexion" class="ub-btn-alt">
+          <a href="ConnexionCode.php" class="ub-btn-alt ub-btn-code">
+            <i class="bi bi-envelope-paper"></i> Recevoir un code par email <small>(Gmail, iCloud…)</small>
+          </a>
+          <a href="connexionQr.php" class="ub-btn-alt mt-2">
+            <i class="bi bi-qr-code-scan"></i> Se connecter avec mon téléphone <small>(QR code)</small>
+          </a>
+          <button type="button" id="btnPasskeyConnexion" class="ub-btn-alt mt-2">
             <i class="bi bi-fingerprint"></i> Face ID / empreinte (clé d'accès)
           </button>
-          <a href="ConnexionCode.php" class="ub-btn-alt mt-2">
-            <i class="bi bi-envelope-paper"></i> Recevoir un code par email
-          </a>
           <div id="passkeyMessage" hidden></div>
+          <?php require __DIR__ . '/partials/boutonsFournisseurs.php'; ?>
 
           <p class="text-center mt-4 mb-0">
             Pas de compte ? <a href="inscription.php">S'inscrire</a>

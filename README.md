@@ -10,7 +10,7 @@ Ce projet a été développé dans le cadre du **Projet Technologies Web (2A)** 
 
 | Module | Front Office (agriculteur) | Back Office (admin) |
 |---|---|---|
-| **Utilisateurs et Badges** | Inscription, connexion / déconnexion, profil (infos + photo), changement de mot de passe, mot de passe oublié, mes badges | CRUD utilisateurs, rôles, blocage / déblocage, CRUD badges, attribution de badges |
+| **Utilisateurs et Badges** | Inscription (consentement RGPD), connexion par mot de passe, **code reçu par email (Gmail, iCloud…)**, **QR code scanné avec le téléphone**, Face ID (Google / Apple en option), profil (infos + photo), mot de passe oublié, **Centre de sécurité**, mes badges + **certificats vérifiables (QR code)**, **télécharger mes données** | CRUD utilisateurs, rôles, blocage / déblocage, CRUD badges, attribution de badges (certificat révoqué si le badge est retiré), **journal des connexions** et déverrouillage des comptes |
 | **Terrains et Récoltes** | Mes terrains (CRUD), détails d'un terrain, mes récoltes (CRUD), recommandation, consommation d'eau | Liste de tous les terrains et récoltes (recherche, suppression), statistiques |
 | **Musée des variétés** | Catalogue des variétés, adoption de graines, témoignages | Gestion des variétés et témoignages |
 | Tounes 2050, Plantation et suivi, Échange de récoltes, Ateliers | *(autres membres de l'équipe)* | |
@@ -27,11 +27,14 @@ Ce projet a été développé dans le cadre du **Projet Technologies Web (2A)** 
 ta3m-bledi-project/
 ├── Config/
 │   └── config.php            ← connexion PDO à la base (classe config)
-├── Model/                    ← classes métier (Utilisateur, Badge, Attribution, Terrain, Recolte)
+├── Model/                    ← classes métier (Utilisateur, Badge, Attribution, Certificat, JournalConnexion, Appareil, ConnexionQr, Terrain, Recolte)
 ├── Controller/               ← requêtes SQL préparées + contrôle de saisie côté serveur
 │   ├── AuthGuard.php         ← sessions, contrôle d'accès (requireLogin / requireAdmin), e() = htmlspecialchars
 │   ├── UploadHelper.php      ← upload d'images sécurisé
-│   ├── UtilisateurController.php, BadgeController.php
+│   ├── UtilisateurController.php, BadgeController.php, CertificatController.php
+│   ├── SecuriteController.php ← journal des connexions, appareils, verrouillage après 5 essais
+│   ├── ConnexionQrController.php ← connexion d'un ordinateur en scannant un QR code avec le téléphone
+│   ├── OAuthController.php   ← connexion Google / Apple en option (OpenID Connect, sans bibliothèque)
 │   └── TerrainController.php, RecolteController.php
 ├── View/
 │   ├── FrontOffice/          ← pages publiques et espace agriculteur (template AgriCulture)
@@ -57,6 +60,9 @@ ta3m-bledi-project/
    2. `SQL/ta3m_bledi_terrains_recoltes.sql`
    3. `SQL/ta3m_bledi_terrains_avance.sql` (carte, catalogue des cultures, dépenses, QR, badges automatiques)
    4. `SQL/ta3m_bledi_terrains_extensions.sql` (contrat foncier, certification bio, parcelles, contrôle qualité)
+   5. `SQL/ta3m_bledi_terrains_communaute.sql` (terrains de la communauté)
+   6. `SQL/ta3m_bledi_utilisateurs_avance.sql` (connexion par QR code, Centre de sécurité, certificats, RGPD, Google / Apple)
+   7. `SQL/database.sql` (module Musée : variétés et témoignages)
 
    Base déjà créée avant la mise à jour sécurité ? Exécuter aussi `SQL/mise-a-jour-securite.sql`.
 
@@ -206,7 +212,8 @@ sont documentées dans les commentaires du code.
 - En-tête avec photo (ou initiales), rôle, statut, date d'inscription et contact
 - Chiffres clés : terrains, superficie totale, récoltes, badges et points
 - Barre de **complétion du profil** (photo, téléphone, 1er terrain, 1re récolte, 1er badge)
-- Onglets : **Aperçu** (derniers badges et récoltes), **Modifier le profil** (aperçu de la photo avant envoi, retirer la photo), **Sécurité** (changement du mot de passe avec indicateur de force, date de la connexion précédente), **Zone sensible** (supprimer son compte avec mot de passe + mot « SUPPRIMER »)
+- Onglets : **Aperçu** (derniers badges et récoltes), **Modifier le profil** (aperçu de la photo avant envoi, retirer la photo), **Sécurité** (changement du mot de passe avec indicateur de force, date de la connexion précédente, lien vers le Centre de sécurité), **Mes données** (RGPD), **Zone sensible** (supprimer son compte avec mot de passe + mot « SUPPRIMER »)
+- Compte créé avec Google ou Apple : pas encore de mot de passe → « **Définir un mot de passe** » (sans ancien mot de passe) et suppression du compte avec le mot « SUPPRIMER » seulement
 
 ## Connexion sans mot de passe
 
@@ -214,15 +221,143 @@ sont documentées dans les commentaires du code.
   On l'ajoute dans *Mon profil → Sécurité*, puis on clique « Face ID / empreinte » sur la page de connexion.
   Le serveur garde seulement la clé **publique** (table `passkey`) et vérifie la signature d'un défi aléatoire
   (`Controller/PasskeyController.php`, sans bibliothèque). Fonctionne sur `localhost` ou en HTTPS.
-- **Code par email** : `ConnexionCode.php` envoie un code à 6 chiffres (valable 15 min, 5 essais, à usage unique).
+- **Code par email** : `ConnexionCode.php` envoie un code à 6 chiffres à l'adresse du compte (Gmail, iCloud…) :
+  valable 15 min, 5 essais, usage unique, renvoi après 60 s. Chaque essai est inscrit dans le journal de connexion.
+- **QR code avec le téléphone** (comme WhatsApp Web) : voir ci-dessous.
+- **Google** et **Apple** (option) : les boutons n'apparaissent que si `Config/oauth.php` est rempli (voir plus bas).
+
+## Connexion par QR code (téléphone)
+
+1. Sur l'ordinateur : *Connexion* → **Se connecter avec mon téléphone** (`connexionQr.php`) affiche un QR code.
+2. Le téléphone scanne le QR code (appareil photo) et ouvre `validerQr.php`. S'il n'est pas connecté, il se connecte
+   avec le **code reçu sur Gmail / iCloud** (ou le mot de passe), puis revient automatiquement sur la page.
+3. Le téléphone affiche l'ordinateur qui demande (navigateur, système, heure) : **Autoriser** ou **Refuser**.
+4. L'ordinateur interroge le serveur toutes les 2 secondes (`etatQr.php`, JavaScript) et ouvre la session.
+
+Règles métier : QR code valable **2 minutes**, **usage unique**, seul le navigateur qui a affiché le QR code peut s'en servir
+(le jeton est gardé dans sa session ; la base ne garde que son hash SHA-256), le téléphone peut **refuser**,
+la connexion est inscrite dans le journal (méthode « QR code ») et un email d'alerte part si l'ordinateur est un nouvel appareil.
+Règle « session unique » : une fois l'ordinateur connecté, le téléphone est déconnecté.
+
+**Pour tester avec XAMPP** : le téléphone et l'ordinateur doivent être sur le **même Wi-Fi**. Le QR code contient
+l'adresse IP de l'ordinateur (ex : `http://192.168.1.10/...`) car « localhost » ne marche pas sur le téléphone.
+Si Windows le demande, autorisez **Apache** dans le pare-feu (réseaux privés).
 - Le code par **SMS** n'est pas inclus : il demande un service payant (ex. Twilio).
+
+## Connexion avec Google et Apple (option)
+
+Protocole **OpenID Connect**, codé sans bibliothèque (`Controller/OAuthController.php`) :
+
+- Google : *authorization code* + **PKCE** ; Apple : réponse en POST (`form_post`) et `client_secret` signé ES256 avec la clé `.p8`
+- le paramètre `state` est **signé (HMAC-SHA256)** et valable 10 minutes (protection CSRF) ; un `nonce` empêche de rejouer un jeton
+- le jeton `id_token` est vérifié : signature **RS256** avec les clés publiques du fournisseur (JWKS), émetteur, audience, expiration, nonce
+- règles : compte déjà lié → connexion ; même email **vérifié** par le fournisseur → le compte est lié automatiquement ;
+  sinon un compte AGRICULTEUR est créé (consentement daté). Email non vérifié d'un compte existant → refus.
+  Compte bloqué ou supprimé → refus. Un compte Google/Apple ne peut être lié qu'à un seul compte Taam Bledi.
+  On ne peut pas dissocier son **dernier** moyen de connexion.
+- Sans `Config/oauth.php`, les boutons Google / Apple sont cachés (le code par email et le QR code restent disponibles).
+
+**Configurer Google (gratuit)**
+
+1. https://console.cloud.google.com → créer un projet → *API et services* → *Écran de consentement OAuth* (type Externe, ajouter votre email en utilisateur test).
+2. *Identifiants* → *Créer des identifiants* → *ID client OAuth* → type **Application Web**.
+3. *URI de redirection autorisés* : `http://localhost/ta3m-bledi-project/View/FrontOffice/oauthRetour.php`
+4. Copier `Config/oauth.example.php` en `Config/oauth.php`, coller l'ID client et le code secret, et choisir une longue phrase pour `OAUTH_SECRET`.
+
+**Configurer Apple** : demande un compte **Apple Developer payant** et un site en **HTTPS** (Apple refuse `localhost`).
+Créer un *Services ID* (= `APPLE_CLIENT_ID`), une clé *Sign in with Apple* (fichier `.p8`, `APPLE_KEY_ID`) et noter le *Team ID*.
+Sans configuration, le bouton affiche simplement « pas encore configurée ».
+
+`Config/oauth.php` et les fichiers `.p8` contiennent des secrets : ils sont dans `.gitignore`.
+
+## Centre de sécurité
+
+Page `securite.php` (menu du prénom → *Centre de sécurité*) :
+
+- **Niveau de protection** : mot de passe, clé d'accès, aucune connexion échouée depuis 30 jours (+ compte Google/Apple lié si configuré)
+- **Moyens de connexion** : mot de passe, code par email, QR code, Face ID
+- **Journal des connexions** (table `journal_connexion`) : date, méthode, appareil, navigateur, IP, réussie / échouée et motif
+- **Mes appareils** (table `appareil`) : un cookie aléatoire reconnaît l'appareil (seule son empreinte SHA-256 est enregistrée) ;
+  « **Déconnecter tous les autres appareils** » les oublie et renouvelle le jeton de session
+- **Règles métier** : 5 mots de passe faux à la suite → connexion par mot de passe **verrouillée 15 minutes** + email ;
+  connexion depuis un **nouvel appareil** → **email d'alerte** (sauf le tout premier appareil)
+- Back Office : `journalConnexions.php` (statistiques des 24 dernières heures, filtres, comptes verrouillés avec bouton « Déverrouiller »)
+
+## Certificats de badges vérifiables
+
+- Dans *Mes badges*, chaque badge obtenu a un bouton **Certificat** : page imprimable / enregistrable en PDF avec un **code unique** (`XXXX-XXXX-XXXX`) et un **QR code**
+- Page **publique** `verifierCertificat.php` (QR code ou saisie du code) : **authentique**, **révoqué** ou **suspendu** (compte du titulaire supprimé ou bloqué)
+- Règle métier : si l'admin **retire le badge** (ou supprime le badge), le certificat devient **révoqué** (date + motif) ; il reste vérifiable
+- Relation : `Attribution 1 → 0..1 Certificat` (table `certificat`)
+
+## Données personnelles (RGPD)
+
+- Inscription : case « J'accepte la politique de confidentialité » **obligatoire** (contrôle JS + PHP) ; la **date du consentement** est enregistrée
+- Profil → *Mes données* : date du consentement (ou bouton « J'accepte » pour les anciens comptes) et bouton **Télécharger mes données** (fichier JSON : profil, terrains, récoltes, badges, certificats, clés d'accès, appareils, journal ; jamais de mot de passe ni de jeton)
+- Page `confidentialite.php` : données collectées, finalités, durée, droits
+
+```mermaid
+classDiagram
+  Utilisateur "1" --> "0..*" Attribution
+  Badge "1" --> "0..*" Attribution
+  Attribution "1" --> "0..1" Certificat
+  Utilisateur "1" --> "0..*" JournalConnexion
+  Utilisateur "1" --> "0..*" Appareil
+  Utilisateur "1" --> "0..*" ConnexionQr
+  class Utilisateur {
+    id
+    nom
+    prenom
+    email
+    googleId
+    appleId
+    motDePasseDefini
+    echecsConnexion
+    verrouilleJusqua
+    dateConsentement
+  }
+  class Certificat {
+    code
+    titulaire
+    badgeNom
+    dateObtention
+    revoque
+    dateRevocation
+    motifRevocation
+  }
+  class JournalConnexion {
+    methode
+    reussie
+    motif
+    ip
+    navigateur
+    systeme
+    nouvelAppareil
+    dateConnexion
+  }
+  class ConnexionQr {
+    jeton
+    statut
+    navigateur
+    systeme
+    ip
+    dateExpiration
+  }
+  class Appareil {
+    empreinte
+    nom
+    derniereIp
+    premiereConnexion
+    derniereConnexion
+  }
+```
 
 ## Badges et points
 
 La page *Mes badges* explique comment gagner des points : niveau actuel (Graine → Gardien de la terre),
 les 3 étapes, le prochain badge conseillé et le tableau « badge → comment l'obtenir → points ».
 
-## Envoi des emails (mot de passe oublié)
+## Envoi des emails (mot de passe oublié, alertes de sécurité)
 
 Le code est envoyé avec Gmail (SMTP, sans bibliothèque externe : `Controller/MailHelper.php`).
 
@@ -242,6 +377,8 @@ Le code est envoyé avec Gmail (SMTP, sans bibliothèque externe : `Controller/M
 - **Déconnexion automatique** après 30 minutes d'inactivité, ou si le compte est bloqué ou supprimé
 - **Jeton CSRF** dans chaque formulaire POST, vérifié automatiquement : sans jeton valide, la requête est refusée (403)
 - **Compte supprimé** par l'admin : il ne peut plus se connecter (« Ce compte a été supprimé ») et ses données sont cachées ; le compte va dans la **corbeille** et l'admin peut le **restaurer** (bouton « Annuler la suppression » ou « Restaurer »)
+- **Verrouillage** après 5 mots de passe faux (15 min) et **alerte email** pour un nouvel appareil
+- **Connexion Google / Apple** : `state` signé, PKCE, nonce, vérification RS256 du jeton
 - **Mot de passe oublié par code** à 6 chiffres **envoyé par email** (Gmail SMTP) : haché en base, valable 15 min, 5 essais maximum, renvoi possible après 60 s
 - Un agriculteur ne voit et ne modifie que ses propres terrains et récoltes
 - Suppressions uniquement en POST avec confirmation

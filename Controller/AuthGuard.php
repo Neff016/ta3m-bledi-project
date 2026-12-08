@@ -13,7 +13,9 @@
  *   $_SESSION['nom'], $_SESSION['prenom'], $_SESSION['session_token']
  */
 
-if (session_status() === PHP_SESSION_NONE) {
+// Le retour POST de « Se connecter avec Apple » arrive d'un autre site : on n'ouvre pas de session ici
+// (sinon le navigateur remplacerait le cookie de session de l'utilisateur). Voir oauthRetour.php.
+if (session_status() === PHP_SESSION_NONE && !defined('OAUTH_RETOUR')) {
     session_start();
 }
 
@@ -166,16 +168,21 @@ function getFlash(): ?array
 }
 
 /* =====================================================================
- *  OUVERTURE DE SESSION (mot de passe, clé d'accès ou code par email)
+ *  OUVERTURE DE SESSION (mot de passe, clé d'accès, Google ou Apple)
  * ===================================================================== */
 
 /**
  * Connecte $user : ferme l'ancienne session, crée le jeton de session unique,
- * retient la date de la connexion précédente. Retourne la page où aller.
- * $utilisateurC est un UtilisateurController.
+ * retient la date de la connexion précédente, note la connexion dans le journal
+ * de sécurité (et alerte par email si l'appareil est nouveau). Retourne la page où aller.
+ * $utilisateurC est un UtilisateurController ; $methode : MOT_DE_PASSE, CLE_ACCES, GOOGLE ou APPLE.
  */
-function demarrerSession($utilisateurC, array $user): string
+function demarrerSession($utilisateurC, array $user, string $methode = 'MOT_DE_PASSE'): string
 {
+    // Page à rouvrir après la connexion (ex : valider un QR code sur le téléphone)
+    $apres = (string) ($_SESSION['apres_connexion'] ?? '');
+    $apres = preg_match('/^validerQr\.php\?jeton=[a-f0-9]{32}$/', $apres) ? $apres : '';
+
     // 1) Déconnexion automatique de la session précédente (autre compte)
     if (!empty($_SESSION['user_id'])) {
         $utilisateurC->fermerSession((int) $_SESSION['user_id'], (string) ($_SESSION['session_token'] ?? ''));
@@ -193,13 +200,22 @@ function demarrerSession($utilisateurC, array $user): string
     $_SESSION['derniere_activite']    = time();
     $utilisateurC->enregistrerConnexion((int) $user['id']);
 
+    // 3) Centre de sécurité : journal + appareil reconnu (alerte email si nouvel appareil)
+    require_once __DIR__ . '/SecuriteController.php';
+    $_SESSION['nouvel_appareil'] = (new SecuriteController())->enregistrerReussite($user, $methode);
+
     setFlash('Bienvenue ' . $user['prenom'] . ' !');
+    if ($apres !== '') {
+        return $apres;
+    }
     return $user['role'] === 'ADMIN' ? '../BackOffice/listeUtilisateurs.php' : 'profil.php';
 }
 
 /* ---------------------------------------------------------------------
  *  Vérification automatique du jeton CSRF sur toutes les requêtes POST
  * --------------------------------------------------------------------- */
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+// Exception : le retour de « Se connecter avec Apple » est un POST envoyé par Apple (sans notre jeton).
+// La page oauthRetour.php définit OAUTH_RETOUR et vérifie à la place le « state » signé et le jeton d'Apple.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !defined('OAUTH_RETOUR')) {
     verifierCsrf();
 }

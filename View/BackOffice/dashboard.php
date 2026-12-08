@@ -87,6 +87,11 @@ $dernieres       = $recolteC->dernieresRecoltes(5);
                     <i class="fas fa-fw fa-medal"></i>
                     <span>Attribuer un badge</span></a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="journalConnexions.php">
+                    <i class="fas fa-fw fa-user-shield"></i>
+                    <span>Journal des connexions</span></a>
+            </li>
 
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Terrains &amp; Récoltes</div>
