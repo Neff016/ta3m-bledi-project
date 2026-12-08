@@ -332,6 +332,12 @@ $completion = (int) round($faites / count($etapes) * 100);
                   <i class="bi <?= $icone ?>"></i> <?= $titre ?>
                 </button>
               </li>
+              <?php if ($id === 'infos'): ?>
+                <!-- Centre de sécurité : page à part (journal, appareils, comptes liés), ouverte comme un onglet -->
+                <li class="nav-item" role="presentation">
+                  <a class="nav-link" href="securite.php"><i class="bi bi-shield-check"></i> Centre de sécurité</a>
+                </li>
+              <?php endif; ?>
             <?php endforeach; ?>
           </ul>
 

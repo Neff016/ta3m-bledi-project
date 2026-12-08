@@ -15,7 +15,6 @@ if (!empty($_SESSION['user_id'])):
             <ul>
               <li><a href="profil.php" class="<?= $pageCourante === 'profil.php' ? 'active' : '' ?>">Mon profil</a></li>
               <li><a href="mesBadges.php" class="<?= $pageCourante === 'mesBadges.php' ? 'active' : '' ?>">Mes badges</a></li>
-              <li><a href="securite.php" class="<?= $pageCourante === 'securite.php' ? 'active' : '' ?>">Centre de sécurité</a></li>
               <?php if (($_SESSION['role'] ?? '') === 'ADMIN'): ?><li><a href="../BackOffice/listeUtilisateurs.php">Back Office</a></li><?php endif; ?>
               <li><a href="deconnexion.php">Déconnexion</a></li>
             </ul>

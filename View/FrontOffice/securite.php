@@ -80,6 +80,18 @@ require __DIR__ . '/partials/ubHaut.php';
           <h1>Centre de sécurité</h1>
         </div>
 
+        <!-- Mêmes onglets que la page profil : le Centre de sécurité est à côté de « Modifier le profil » -->
+        <div class="pf-carte mb-4 pb-0">
+          <ul class="nav pf-onglets border-0">
+            <li class="nav-item"><a class="nav-link" href="profil.php?onglet=apercu"><i class="bi bi-grid"></i> Aperçu</a></li>
+            <li class="nav-item"><a class="nav-link" href="profil.php?onglet=infos"><i class="bi bi-person"></i> Modifier le profil</a></li>
+            <li class="nav-item"><a class="nav-link active" href="securite.php" aria-current="page"><i class="bi bi-shield-check"></i> Centre de sécurité</a></li>
+            <li class="nav-item"><a class="nav-link" href="profil.php?onglet=securite"><i class="bi bi-shield-lock"></i> Sécurité</a></li>
+            <li class="nav-item"><a class="nav-link" href="profil.php?onglet=donnees"><i class="bi bi-file-earmark-lock"></i> Mes données</a></li>
+            <li class="nav-item"><a class="nav-link pf-onglet-danger" href="profil.php?onglet=danger"><i class="bi bi-exclamation-triangle"></i> Zone sensible</a></li>
+          </ul>
+        </div>
+
         <?php if ($flash): ?>
           <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
         <?php endif; ?>

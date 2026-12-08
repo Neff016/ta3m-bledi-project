@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
       lien.append(nom, ' ', fleche);
 
       const sousMenu = document.createElement('ul');
-      const liens = [['profil.php', 'Mon profil'], ['mesBadges.php', 'Mes badges'], ['securite.php', 'Centre de sécurité']];
+      const liens = [['profil.php', 'Mon profil'], ['mesBadges.php', 'Mes badges']];
       if (etat.admin) liens.push(['../BackOffice/listeUtilisateurs.php', 'Back Office']);
       liens.push(['deconnexion.php', 'Déconnexion']);
       liens.forEach(function (l) {
