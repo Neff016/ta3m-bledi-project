@@ -54,6 +54,11 @@ $lienSidebar = function (string $fichier, string $icone, string $texte) use ($bo
             <?= $lienSidebar('foncierBio.php', 'fa-file-contract', 'Foncier et bio') ?>
 
             <hr class="sidebar-divider">
+            <div class="sidebar-heading">Produits &amp; Témoignages</div>
+            <?= $lienSidebar('listeVarietes.php', 'fa-carrot', 'Variétés') ?>
+            <?= $lienSidebar('listeTemoignages.php', 'fa-comments', 'Témoignages') ?>
+
+            <hr class="sidebar-divider">
             <li class="nav-item"><a class="nav-link" href="../FrontOffice/index.html"><i class="fas fa-fw fa-globe"></i> <span>Voir le site</span></a></li>
             <hr class="sidebar-divider d-none d-md-block">
             <div class="text-center d-none d-md-inline"><button class="rounded-circle border-0" id="sidebarToggle"></button></div>
