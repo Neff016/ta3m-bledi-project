@@ -6,7 +6,8 @@
 
 /* Bande arrondie en dégradé */
 .ub-hero {
-  background: linear-gradient(110deg, #2f5d45 0%, #7fae84 100%);
+  /* même dégradé vert → doré que la couverture du profil et les pages Terrains et Récoltes */
+  background: linear-gradient(120deg, #2f5d3a 0%, #6a994e 55%, #c9a227 100%);
   border-radius: 18px;
   padding: 30px 28px;
   color: #fff;

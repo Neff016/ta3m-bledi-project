@@ -677,4 +677,9 @@ return [
     'Les autres agriculteurs verront le nom, la wilaya, la superficie, le type de sol et les cultures. Jamais la position GPS ni vos coordonnées.' => 'سيرى الفلاحون الآخرون الاسم والولاية والمساحة ونوع التربة والزراعات، ولن يروا أبداً موقع GPS ولا بياناتك.',
     'Visible dans « Terrains de la communauté »' => 'ظاهرة في « أراضي المجتمع »',
     'Privé : vous seul le voyez' => 'خاص: أنت فقط تراها',
+    // Menu commun
+    'Home' => 'الرئيسية',
+    'About Us' => 'من نحن',
+    'Our Services' => 'خدماتنا',
+    'Testimonials' => 'الشهادات',
 ];

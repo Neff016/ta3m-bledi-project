@@ -71,8 +71,11 @@ $retourLangue = rawurlencode(basename($_SERVER['SCRIPT_NAME']) . (empty($_SERVER
 
       <nav id="navmenu" class="navmenu">
         <ul>
-          <li><a href="index.html"><?= te('Accueil') ?></a></li>
-          <li><a href="services.html"><?= te('Variétés') ?></a></li>
+          <!-- Même menu que les pages du module Utilisateurs (profil, badges…) -->
+          <li><a href="index.html"><?= te('Home') ?></a></li>
+          <li><a href="about.html"><?= te('About Us') ?></a></li>
+          <li><a href="services.html"><?= te('Our Services') ?></a></li>
+          <li><a href="testimonials.html"><?= te('Testimonials') ?></a></li>
           <li><a href="blog.html"><?= te('Blog') ?></a></li>
           <li class="dropdown"><a href="#" class="<?= isset($menuModule[$pageActive]) ? 'active' : '' ?>"><span><?= te('Terrains & Récoltes') ?></span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>

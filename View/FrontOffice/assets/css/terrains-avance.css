@@ -300,3 +300,15 @@ body.rtl .actions-mini a, body.rtl .btn-icone { margin-left: 0; margin-right: 14
   padding: 3px 10px; font-size: .78rem; font-weight: 600; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
 .badge-nouveau { position: absolute; bottom: 12px; inset-inline-start: 12px; background: #f4a62a; color: #fff; border-radius: 999px;
   padding: 2px 10px; font-size: .75rem; font-weight: 600; }
+
+/* ---------- Même style que les pages Utilisateurs (profil, badges) ---------- */
+/* Bandeau : dégradé vert → doré, comme la couverture du profil */
+.hero-terrains { background: linear-gradient(120deg, #2f5d3a 0%, #6a994e 55%, #c9a227 100%); position: relative; overflow: hidden; }
+.hero-terrains > * { position: relative; z-index: 1; }
+/* Menu du compte : initiale du prénom dans un rond (sinon « Gghannem ») */
+.ub-menu-avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
+  background: #2f5d45; color: #fff; font-size: .8rem; font-weight: 700; margin-inline-end: 6px; }
+.hero-terrains::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 85% 30%, rgba(255, 255, 255, .25), transparent 40%); }
+/* Menu Terrains & Récoltes : icône et texte collés à gauche (main.css les écarte) */
+.navmenu .dropdown ul a { justify-content: flex-start; }
