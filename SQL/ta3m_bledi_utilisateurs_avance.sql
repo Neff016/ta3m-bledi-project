@@ -1,6 +1,6 @@
 -- =====================================================================
 --  Taam Bledi — Module Utilisateurs et Badges : fonctions avancées
---   · Connexion avec Google / Apple (comptes liés)
+--   · Connexion par QR code (téléphone) et Google / Apple en option (comptes liés)
 --   · Centre de sécurité : JournalConnexion, Appareil, verrouillage après 5 échecs
 --   · Certificat de badge vérifiable (QR code, révocation)
 --   · RGPD : date du consentement
@@ -77,4 +77,24 @@ CREATE TABLE IF NOT EXISTS certificat (
   motifRevocation VARCHAR(255) NULL,
   CONSTRAINT fk_certificat_attribution FOREIGN KEY (idAttribution) REFERENCES utilisateur_badge(id) ON DELETE SET NULL,
   CONSTRAINT fk_certificat_utilisateur FOREIGN KEY (idUtilisateur) REFERENCES utilisateur(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
+-- Connexion par QR code (comme WhatsApp Web)
+--   l'ordinateur affiche un QR code → le téléphone (déjà connecté) le scanne et autorise
+--   statut : EN_ATTENTE → VALIDEE (ou REFUSEE) → UTILISEE ; valable 2 minutes
+--   on garde seulement le hash SHA-256 du jeton contenu dans le QR code
+-- ---------------------------------------------------------
+CREATE TABLE IF NOT EXISTS connexion_qr (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  jeton CHAR(64) NOT NULL UNIQUE,
+  statut VARCHAR(10) NOT NULL DEFAULT 'EN_ATTENTE',
+  idUtilisateur INT NULL,                 -- compte qui a autorisé depuis son téléphone
+  navigateur VARCHAR(40) NULL,            -- ordinateur qui demande la connexion
+  systeme VARCHAR(40) NULL,
+  ip VARCHAR(45) NULL,
+  dateCreation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  dateExpiration DATETIME NOT NULL,
+  dateValidation DATETIME NULL,
+  CONSTRAINT fk_qr_utilisateur FOREIGN KEY (idUtilisateur) REFERENCES utilisateur(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

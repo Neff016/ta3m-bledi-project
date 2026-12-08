@@ -1,8 +1,8 @@
 <?php
 /*
  * Centre de sécurité du compte
- *  - niveau de protection (mot de passe, clé d'accès, compte lié, aucun échec récent)
- *  - comptes liés : Google, Apple (lier / dissocier)
+ *  - niveau de protection (mot de passe, clé d'accès, compte lié si Google/Apple configurés, aucun échec récent)
+ *  - moyens de connexion : mot de passe, code par email, QR code, Face ID ; comptes Google / Apple (lier / dissocier)
  *  - appareils reconnus (retirer, déconnecter tous les autres)
  *  - journal des connexions réussies et échouées
  */
@@ -10,12 +10,14 @@ require_once __DIR__ . '/../../Controller/AuthGuard.php';
 require_once __DIR__ . '/../../Controller/UtilisateurController.php';
 require_once __DIR__ . '/../../Controller/SecuriteController.php';
 require_once __DIR__ . '/../../Controller/PasskeyController.php';
+require_once __DIR__ . '/../../Controller/OAuthController.php';
 
 $idUtilisateur = requireLogin();
 $utilisateurC  = new UtilisateurController();
 $securiteC     = new SecuriteController();
 $user          = $utilisateurC->getUtilisateur($idUtilisateur);
 $nbPasskeys    = count((new PasskeyController())->listePasskeys($idUtilisateur));
+$fournisseurs  = OAuthController::fournisseursActifs();   // Google / Apple configurés sur ce serveur
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -50,15 +52,19 @@ $echecs30  = $securiteC->compterEchecsRecents($idUtilisateur, 30);
 $nouvelAppareil = !empty($_SESSION['nouvel_appareil']);
 unset($_SESSION['nouvel_appareil']);
 
-// Niveau de protection : 4 points de contrôle
+// Niveau de protection : points de contrôle (le compte Google/Apple seulement s'ils sont configurés)
 $controles = [
     ['Mot de passe personnel', (int) $user['motDePasseDefini'] === 1, 'Choisissez un mot de passe dans votre profil (onglet Sécurité).', 'profil.php?onglet=securite'],
     ['Face ID / clé d’accès', $nbPasskeys > 0, 'Ajoutez une clé d’accès : connexion sans mot de passe, impossible à voler par hameçonnage.', 'profil.php?onglet=securite'],
-    ['Compte Google ou Apple lié', !empty($user['googleId']) || !empty($user['appleId']), 'Liez un compte pour avoir un moyen de secours.', '#comptes-lies'],
-    ['Aucune connexion échouée (30 jours)', $echecs30 === 0, "$echecs30 tentative(s) échouée(s) : vérifiez le journal ci-dessous.", '#journal'],
 ];
-$score = count(array_filter($controles, fn($c) => $c[1]));
-$niveau = [0 => ['Faible', 'danger'], 1 => ['Faible', 'danger'], 2 => ['Moyen', 'warning'], 3 => ['Bon', 'info'], 4 => ['Excellent', 'success']][$score];
+if ($fournisseurs) {
+    $controles[] = ['Compte Google ou Apple lié', !empty($user['googleId']) || !empty($user['appleId']), 'Liez un compte pour avoir un moyen de secours.', '#comptes-lies'];
+}
+$controles[] = ['Aucune connexion échouée (30 jours)', $echecs30 === 0, "$echecs30 tentative(s) échouée(s) : vérifiez le journal ci-dessous.", '#journal'];
+$score  = count(array_filter($controles, fn($c) => $c[1]));
+$total  = count($controles);
+$ratio  = $score / $total;
+$niveau = $ratio === 1.0 ? ['Excellent', 'success'] : ($ratio >= 0.75 ? ['Bon', 'info'] : ($ratio >= 0.5 ? ['Moyen', 'warning'] : ['Faible', 'danger']));
 $dateFr = fn(string $d) => date('d/m/Y à H:i', strtotime($d));
 
 $flash     = getFlash();
@@ -86,8 +92,8 @@ require __DIR__ . '/partials/ubHaut.php';
         <div class="sc-carte mb-4">
           <div class="row g-4 align-items-center">
             <div class="col-md-4 text-center">
-              <div class="sc-jauge sc-jauge-<?= e($niveau[1]) ?>" role="img" aria-label="Niveau de protection : <?= e($niveau[0]) ?>, <?= $score ?> sur 4">
-                <strong><?= $score ?>/4</strong><span><?= e($niveau[0]) ?></span>
+              <div class="sc-jauge sc-jauge-<?= e($niveau[1]) ?>" role="img" aria-label="Niveau de protection : <?= e($niveau[0]) ?>, <?= $score ?> sur <?= $total ?>">
+                <strong><?= $score ?>/<?= $total ?></strong><span><?= e($niveau[0]) ?></span>
               </div>
               <p class="small text-muted mt-2 mb-0">Niveau de protection du compte</p>
             </div>
@@ -111,8 +117,17 @@ require __DIR__ . '/partials/ubHaut.php';
           <!-- Comptes liés -->
           <div class="col-lg-5" id="comptes-lies">
             <div class="sc-carte h-100">
-              <h2 class="sc-titre"><i class="bi bi-link-45deg"></i> Comptes liés</h2>
-              <?php foreach (['google' => ['bi-google', 'googleId'], 'apple' => ['bi-apple', 'appleId']] as $f => [$icone, $colonne]): ?>
+              <h2 class="sc-titre"><i class="bi bi-door-open"></i> Moyens de connexion</h2>
+              <?php foreach ([['bi-key', 'Mot de passe', (int) $user['motDePasseDefini'] === 1 ? 'Défini' : 'Pas encore défini (onglet Sécurité du profil)'],
+                              ['bi-envelope-check', 'Code par email', 'Toujours disponible : code envoyé à ' . $user['email']],
+                              ['bi-qr-code-scan', 'QR code avec le téléphone', 'Scannez le QR code de la page de connexion d’un ordinateur'],
+                              ['bi-fingerprint', 'Face ID / clé d’accès', $nbPasskeys > 0 ? "$nbPasskeys clé(s) enregistrée(s)" : 'Aucune clé (onglet Sécurité du profil)']] as [$icone, $titre, $texte]): ?>
+                <div class="sc-fournisseur">
+                  <i class="bi <?= $icone ?>" aria-hidden="true"></i>
+                  <div class="flex-grow-1"><strong><?= e($titre) ?></strong><small class="d-block text-muted"><?= e($texte) ?></small></div>
+                </div>
+              <?php endforeach; ?>
+              <?php foreach (array_intersect_key(['google' => ['bi-google', 'googleId'], 'apple' => ['bi-apple', 'appleId']], array_flip($fournisseurs)) as $f => [$icone, $colonne]): ?>
                 <div class="sc-fournisseur">
                   <i class="bi <?= $icone ?>" aria-hidden="true"></i>
                   <div class="flex-grow-1">
@@ -131,7 +146,9 @@ require __DIR__ . '/partials/ubHaut.php';
                   <?php endif; ?>
                 </div>
               <?php endforeach; ?>
-              <p class="small text-muted mb-0 mt-3">Règle : vous ne pouvez pas dissocier votre dernier moyen de connexion.</p>
+              <?php if ($fournisseurs): ?>
+                <p class="small text-muted mb-0 mt-3">Règle : vous ne pouvez pas dissocier votre dernier moyen de connexion.</p>
+              <?php endif; ?>
             </div>
           </div>
 

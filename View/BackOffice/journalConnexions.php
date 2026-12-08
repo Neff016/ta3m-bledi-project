@@ -115,6 +115,39 @@ $flash     = getFlash();
                     <span>Récoltes</span></a>
             </li>
 
+            <li class="nav-item">
+                <a class="nav-link" href="carteTerrains.php">
+                    <i class="fas fa-fw fa-globe-africa"></i>
+                    <span>Carte des terrains</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="listeCultures.php">
+                    <i class="fas fa-fw fa-tags"></i>
+                    <span>Cultures et prix</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="foncierBio.php">
+                    <i class="fas fa-fw fa-file-contract"></i>
+                    <span>Foncier et bio</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">Produits &amp; Témoignages</div>
+
+            <li class="nav-item">
+                <a class="nav-link" href="listeVarietes.php">
+                    <i class="fas fa-fw fa-carrot"></i>
+                    <span>Variétés</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="listeTemoignages.php">
+                    <i class="fas fa-fw fa-comments"></i>
+                    <span>Témoignages</span></a>
+            </li>
+
             <hr class="sidebar-divider">
 
             <li class="nav-item">

@@ -81,14 +81,7 @@ $retourLangue = rawurlencode(basename($_SERVER['SCRIPT_NAME']) . (empty($_SERVER
               <?php endforeach; ?>
             </ul>
           </li>
-          <li class="dropdown"><a href="#"><span><?= te('Mon compte') ?></span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-            <ul>
-              <li><a href="profil.php"><?= te('Mon profil') ?></a></li>
-              <li><a href="mesBadges.php"><?= te('Mes badges') ?></a></li>
-              <li><a href="connexion.php"><?= te('Connexion') ?></a></li>
-              <li><a href="inscription.php"><?= te('Inscription') ?></a></li>
-            </ul>
-          </li>
+<?php require __DIR__ . '/menuCompte.php'; ?>
           <li><a href="contact.html"><?= te('Contact') ?></a></li>
           <li class="tb-langue">
             <?php if (estRtl()): ?>

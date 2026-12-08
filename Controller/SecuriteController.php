@@ -18,6 +18,8 @@ class SecuriteController
     public const METHODES = [
         'MOT_DE_PASSE' => ['Mot de passe', 'bi-key'],
         'CLE_ACCES'    => ['Face ID / clé d’accès', 'bi-fingerprint'],
+        'CODE_EMAIL'   => ['Code reçu par email', 'bi-envelope-check'],
+        'QR_CODE'      => ['QR code (téléphone)', 'bi-qr-code-scan'],
         'GOOGLE'       => ['Google', 'bi-google'],
         'APPLE'        => ['Apple', 'bi-apple'],
     ];
@@ -28,6 +30,7 @@ class SecuriteController
         'COMPTE_BLOQUE'          => 'Compte bloqué par l’administrateur',
         'COMPTE_SUPPRIME'        => 'Compte supprimé',
         'ECHEC_FOURNISSEUR'      => 'Refus ou erreur du fournisseur',
+        'CODE_INCORRECT'         => 'Code email incorrect ou expiré',
     ];
 
     /* =========================================================

@@ -83,6 +83,12 @@ function navActive(string $key): string
                     <span>Attribuer un badge</span></a>
             </li>
 
+            <li class="nav-item">
+                <a class="nav-link" href="journalConnexions.php">
+                    <i class="fas fa-fw fa-user-shield"></i>
+                    <span>Journal des connexions</span></a>
+            </li>
+
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Terrains &amp; Récoltes</div>
 
@@ -96,6 +102,24 @@ function navActive(string $key): string
                 <a class="nav-link" href="listeRecoltes.php">
                     <i class="fas fa-fw fa-seedling"></i>
                     <span>Récoltes</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="carteTerrains.php">
+                    <i class="fas fa-fw fa-globe-africa"></i>
+                    <span>Carte des terrains</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="listeCultures.php">
+                    <i class="fas fa-fw fa-tags"></i>
+                    <span>Cultures et prix</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="foncierBio.php">
+                    <i class="fas fa-fw fa-file-contract"></i>
+                    <span>Foncier et bio</span></a>
             </li>
 
             <hr class="sidebar-divider">

@@ -30,6 +30,13 @@ class OAuthController
      *  CONFIGURATION
      * ========================================================= */
 
+    // Fournisseurs prêts à l'emploi (les boutons n'apparaissent que pour eux)
+    public static function fournisseursActifs(): array
+    {
+        new self();   // charge Config/oauth.php s'il existe
+        return array_values(array_filter(['google', 'apple'], [self::class, 'configure']));
+    }
+
     public static function configure(string $fournisseur): bool
     {
         if ($fournisseur === 'google') {

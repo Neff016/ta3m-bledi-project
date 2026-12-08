@@ -1,10 +1,18 @@
 <?php
 /*
- * Boutons « Continuer avec Google » et « Continuer avec Apple » (pages Connexion et Inscription)
+ * Boutons « Continuer avec Google » / « Continuer avec Apple » (pages Connexion et Inscription)
+ * Ils n'apparaissent QUE si le fournisseur est configuré dans Config/oauth.php.
  * Le logo Google est celui que Google demande d'utiliser sur ses boutons de connexion.
  */
+require_once __DIR__ . '/../../../Controller/OAuthController.php';
+$fournisseursActifs = OAuthController::fournisseursActifs();
+if (!$fournisseursActifs) {
+    return;
+}
 ?>
+<div class="ub-separateur"><span>ou continuer avec</span></div>
 <div class="ub-fournisseurs">
+  <?php if (in_array('google', $fournisseursActifs, true)): ?>
   <a href="oauth.php?fournisseur=google" class="ub-btn-fournisseur ub-btn-google">
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
       <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -14,8 +22,13 @@
     </svg>
     <span>Continuer avec Google</span>
   </a>
+  <?php endif; ?>
+  <?php if (in_array('apple', $fournisseursActifs, true)): ?>
   <a href="oauth.php?fournisseur=apple" class="ub-btn-fournisseur ub-btn-apple">
     <i class="bi bi-apple" aria-hidden="true"></i>
     <span>Continuer avec Apple</span>
   </a>
+  <?php endif; ?>
 </div>
+<p class="ub-mention-rgpd">En continuant avec <?= e(implode(' ou ', array_map('ucfirst', $fournisseursActifs))) ?>, vous acceptez notre
+  <a href="confidentialite.php">politique de confidentialité</a>.</p>

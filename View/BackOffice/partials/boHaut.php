@@ -44,6 +44,7 @@ $lienSidebar = function (string $fichier, string $icone, string $texte) use ($bo
             <?= $lienSidebar('listeUtilisateurs.php', 'fa-users', 'Utilisateurs') ?>
             <?= $lienSidebar('listeBadges.php', 'fa-award', 'Badges') ?>
             <?= $lienSidebar('attribuerBadge.php', 'fa-medal', 'Attribuer un badge') ?>
+            <?= $lienSidebar('journalConnexions.php', 'fa-user-shield', 'Journal des connexions') ?>
 
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Terrains &amp; Récoltes</div>
