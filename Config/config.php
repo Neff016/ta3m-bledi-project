@@ -1,10 +1,11 @@
+
 <?php
+
 /*
- * Connexion à la base de données (PDO)
- * ⚠️ Une seule config pour toute l'équipe :
- *    si un membre a déjà créé Config/config.php, garde le sien
- *    et vérifie juste que la classe s'appelle "config" et la méthode "getConnexion()".
+ * Configuration de la connexion à la base de données
+ * Projet : Taam Bledi
  */
+
 class config
 {
     private static $pdo = null;
@@ -13,20 +14,25 @@ class config
     {
         if (self::$pdo === null) {
             try {
+
                 self::$pdo = new PDO(
-                    'mysql:host=localhost;dbname=ta3m_bledi;charset=utf8mb4', // ← nom de la base de l'équipe
-                    'root',                                                    // ← utilisateur XAMPP
-                    '',                                                        // ← mot de passe XAMPP (vide par défaut)
+                    'mysql:host=localhost;dbname=taam_bledi;charset=utf8mb4',
+                    'root',
+                    '',
                     [
-                        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION, // erreurs SQL = exceptions
-                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,       // résultats en tableaux associatifs
-                        PDO::ATTR_EMULATE_PREPARES   => false,                  // vraies requêtes préparées
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                        PDO::ATTR_EMULATE_PREPARES => false
                     ]
                 );
+
             } catch (PDOException $e) {
-                die('Erreur de connexion à la base : ' . $e->getMessage());
+
+                die('Erreur de connexion à la base de données : '
+                    . $e->getMessage());
             }
         }
+
         return self::$pdo;
     }
 }

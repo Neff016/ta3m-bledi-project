@@ -26,6 +26,18 @@ class TestimonialModel
         return $stmt->fetchAll();
     }
 
+    public function updateStatus(int $id, string $status): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE testimonials SET status = ? WHERE id = ?');
+        $stmt->execute([$status, $id]);
+    }
+
+    public function delete(int $id): void
+    {
+        $stmt = $this->pdo->prepare('DELETE FROM testimonials WHERE id = ?');
+        $stmt->execute([$id]);
+    }
+
     public function getSatisfactionStats(): array
     {
         $rows = $this->pdo->query('SELECT rating FROM testimonials')->fetchAll();

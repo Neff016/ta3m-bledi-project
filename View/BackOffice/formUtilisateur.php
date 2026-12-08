@@ -154,6 +154,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </li>
 
             <hr class="sidebar-divider">
+            <div class="sidebar-heading">Produits &amp; Témoignages</div>
+
+            <li class="nav-item">
+                <a class="nav-link" href="listeVarietes.php">
+                    <i class="fas fa-fw fa-carrot"></i>
+                    <span>Variétés</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="listeTemoignages.php">
+                    <i class="fas fa-fw fa-comments"></i>
+                    <span>Témoignages</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
 
             <li class="nav-item">
                 <a class="nav-link" href="../FrontOffice/index.html">
