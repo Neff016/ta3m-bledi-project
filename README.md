@@ -64,8 +64,23 @@ git clone https://github.com/Neff016/ta3m-bledi-project.git
 4. Ouvrir dans le navigateur :
 
 ```text
-http://localhost/ta3m-bledi-project//index.php
+http://localhost/ta3m-bledi-project/View/FrontOffice/index.html
 ```
+
+## Module Plantation et Suivi
+
+Le module utilise les sessions et les rôles existants (`user_id`, `AGRICULTEUR` et `ADMIN`). Les contrôleurs appellent `requireLogin()` en Front Office et `requireAdmin()` en Back Office. Il n'y a pas de route de démonstration ni de dépendance à `ta3m_bledi_demo`.
+
+- Front Office : `http://localhost/ta3m-bledi-project/View/FrontOffice/plantations.php`
+- Back Office : `http://localhost/ta3m-bledi-project/View/BackOffice/plantations.php`
+
+Les deux routes réutilisent les gabarits communs. Les images sont enregistrées sous `uploads/plantation_suivi/` avec des chemins relatifs au projet.
+
+### Base de données
+
+Le module utilise `ta3m_bledi`. Avant l'installation, vérifier que les tables communes `utilisateur` et `varieties` existent. Après sauvegarde et autorisation du responsable de la base, sélectionner `ta3m_bledi` dans phpMyAdmin et importer `SQL/plantation_suivi.sql`. Ce script ajoute le schéma Plantation/Suivi, conserve les données déjà présentes et ne crée aucun compte ni donnée personnelle. Il ajoute également `height_cm` et permet les anciens et nouveaux stades de suivi.
+
+`Config/config.php` conserve la connexion PDO commune du projet. Le dossier `uploads/plantation_suivi/` doit être accessible en écriture par Apache pour l'ajout de photos.
 
 ## Remerciements
 

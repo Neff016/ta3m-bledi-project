@@ -13,7 +13,7 @@ requireAdmin();
     <meta name="description" content="">
     <meta name="author" content="">
 
-    <title>Taam Bledi - Administration</title>
+    <title><?= isset($title) ? htmlspecialchars($title, ENT_QUOTES, 'UTF-8') : 'Taam Bledi - Administration' ?></title>
 
     <!-- Custom fonts for this template-->
     <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
@@ -23,6 +23,10 @@ requireAdmin();
 
     <!-- Custom styles for this template-->
     <link href="css/sb-admin-2.min.css" rel="stylesheet">
+    <?php if (!empty($moduleAssets)): ?>
+        <link href="<?= htmlspecialchars($moduleAssetPrefix, ENT_QUOTES, 'UTF-8') ?>css/plantation-module.css" rel="stylesheet">
+        <link href="<?= htmlspecialchars($moduleAssetPrefix, ENT_QUOTES, 'UTF-8') ?>css/plantations.css" rel="stylesheet">
+    <?php endif; ?>
 
 </head>
 
@@ -84,6 +88,16 @@ requireAdmin();
                 <a class="nav-link" href="listeRecoltes.php">
                     <i class="fas fa-fw fa-seedling"></i>
                     <span>Récoltes</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="plantations.php?action=admin_plantations">
+                    <i class="fas fa-fw fa-leaf"></i>
+                    <span>Plantations</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="plantations.php?action=admin_suivis">
+                    <i class="fas fa-fw fa-clipboard-list"></i>
+                    <span>Suivis</span></a>
             </li>
 
             <hr class="sidebar-divider">
@@ -332,8 +346,11 @@ requireAdmin();
                 <!-- Begin Page Content -->
                 <div class="container-fluid">
 
-                    <!-- Page Heading -->
-                    <h1 class="h3 mb-4 text-gray-800">Blank Page</h1>
+                    <?php if (isset($content)): ?>
+                        <?= $content ?>
+                    <?php else: ?>
+                        <h1 class="h3 mb-4 text-gray-800">Blank Page</h1>
+                    <?php endif; ?>
 
                 </div>
                 <!-- /.container-fluid -->
@@ -391,6 +408,9 @@ requireAdmin();
 
     <!-- Custom scripts for all pages-->
     <script src="js/sb-admin-2.min.js"></script>
+    <?php if (!empty($moduleAssets)): ?>
+        <script src="<?= htmlspecialchars($moduleAssetPrefix, ENT_QUOTES, 'UTF-8') ?>js/plantation-validation.js"></script>
+    <?php endif; ?>
 
 </body>
 

@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Taam Bledi</title>
+  <title><?= isset($title) ? htmlspecialchars($title, ENT_QUOTES, 'UTF-8') : 'Taam Bledi' ?></title>
   <meta name="description" content="">
   <meta name="keywords" content="">
 
@@ -26,6 +26,10 @@
 
   <!-- Main CSS File -->
   <link href="assets/css/main.css" rel="stylesheet">
+  <?php if (!empty($moduleAssets)): ?>
+    <link href="<?= htmlspecialchars($moduleAssetPrefix, ENT_QUOTES, 'UTF-8') ?>css/plantation-module.css" rel="stylesheet">
+    <link href="<?= htmlspecialchars($moduleAssetPrefix, ENT_QUOTES, 'UTF-8') ?>css/plantations.css" rel="stylesheet">
+  <?php endif; ?>
 
   <!-- =======================================================
   * Template Name: Taam Bledi
@@ -58,6 +62,7 @@
             <ul>
               <li><a href="mesTerrains.php">Mes terrains</a></li>
               <li><a href="mesRecoltes.php">Mes récoltes</a></li>
+              <li><a href="plantations.php?action=plantations">Plantations et suivis</a></li>
               <li><a href="recommandation.php">Recommandation IA</a></li>
               <li><a href="consommationEau.php">Consommation d'eau</a></li>
             </ul>
@@ -81,7 +86,7 @@
 
   <main class="main">
     <section class="container my-5">
-      <!-- CONTENU MTA3 EL PAGE YET7AT HOUNI -->
+      <?= $content ?? '' ?>
     </section>
 
   </main>
@@ -194,6 +199,9 @@
 
   <!-- Main JS File -->
   <script src="assets/js/main.js"></script>
+  <?php if (!empty($moduleAssets)): ?>
+    <script src="<?= htmlspecialchars($moduleAssetPrefix, ENT_QUOTES, 'UTF-8') ?>js/plantation-validation.js"></script>
+  <?php endif; ?>
 
 </body>
 
