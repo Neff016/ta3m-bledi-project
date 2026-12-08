@@ -74,8 +74,12 @@ $retourLangue = rawurlencode(basename($_SERVER['SCRIPT_NAME']) . (empty($_SERVER
           <!-- Même menu que les pages du module Utilisateurs (profil, badges…) -->
           <li><a href="index.html"><?= te('Home') ?></a></li>
           <li><a href="about.html"><?= te('About Us') ?></a></li>
-          <li><a href="services.html"><?= te('Our Services') ?></a></li>
-          <li><a href="testimonials.html"><?= te('Testimonials') ?></a></li>
+          <li class="dropdown"><a href="#"><span><?= te('Produits et Témoignages') ?></span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="services.html"><?= te('Produits') ?></a></li>
+              <li><a href="testimonials.html"><?= te('Témoignages') ?></a></li>
+            </ul>
+          </li>
           <li><a href="blog.html"><?= te('Blog') ?></a></li>
           <li class="dropdown"><a href="#" class="<?= isset($menuModule[$pageActive]) ? 'active' : '' ?>"><span><?= te('Terrains & Récoltes') ?></span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>

@@ -682,4 +682,7 @@ return [
     'About Us' => 'من نحن',
     'Our Services' => 'خدماتنا',
     'Testimonials' => 'الشهادات',
+    'Produits et Témoignages' => 'المنتجات والشهادات',
+    'Produits' => 'المنتجات',
+    'Témoignages' => 'الشهادات',
 ];
