@@ -1,12 +1,11 @@
 <?php
 require_once __DIR__ . '/../../Controller/AuthGuard.php';
 require_once __DIR__ . '/../../Controller/UtilisateurController.php';
+require_once __DIR__ . '/../../Controller/MailHelper.php';
 
 $utilisateurC = new UtilisateurController();
 $erreurs      = [];
 $email        = '';
-$envoye       = false;
-$lienDemo     = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
@@ -17,15 +16,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($erreurs)) {
-        $jeton  = $utilisateurC->creerJetonReinitialisation($email);
-        $envoye = true;   // même message que l'email existe ou non (sécurité)
-        if ($jeton) {
-            // Pas de serveur mail sur XAMPP : on affiche le lien pour la démonstration.
-            // En production, ce lien serait envoyé par email (fonction mail() / PHPMailer).
-            $lienDemo = 'ReinitialiserMotDePasse.php?jeton=' . $jeton;
+        // Le code est envoyé par email (Gmail SMTP, voir Config/mail.php)
+        $envoi = demanderCodeParEmail($utilisateurC, $email);
+        if ($envoi['ok']) {
+            $_SESSION['reset_email'] = $email;
+            unset($_SESSION['reset_autorise']);
+            header('Location: VerifierCode.php');
+            exit;
         }
+        $erreurs['email'] = "L'email n'a pas pu être envoyé : " . $envoi['erreur'];
     }
 }
+
+$flash = getFlash();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -86,10 +89,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <li><a href="blog.html">Blog</a></li>
           <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
+              <li><a href="tableauDeBord.php">Tableau de bord</a></li>
               <li><a href="mesTerrains.php">Mes terrains</a></li>
+              <li><a href="terrainsCommunaute.php">Terrains de la communauté</a></li>
               <li><a href="mesRecoltes.php">Mes récoltes</a></li>
               <li><a href="recommandation.php">Recommandation IA</a></li>
               <li><a href="consommationEau.php">Consommation d'eau</a></li>
+              <li><a href="bilanEnvironnemental.php">Bilan environnemental</a></li>
             </ul>
           </li>
           <li class="dropdown"><a href="#"><span>Mon compte</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
@@ -98,7 +104,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <li><a href="mesBadges.php">Mes badges</a></li>
               <li><a href="connexion.php" class="active">Connexion</a></li>
               <li><a href="inscription.php">Inscription</a></li>
-              <li><a href="deconnexion.php">Déconnexion</a></li>
             </ul>
           </li>
           <li><a href="contact.html">Contact</a></li>
@@ -119,34 +124,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="ub-card">
-          <?php if ($envoye): ?>
-            <div class="alert alert-success">
-              Si un compte existe avec cet email, un lien de réinitialisation (valable 1 heure) vient d'être envoyé.
-            </div>
-            <?php if ($lienDemo): ?>
-              <div class="alert alert-warning">
-                <strong>Mode démonstration</strong> (pas de serveur mail sur XAMPP) :<br>
-                <a href="<?= e($lienDemo) ?>">Ouvrir le lien de réinitialisation</a>
-              </div>
-            <?php endif; ?>
-            <p class="text-center mb-0"><a href="connexion.php">Retour à la connexion</a></p>
-          <?php else: ?>
-            <p class="text-center mb-4">
-              Entrez votre adresse email. Vous recevrez un lien pour réinitialiser votre mot de passe.
-            </p>
-            <form id="formMotDePasseOublie" action="" method="POST" novalidate>
-              <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input type="text" class="form-control <?= isset($erreurs['email']) ? 'is-invalid' : '' ?>"
-                       id="email" name="email" value="<?= e($email) ?>" placeholder="exemple@mail.com">
-                <div class="ub-erreur" id="erreur-email"><?= e($erreurs['email'] ?? '') ?></div>
-              </div>
-              <button type="submit" class="ub-btn">Envoyer le lien</button>
-              <p class="text-center mt-3 mb-0">
-                <a href="connexion.php">Retour à la connexion</a>
-              </p>
-            </form>
+          <?php if ($flash): ?>
+            <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
           <?php endif; ?>
+          <p class="text-center mb-4">
+            Entrez votre adresse email. Vous recevrez un <strong>code à 6 chiffres</strong> pour réinitialiser votre mot de passe.
+          </p>
+          <form id="formMotDePasseOublie" action="" method="POST" novalidate>
+            <?= champCsrf() ?>
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input type="text" class="form-control <?= isset($erreurs['email']) ? 'is-invalid' : '' ?>"
+                     id="email" name="email" value="<?= e($email) ?>" placeholder="exemple@mail.com">
+              <div class="ub-erreur" id="erreur-email"><?= e($erreurs['email'] ?? '') ?></div>
+            </div>
+            <button type="submit" class="ub-btn">Recevoir le code</button>
+            <p class="text-center mt-3 mb-0">
+              <a href="connexion.php">Retour à la connexion</a>
+            </p>
+          </form>
         </div>
 
       </div>

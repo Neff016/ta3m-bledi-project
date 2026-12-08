@@ -15,7 +15,7 @@ class BadgeController
 
     public function listBadges(): array
     {
-        $sql = "SELECT b.*, (SELECT COUNT(*) FROM utilisateur_badge ub WHERE ub.idBadge = b.id) AS nbAttributions
+        $sql = "SELECT b.*, (SELECT COUNT(*) FROM utilisateur_badge ub WHERE ub.idBadge = b.id AND ub.idUtilisateur IN (SELECT id FROM utilisateur WHERE statut <> 'SUPPRIME')) AS nbAttributions
                 FROM badge b
                 ORDER BY b.points, b.nom";
         return config::getConnexion()->query($sql)->fetchAll();
@@ -93,6 +93,7 @@ class BadgeController
                 FROM utilisateur_badge ub
                 JOIN badge b ON b.id = ub.idBadge
                 JOIN utilisateur u ON u.id = ub.idUtilisateur
+                WHERE u.statut <> 'SUPPRIME'
                 ORDER BY ub.dateAttribution DESC";
         return config::getConnexion()->query($sql)->fetchAll();
     }
@@ -183,7 +184,7 @@ class BadgeController
         $idU = filter_var($data['idUtilisateur'] ?? '', FILTER_VALIDATE_INT);
         $idB = filter_var($data['idBadge'] ?? '', FILTER_VALIDATE_INT);
 
-        if (!$idU || !$utilisateurC->getUtilisateur($idU)) {
+        if (!$idU || !$utilisateurC->getUtilisateurActif($idU)) {
             $erreurs['idUtilisateur'] = 'Veuillez choisir un utilisateur.';
         }
         if (!$idB || !$this->getBadge($idB)) {

@@ -86,6 +86,24 @@ requireAdmin();
                     <span>Récoltes</span></a>
             </li>
 
+            <li class="nav-item">
+                <a class="nav-link" href="carteTerrains.php">
+                    <i class="fas fa-fw fa-globe-africa"></i>
+                    <span>Carte des terrains</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="listeCultures.php">
+                    <i class="fas fa-fw fa-tags"></i>
+                    <span>Cultures et prix</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="foncierBio.php">
+                    <i class="fas fa-fw fa-file-contract"></i>
+                    <span>Foncier et bio</span></a>
+            </li>
+
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Produits &amp; Témoignages</div>
 

@@ -11,7 +11,7 @@ $modeEdition = (bool) $id;
 $existant    = null;
 
 if ($modeEdition) {
-    $existant = $utilisateurC->getUtilisateur($id);
+    $existant = $utilisateurC->getUtilisateurActif($id);
     if (!$existant) {
         setFlash("Cet utilisateur n'existe pas.", 'danger');
         header('Location: listeUtilisateurs.php');
@@ -151,6 +151,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <a class="nav-link" href="listeRecoltes.php">
                     <i class="fas fa-fw fa-seedling"></i>
                     <span>Récoltes</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="carteTerrains.php">
+                    <i class="fas fa-fw fa-globe-africa"></i>
+                    <span>Carte des terrains</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="listeCultures.php">
+                    <i class="fas fa-fw fa-tags"></i>
+                    <span>Cultures et prix</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="foncierBio.php">
+                    <i class="fas fa-fw fa-file-contract"></i>
+                    <span>Foncier et bio</span></a>
             </li>
 
             <hr class="sidebar-divider">
@@ -407,6 +425,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <div class="card-body">
                             <form id="formUtilisateur" action="" method="POST" novalidate data-edition="<?= $modeEdition ? '1' : '0' ?>">
+                              <?= champCsrf() ?>
                                 <div class="form-row">
                                     <div class="form-group col-md-6">
                                         <label for="nom">Nom</label>

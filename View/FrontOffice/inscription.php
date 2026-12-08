@@ -109,10 +109,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <li><a href="blog.html">Blog</a></li>
           <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
+              <li><a href="tableauDeBord.php">Tableau de bord</a></li>
               <li><a href="mesTerrains.php">Mes terrains</a></li>
+              <li><a href="terrainsCommunaute.php">Terrains de la communauté</a></li>
               <li><a href="mesRecoltes.php">Mes récoltes</a></li>
               <li><a href="recommandation.php">Recommandation IA</a></li>
               <li><a href="consommationEau.php">Consommation d'eau</a></li>
+              <li><a href="bilanEnvironnemental.php">Bilan environnemental</a></li>
             </ul>
           </li>
           <li class="dropdown"><a href="#"><span>Mon compte</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
@@ -121,7 +124,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <li><a href="mesBadges.php">Mes badges</a></li>
               <li><a href="connexion.php">Connexion</a></li>
               <li><a href="inscription.php" class="active">Inscription</a></li>
-              <li><a href="deconnexion.php">Déconnexion</a></li>
             </ul>
           </li>
           <li><a href="contact.html">Contact</a></li>
@@ -143,6 +145,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="ub-card">
           <form id="formInscription" action="" method="POST" novalidate>
+            <?= champCsrf() ?>
             <div class="row">
               <div class="col-md-6 mb-3">
                 <label for="nom" class="form-label">Nom</label>

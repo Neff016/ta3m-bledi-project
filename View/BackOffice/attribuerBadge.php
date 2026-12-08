@@ -116,6 +116,24 @@ $flash        = getFlash();
                     <span>Récoltes</span></a>
             </li>
 
+            <li class="nav-item">
+                <a class="nav-link" href="carteTerrains.php">
+                    <i class="fas fa-fw fa-globe-africa"></i>
+                    <span>Carte des terrains</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="listeCultures.php">
+                    <i class="fas fa-fw fa-tags"></i>
+                    <span>Cultures et prix</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="foncierBio.php">
+                    <i class="fas fa-fw fa-file-contract"></i>
+                    <span>Foncier et bio</span></a>
+            </li>
+
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Produits &amp; Témoignages</div>
 
@@ -378,6 +396,7 @@ $flash        = getFlash();
                                 </div>
                                 <div class="card-body">
                                     <form id="formAttribution" action="" method="POST" novalidate>
+                                      <?= champCsrf() ?>
                                         <div class="form-group">
                                             <label for="idUtilisateur">Utilisateur</label>
                                             <select id="idUtilisateur" name="idUtilisateur" class="form-control <?= isset($erreurs['idUtilisateur']) ? 'is-invalid' : '' ?>">
@@ -445,6 +464,7 @@ $flash        = getFlash();
                                                         <td>
                                                             <form action="supprimerAttribution.php" method="POST" class="d-inline"
                                                                   onsubmit="return confirm('Retirer ce badge à cet utilisateur ?');">
+                                                              <?= champCsrf() ?>
                                                                 <input type="hidden" name="id" value="<?= e($a['id']) ?>">
                                                                 <button type="submit" class="btn btn-danger btn-sm" title="Retirer"><i class="fas fa-trash"></i></button>
                                                             </form>

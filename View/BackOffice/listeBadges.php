@@ -91,6 +91,24 @@ $flash  = getFlash();
                     <span>Récoltes</span></a>
             </li>
 
+            <li class="nav-item">
+                <a class="nav-link" href="carteTerrains.php">
+                    <i class="fas fa-fw fa-globe-africa"></i>
+                    <span>Carte des terrains</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="listeCultures.php">
+                    <i class="fas fa-fw fa-tags"></i>
+                    <span>Cultures et prix</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="foncierBio.php">
+                    <i class="fas fa-fw fa-file-contract"></i>
+                    <span>Foncier et bio</span></a>
+            </li>
+
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Produits &amp; Témoignages</div>
 
@@ -390,6 +408,7 @@ $flash  = getFlash();
                                                     <a href="formBadge.php?id=<?= e($b['id']) ?>" class="btn btn-warning btn-sm" title="Modifier"><i class="fas fa-edit"></i></a>
                                                     <form action="supprimerBadge.php" method="POST" class="d-inline"
                                                           onsubmit="return confirm('Supprimer ce badge ? Il sera retiré à tous les utilisateurs.');">
+                                                      <?= champCsrf() ?>
                                                         <input type="hidden" name="id" value="<?= e($b['id']) ?>">
                                                         <button type="submit" class="btn btn-danger btn-sm" title="Supprimer"><i class="fas fa-trash"></i></button>
                                                     </form>

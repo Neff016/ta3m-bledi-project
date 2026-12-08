@@ -2,17 +2,23 @@
 require_once __DIR__ . '/../../Controller/AuthGuard.php';
 require_once __DIR__ . '/../../Controller/UtilisateurController.php';
 
-$utilisateurC = new UtilisateurController();
-$jeton        = $_GET['jeton'] ?? ($_POST['jeton'] ?? '');
-$user         = $utilisateurC->getByJeton($jeton);   // false si lien invalide ou expiré
-$erreurs      = [];
+// Accessible seulement après avoir validé le code
+if (empty($_SESSION['reset_autorise'])) {
+    header('Location: MotDePasseOublie.php');
+    exit;
+}
 
-if ($user && $_SERVER['REQUEST_METHOD'] === 'POST') {
+$utilisateurC = new UtilisateurController();
+$idUtilisateur = (int) $_SESSION['reset_autorise'];
+$erreurs = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $erreurs = $utilisateurC->validateMotDePasse(
         $_POST['nouveauMdp'] ?? '', $_POST['confirmMdp'] ?? '', 'nouveauMdp', 'confirmMdp'
     );
     if (empty($erreurs)) {
-        $utilisateurC->updateMotDePasse((int) $user['id'], $_POST['nouveauMdp']);  // efface aussi le jeton
+        $utilisateurC->updateMotDePasse($idUtilisateur, $_POST['nouveauMdp']);  // efface aussi le code
+        unset($_SESSION['reset_autorise'], $_SESSION['reset_email'], $_SESSION['reset_dernier_envoi']);
         setFlash('Mot de passe changé. Vous pouvez vous connecter.');
         header('Location: connexion.php');
         exit;
@@ -78,10 +84,13 @@ if ($user && $_SERVER['REQUEST_METHOD'] === 'POST') {
           <li><a href="blog.html">Blog</a></li>
           <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
+              <li><a href="tableauDeBord.php">Tableau de bord</a></li>
               <li><a href="mesTerrains.php">Mes terrains</a></li>
+              <li><a href="terrainsCommunaute.php">Terrains de la communauté</a></li>
               <li><a href="mesRecoltes.php">Mes récoltes</a></li>
               <li><a href="recommandation.php">Recommandation IA</a></li>
               <li><a href="consommationEau.php">Consommation d'eau</a></li>
+              <li><a href="bilanEnvironnemental.php">Bilan environnemental</a></li>
             </ul>
           </li>
           <li class="dropdown"><a href="#"><span>Mon compte</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
@@ -90,7 +99,6 @@ if ($user && $_SERVER['REQUEST_METHOD'] === 'POST') {
               <li><a href="mesBadges.php">Mes badges</a></li>
               <li><a href="connexion.php" class="active">Connexion</a></li>
               <li><a href="inscription.php">Inscription</a></li>
-              <li><a href="deconnexion.php">Déconnexion</a></li>
             </ul>
           </li>
           <li><a href="contact.html">Contact</a></li>
@@ -111,34 +119,24 @@ if ($user && $_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="ub-card">
-          <?php if (!$user): ?>
-            <div class="alert alert-danger">Ce lien est invalide ou a expiré.</div>
-            <p class="text-center mb-0"><a href="MotDePasseOublie.php">Demander un nouveau lien</a></p>
-          <?php else: ?>
-            <p class="text-center mb-4">
-              Choisissez un nouveau mot de passe pour votre compte.
-            </p>
-            <form id="formReinitialiser" action="" method="POST" novalidate>
-              <input type="hidden" name="jeton" value="<?= e($jeton) ?>">
-              <div class="mb-3">
-                <label for="nouveauMdp" class="form-label">Nouveau mot de passe</label>
-                <input type="password" class="form-control <?= isset($erreurs['nouveauMdp']) ? 'is-invalid' : '' ?>"
-                       id="nouveauMdp" name="nouveauMdp">
-                <small class="text-muted">8 caractères minimum, avec au moins une lettre et un chiffre.</small>
-                <div class="ub-erreur" id="erreur-nouveauMdp"><?= e($erreurs['nouveauMdp'] ?? '') ?></div>
-              </div>
-              <div class="mb-3">
-                <label for="confirmMdp" class="form-label">Confirmer le mot de passe</label>
-                <input type="password" class="form-control <?= isset($erreurs['confirmMdp']) ? 'is-invalid' : '' ?>"
-                       id="confirmMdp" name="confirmMdp">
-                <div class="ub-erreur" id="erreur-confirmMdp"><?= e($erreurs['confirmMdp'] ?? '') ?></div>
-              </div>
-              <button type="submit" class="ub-btn">Changer le mot de passe</button>
-              <p class="text-center mt-3 mb-0">
-                <a href="connexion.php">Retour à la connexion</a>
-              </p>
-            </form>
-          <?php endif; ?>
+          <div class="alert alert-success">Code vérifié ✔ Choisissez votre nouveau mot de passe.</div>
+          <form id="formReinitialiser" action="" method="POST" novalidate>
+            <?= champCsrf() ?>
+            <div class="mb-3">
+              <label for="nouveauMdp" class="form-label">Nouveau mot de passe</label>
+              <input type="password" class="form-control <?= isset($erreurs['nouveauMdp']) ? 'is-invalid' : '' ?>"
+                     id="nouveauMdp" name="nouveauMdp">
+              <small class="text-muted">8 caractères minimum, avec au moins une lettre et un chiffre.</small>
+              <div class="ub-erreur" id="erreur-nouveauMdp"><?= e($erreurs['nouveauMdp'] ?? '') ?></div>
+            </div>
+            <div class="mb-3">
+              <label for="confirmMdp" class="form-label">Confirmer le mot de passe</label>
+              <input type="password" class="form-control <?= isset($erreurs['confirmMdp']) ? 'is-invalid' : '' ?>"
+                     id="confirmMdp" name="confirmMdp">
+              <div class="ub-erreur" id="erreur-confirmMdp"><?= e($erreurs['confirmMdp'] ?? '') ?></div>
+            </div>
+            <button type="submit" class="ub-btn">Changer le mot de passe</button>
+          </form>
         </div>
 
       </div>

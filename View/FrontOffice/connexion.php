@@ -2,15 +2,15 @@
 require_once __DIR__ . '/../../Controller/AuthGuard.php';
 require_once __DIR__ . '/../../Controller/UtilisateurController.php';
 
-// Déjà connecté → on ne montre pas la page de connexion
-if (!empty($_SESSION['user_id'])) {
-    header('Location: ' . (($_SESSION['role'] ?? '') === 'ADMIN' ? '../BackOffice/listeUtilisateurs.php' : 'profil.php'));
-    exit;
-}
-
 $utilisateurC = new UtilisateurController();
 $erreurs      = [];
 $email        = '';
+
+// Déjà connecté ? On montre quand même la page : se connecter avec un autre compte
+// fermera automatiquement la session actuelle.
+$dejaConnecte = !empty($_SESSION['user_id'])
+    ? trim(($_SESSION['prenom'] ?? '') . ' ' . ($_SESSION['nom'] ?? ''))
+    : null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email      = trim($_POST['email'] ?? '');
@@ -29,14 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($erreurs)) {
         $resultat = $utilisateurC->connecter($email, $motDePasse);
         if ($resultat['ok']) {
-            $user = $resultat['user'];
-            session_regenerate_id(true);               // nouvelle session (sécurité)
-            $_SESSION['user_id'] = (int) $user['id'];  // utilisé par tous les modules
-            $_SESSION['role']    = $user['role'];      // 'ADMIN' ou 'AGRICULTEUR'
-            $_SESSION['nom']     = $user['nom'];
-            $_SESSION['prenom']  = $user['prenom'];
-            setFlash('Bienvenue ' . $user['prenom'] . ' !');
-            header('Location: ' . ($user['role'] === 'ADMIN' ? '../BackOffice/listeUtilisateurs.php' : 'profil.php'));
+            header('Location: ' . demarrerSession($utilisateurC, $resultat['user']));
             exit;
         }
         $erreurs['general'] = $resultat['erreur'];
@@ -112,10 +105,13 @@ $flash = getFlash();
           <li><a href="blog.html">Blog</a></li>
           <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
+              <li><a href="tableauDeBord.php">Tableau de bord</a></li>
               <li><a href="mesTerrains.php">Mes terrains</a></li>
+              <li><a href="terrainsCommunaute.php">Terrains de la communauté</a></li>
               <li><a href="mesRecoltes.php">Mes récoltes</a></li>
               <li><a href="recommandation.php">Recommandation IA</a></li>
               <li><a href="consommationEau.php">Consommation d'eau</a></li>
+              <li><a href="bilanEnvironnemental.php">Bilan environnemental</a></li>
             </ul>
           </li>
           <li class="dropdown"><a href="#"><span>Mon compte</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
@@ -124,7 +120,6 @@ $flash = getFlash();
               <li><a href="mesBadges.php">Mes badges</a></li>
               <li><a href="connexion.php" class="active">Connexion</a></li>
               <li><a href="inscription.php">Inscription</a></li>
-              <li><a href="deconnexion.php">Déconnexion</a></li>
             </ul>
           </li>
           <li><a href="contact.html">Contact</a></li>
@@ -148,11 +143,18 @@ $flash = getFlash();
           <?php if ($flash): ?>
             <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
           <?php endif; ?>
+          <?php if ($dejaConnecte): ?>
+            <div class="alert alert-info">
+              Vous êtes connecté(e) en tant que <strong><?= e($dejaConnecte) ?></strong>.
+              Se connecter avec un autre compte fermera automatiquement cette session.
+            </div>
+          <?php endif; ?>
           <?php if (isset($erreurs['general'])): ?>
             <div class="alert alert-danger"><?= e($erreurs['general']) ?></div>
           <?php endif; ?>
 
           <form id="formConnexion" action="" method="POST" novalidate>
+            <?= champCsrf() ?>
             <div class="mb-3">
               <label for="email" class="form-label">Email</label>
               <input type="text" class="form-control <?= isset($erreurs['email']) ? 'is-invalid' : '' ?>"
@@ -169,15 +171,27 @@ $flash = getFlash();
               <a href="MotDePasseOublie.php">Mot de passe oublié ?</a>
             </div>
             <button type="submit" class="ub-btn">Se connecter</button>
-            <p class="text-center mt-3 mb-0">
-              Pas de compte ? <a href="inscription.php">S'inscrire</a>
-            </p>
           </form>
+
+          <!-- Se connecter SANS mot de passe -->
+          <div class="ub-separateur"><span>ou sans mot de passe</span></div>
+          <button type="button" id="btnPasskeyConnexion" class="ub-btn-alt">
+            <i class="bi bi-fingerprint"></i> Face ID / empreinte (clé d'accès)
+          </button>
+          <a href="ConnexionCode.php" class="ub-btn-alt mt-2">
+            <i class="bi bi-envelope-paper"></i> Recevoir un code par email
+          </a>
+          <div id="passkeyMessage" hidden></div>
+
+          <p class="text-center mt-4 mb-0">
+            Pas de compte ? <a href="inscription.php">S'inscrire</a>
+          </p>
         </div>
 
       </div>
     </section>
     <script src="assets/js/validation-utilisateurs.js"></script>
+    <script src="assets/js/passkey.js"></script>
   </main>
 
   <footer id="footer" class="footer dark-background">
