@@ -3,7 +3,7 @@
  * CONTROLLER — AuthController.php
  * Gère la connexion (admin / agriculteur), l'inscription agriculteur, et le 1er Admin.
  */
-require_once __DIR__ . '/../model/UserModel.php';
+require_once __DIR__ . '/../Model/UserModel.php';
 
 class AuthController
 {
