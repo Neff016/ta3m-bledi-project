@@ -21,7 +21,10 @@ class VarietyController
         $satisfaction = $this->testimonialModel->getSatisfactionStats();
         $recentTestimonials = array_slice($this->testimonialModel->getAll(), 0, 4);
 
-        require __DIR__ . '/../view/dashboard.php';
+        $pageTitle = 'Tableau de bord';
+        $activeNav = 'dashboard';
+        $contentFile = __DIR__ . '/../View/BackOffice/layout/dashboard.php';
+        require __DIR__ . '/../View/BackOffice/partials/layout.php';
     }
 
     public function list(): void

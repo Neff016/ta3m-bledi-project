@@ -8,14 +8,12 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Chargement de la configuration
 require_once __DIR__ . '/../../Config/config.php';
+require_once __DIR__ . '/config.php';
 
 // Chargement des contrôleurs
 require_once __DIR__ . '/../../Controller/AuthController.php';
 require_once __DIR__ . '/../../Controller/VarietyController.php';
 require_once __DIR__ . '/../../Controller/TestimonialController.php';
-
-// Récupération de la connexion à la base de données
-$pdo = config::getConnexion();
 
 // Vérification de la connexion
 if (!$pdo instanceof PDO) {

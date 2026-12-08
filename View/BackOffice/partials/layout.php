@@ -57,7 +57,7 @@ function navActive(string $key): string
             <hr class="sidebar-divider my-0">
 
             <li class="nav-item<?= navActive('dashboard') ?>">
-                <a class="nav-link" href="dashboard.php">
+                <a class="nav-link" href="index.php?page=dashboard">
                     <i class="fas fa-fw fa-chart-pie"></i>
                     <span>Statistiques</span></a>
             </li>
@@ -152,7 +152,7 @@ function navActive(string $key): string
                         <li class="nav-item dropdown no-arrow">
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <span class="mr-2 d-none d-lg-inline text-gray-600 small"><?= e(($_SESSION['prenom'] ?? '') . ' ' . ($_SESSION['nom'] ?? '')) ?></span>
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small"><?= e($_SESSION['user']['name'] ?? '') ?></span>
                                 <img class="img-profile rounded-circle"
                                     src="img/undraw_profile.svg">
                             </a>

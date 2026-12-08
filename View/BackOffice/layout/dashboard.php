@@ -1,5 +1,3 @@
-<?php require __DIR__ . '/layout/header.php'; ?>
-
 <h1 style="margin-top:0;">Tableau de bord</h1>
 
 <!-- 4 Cartes KPI SB Admin 2 -->
@@ -24,7 +22,6 @@
     <div style="font-size:1.5rem;font-weight:800;"><?= (int)$satisfaction['total'] ?></div>
   </div></div>
 </div>
-
 <!-- 2 Diagrammes : Salling Produit & Satisfaction -->
 <div class="grid-2">
   <div class="card">
@@ -110,5 +107,3 @@
     <?php endforeach; ?>
   </div>
 </div>
-
-<?php require __DIR__ . '/layout/footer.php'; ?>

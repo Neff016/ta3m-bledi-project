@@ -99,8 +99,16 @@ $flash = getFlash();
         <ul>
           <li><a href="index.html">Home</a></li>
           <li><a href="about.html">About Us</a></li>
-          <li><a href="services.html">Our Services</a></li>
-          <li><a href="testimonials.html">Testimonials</a></li>
+          <li class="dropdown">
+            <a href="#">
+                <span>Our Services</span>
+                <i class="bi bi-chevron-down toggle-dropdown"></i>
+            </a>
+            <ul>
+                <li><a href="services.html">Mes produits</a></li>
+                <li><a href="testimonials.html">Testimonials</a></li>
+            </ul>
+          </li>
           <li><a href="blog.html">Blog</a></li>
           <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
