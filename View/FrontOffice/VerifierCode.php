@@ -111,6 +111,7 @@ $emailMasque = mb_substr($local, 0, 2) . str_repeat('*', max(mb_strlen($local) -
             <ul>
               <li><a href="tableauDeBord.php">Tableau de bord</a></li>
               <li><a href="mesTerrains.php">Mes terrains</a></li>
+              <li><a href="terrainsCommunaute.php">Terrains de la communauté</a></li>
               <li><a href="mesRecoltes.php">Mes récoltes</a></li>
               <li><a href="recommandation.php">Recommandation IA</a></li>
               <li><a href="consommationEau.php">Consommation d'eau</a></li>

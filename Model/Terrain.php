@@ -14,6 +14,7 @@ class Terrain
     private ?float $latitude;
     private ?float $longitude;
     private ?string $polygone;   // coordonnées de la parcelle dessinée (JSON)
+    private bool $partage;       // true = visible par toute la communauté
 
     public function __construct(
         string $nom,
@@ -24,7 +25,8 @@ class Terrain
         ?int $id = null,
         ?float $latitude = null,
         ?float $longitude = null,
-        ?string $polygone = null
+        ?string $polygone = null,
+        bool $partage = true
     ) {
         $this->id            = $id;
         $this->nom           = $nom;
@@ -35,6 +37,7 @@ class Terrain
         $this->latitude      = $latitude;
         $this->longitude     = $longitude;
         $this->polygone      = $polygone;
+        $this->partage       = $partage;
     }
 
     // ----- Getters -----
@@ -47,6 +50,7 @@ class Terrain
     public function getLatitude(): ?float     { return $this->latitude; }
     public function getLongitude(): ?float    { return $this->longitude; }
     public function getPolygone(): ?string    { return $this->polygone; }
+    public function isPartage(): bool         { return $this->partage; }
 
     // ----- Setters -----
     public function setId(?int $id): void                  { $this->id = $id; }
@@ -58,4 +62,5 @@ class Terrain
     public function setLatitude(?float $lat): void         { $this->latitude = $lat; }
     public function setLongitude(?float $lng): void        { $this->longitude = $lng; }
     public function setPolygone(?string $polygone): void   { $this->polygone = $polygone; }
+    public function setPartage(bool $partage): void        { $this->partage = $partage; }
 }

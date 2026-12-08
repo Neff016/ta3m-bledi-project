@@ -53,7 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id,
             $valeurs['latitude'] !== '' ? (float) $valeurs['latitude'] : null,
             $valeurs['longitude'] !== '' ? (float) $valeurs['longitude'] : null,
-            $terrain['polygone'] ?? null
+            $terrain['polygone'] ?? null,
+            (int) ($terrain['partage'] ?? 1) === 1          // l'admin ne change pas le choix de partage
         );
         if ($id) {
             $terrainC->updateTerrainAdmin($objet);

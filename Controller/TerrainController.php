@@ -138,10 +138,10 @@ class TerrainController
 
     public function addTerrain(Terrain $terrain): int
     {
-        $sql = "INSERT INTO terrain (nom, localisation, superficie, typeSol, idUtilisateur, latitude, longitude, polygone)
-                VALUES (:nom, :localisation, :superficie, :typeSol, :idU, :lat, :lng, :poly)";
+        $sql = "INSERT INTO terrain (nom, localisation, superficie, typeSol, idUtilisateur, latitude, longitude, polygone, partage)
+                VALUES (:nom, :localisation, :superficie, :typeSol, :idU, :lat, :lng, :poly, :partage)";
         $req = config::getConnexion()->prepare($sql);
-        $req->execute($this->parametres($terrain) + ['idU' => $terrain->getIdUtilisateur()]);
+        $req->execute($this->parametres($terrain) + ['idU' => $terrain->getIdUtilisateur(), 'partage' => (int) $terrain->isPartage()]);
         return (int) config::getConnexion()->lastInsertId();
     }
 
@@ -150,10 +150,11 @@ class TerrainController
     {
         $sql = "UPDATE terrain
                 SET nom = :nom, localisation = :localisation, superficie = :superficie, typeSol = :typeSol,
-                    latitude = :lat, longitude = :lng, polygone = :poly
+                    latitude = :lat, longitude = :lng, polygone = :poly, partage = :partage
                 WHERE id = :id AND idUtilisateur = :idU";
         $req = config::getConnexion()->prepare($sql);
-        $req->execute($this->parametres($terrain) + ['id' => $terrain->getId(), 'idU' => $terrain->getIdUtilisateur()]);
+        $req->execute($this->parametres($terrain) + ['id' => $terrain->getId(), 'idU' => $terrain->getIdUtilisateur(),
+                                                     'partage' => (int) $terrain->isPartage()]);
     }
 
     // Back Office (admin) : modifie n'importe quel terrain, y compris son propriétaire
@@ -333,6 +334,74 @@ class TerrainController
      * ========================================================= */
 
     private const ACTIFS = "(SELECT id FROM utilisateur WHERE statut <> 'SUPPRIME')";
+
+    /* =========================================================
+     *  COMMUNAUTÉ : les terrains partagés, visibles par tous les utilisateurs connectés
+     *  Règles : seulement partage = 1 ET propriétaire ACTIF ; jamais de GPS, de parcelle,
+     *  d'email ni de téléphone ; propriétaire affiché « Prénom N. »
+     * ========================================================= */
+    public const PAR_PAGE_COMMUNAUTE = 12;
+
+    // Retourne ['lignes' => [...], 'total' => nombre de terrains trouvés]
+    public function listTerrainsCommunaute(array $filtres = [], int $page = 1): array
+    {
+        $where  = ["t.partage = 1", "u.statut = 'ACTIF'"];
+        $params = [];
+        if (!empty($filtres['wilaya'])) {
+            $where[] = "t.localisation = :wilaya";
+            $params['wilaya'] = $filtres['wilaya'];
+        }
+        if (!empty($filtres['typeSol'])) {
+            $where[] = "t.typeSol = :typeSol";
+            $params['typeSol'] = $filtres['typeSol'];
+        }
+        if (($filtres['q'] ?? '') !== '') {
+            // recherche dans le nom du terrain ou dans les cultures récoltées
+            $where[] = "(t.nom LIKE :q1 OR EXISTS (SELECT 1 FROM recolte rq WHERE rq.idTerrain = t.id AND rq.culture LIKE :q2))";
+            $params['q1'] = $params['q2'] = '%' . $filtres['q'] . '%';
+        }
+        $condition = implode(' AND ', $where);
+
+        $req = config::getConnexion()->prepare("SELECT COUNT(*) FROM terrain t JOIN utilisateur u ON u.id = t.idUtilisateur WHERE $condition");
+        $req->execute($params);
+        $total = (int) $req->fetchColumn();
+
+        $sql = "SELECT t.id, t.nom, t.localisation, t.superficie, t.typeSol, t.photo, t.dateCreation, t.idUtilisateur,
+                       u.prenom, u.nom AS nomProprietaire,
+                       (SELECT COUNT(*) FROM recolte r WHERE r.idTerrain = t.id) AS nbRecoltes,
+                       (SELECT COALESCE(SUM(r.quantiteKg), 0) FROM recolte r WHERE r.idTerrain = t.id) AS productionKg,
+                       (SELECT GROUP_CONCAT(DISTINCT r.culture) FROM recolte r WHERE r.idTerrain = t.id) AS cultures
+                FROM terrain t
+                JOIN utilisateur u ON u.id = t.idUtilisateur
+                WHERE $condition
+                ORDER BY t.dateCreation DESC, t.id DESC
+                LIMIT :limite OFFSET :decalage";
+        $req = config::getConnexion()->prepare($sql);
+        foreach ($params as $cle => $valeur) {
+            $req->bindValue($cle, $valeur);
+        }
+        $req->bindValue('limite', self::PAR_PAGE_COMMUNAUTE, PDO::PARAM_INT);
+        $req->bindValue('decalage', (max(1, $page) - 1) * self::PAR_PAGE_COMMUNAUTE, PDO::PARAM_INT);
+        $req->execute();
+        return ['lignes' => $req->fetchAll(), 'total' => $total];
+    }
+
+    // Chiffres de la communauté : terrains partagés, agriculteurs, hectares, wilayas
+    public function statsCommunaute(): array
+    {
+        return config::getConnexion()->query(
+            "SELECT COUNT(*) AS terrains, COUNT(DISTINCT t.idUtilisateur) AS agriculteurs,
+                    COALESCE(SUM(t.superficie), 0) AS hectares, COUNT(DISTINCT t.localisation) AS wilayas
+             FROM terrain t JOIN utilisateur u ON u.id = t.idUtilisateur
+             WHERE t.partage = 1 AND u.statut = 'ACTIF'"
+        )->fetch();
+    }
+
+    // « Ahmed Ben Salah » → « Ahmed B. » (on ne montre pas le nom complet aux autres)
+    public static function nomPublic(string $prenom, string $nom): string
+    {
+        return trim($prenom . ' ' . ($nom !== '' ? mb_strtoupper(mb_substr($nom, 0, 1)) . '.' : ''));
+    }
 
     public function countTerrains(): int
     {

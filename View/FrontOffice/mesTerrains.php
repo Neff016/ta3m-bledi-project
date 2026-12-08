@@ -95,7 +95,13 @@ require __DIR__ . '/partials/haut.php';
                     <?php endif; ?>
                   </div>
                   <div class="tb-corps-terrain">
-                    <h3><?= e($t['nom']) ?></h3>
+                    <h3><?= e($t['nom']) ?>
+                      <?php if ((int) ($t['partage'] ?? 1) === 1): ?>
+                        <span class="tb-etat-partage" title="<?= te('Visible dans « Terrains de la communauté »') ?>"><i class="bi bi-people"></i></span>
+                      <?php else: ?>
+                        <span class="tb-etat-partage prive" title="<?= te('Privé : vous seul le voyez') ?>"><i class="bi bi-lock"></i></span>
+                      <?php endif; ?>
+                    </h3>
                     <?php if (isset($contrats[(int) $t['id']])): ?>
                       <p class="small text-muted mb-1"><i class="bi bi-file-earmark-text"></i> <?= te(ContratFoncierController::TYPES[$contrats[(int) $t['id']]['type']]) ?></p>
                     <?php endif; ?>

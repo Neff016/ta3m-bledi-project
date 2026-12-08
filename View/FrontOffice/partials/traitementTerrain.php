@@ -15,6 +15,7 @@ $valeurs = [
     'latitude'     => $terrain['latitude'] ?? '',
     'longitude'    => $terrain['longitude'] ?? '',
     'polygone'     => $terrain['polygone'] ?? '',
+    'partage'      => (int) ($terrain['partage'] ?? 1) === 1,   // nouveau terrain : partagé par défaut
 ];
 $erreurs = [];
 
@@ -27,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'latitude'     => trim($_POST['latitude'] ?? ''),
         'longitude'    => trim($_POST['longitude'] ?? ''),
         'polygone'     => trim($_POST['polygone'] ?? ''),
+        'partage'      => ($_POST['partage'] ?? '') === '1',       // case cochée = visible par la communauté
     ];
     $erreurs = $terrainC->validateTerrain($valeurs);
 
@@ -65,7 +67,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $terrain['id'] ?? null,
             $valeurs['latitude'] !== '' ? (float) $valeurs['latitude'] : null,
             $valeurs['longitude'] !== '' ? (float) $valeurs['longitude'] : null,
-            $points !== null ? $valeurs['polygone'] : null
+            $points !== null ? $valeurs['polygone'] : null,
+            $valeurs['partage']
         );
 
         if ($terrain) {

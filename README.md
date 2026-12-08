@@ -156,6 +156,15 @@ Entités principales liées par une jointure : **Terrain 1 → * Récolte** (cl�
 Architecture : Model (classes avec getters / setters) → Controller (requêtes **PDO préparées** + règles) → View (HTML).
 Aucune requête SQL dans les vues. Chaque formulaire est contrôlé **en JavaScript et en PHP** (mêmes règles, `novalidate`, pas de validation HTML5).
 
+### Terrains de la communauté
+
+Page `terrainsCommunaute.php` (menu *Terrains & Récoltes* → *Terrains de la communauté*) : **chaque terrain ajouté apparaît à tous les utilisateurs connectés**.
+
+- Case « **Partager ce terrain avec la communauté** » dans le formulaire du terrain, cochée par défaut (colonne `terrain.partage`, script `SQL/ta3m_bledi_terrains_communaute.sql`)
+- Règles : seulement les terrains partagés d'agriculteurs **actifs** ; **lecture seule** pour les autres ; propriétaire affiché « Prénom N. » ;
+  jamais la position GPS, la parcelle dessinée, l'email ni le téléphone ; badge « Nouveau » pendant 7 jours ; « Mon terrain » sur les siens
+- Chiffres de la communauté (terrains, agriculteurs, hectares, wilayas), recherche par nom ou culture (contrôle JS + PHP), filtres wilaya et type de sol, pagination (12 par page)
+
 ### Règles métiers simples
 
 - Récolte : date de plantation ≤ aujourd'hui et après 2000, date de récolte après la plantation et pas dans le futur, quantité > 0 et ≤ 1 000 000, unité kg / quintal / tonne (convertie en kg).

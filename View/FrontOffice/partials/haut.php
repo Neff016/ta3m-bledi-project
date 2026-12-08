@@ -9,6 +9,7 @@ require_once __DIR__ . '/../../../Controller/Langue.php';
 $menuModule = [
     'tableauDeBord.php'   => ['bi-speedometer2', 'Tableau de bord'],
     'mesTerrains.php'     => ['bi-geo-alt', 'Mes terrains'],
+    'terrainsCommunaute.php' => ['bi-people', 'Terrains de la communauté'],
     'mesRecoltes.php'     => ['bi-basket', 'Mes récoltes'],
     'recommandation.php'  => ['bi-stars', 'Recommandation IA'],
     'consommationEau.php' => ['bi-droplet', "Consommation d'eau"],

@@ -92,6 +92,17 @@
            src="<?= !empty($photoActuelle) ? 'assets/img/uploads/terrains/' . e($photoActuelle) : '' ?>">
     </div>
 
+    <!-- Communauté -->
+    <div class="col-12 mb-4">
+      <div class="form-check form-switch tb-partage">
+        <input class="form-check-input" type="checkbox" role="switch" id="partage" name="partage" value="1" <?= $valeurs['partage'] ? 'checked' : '' ?>>
+        <label class="form-check-label" for="partage">
+          <strong><?= te('Partager ce terrain avec la communauté') ?></strong><br>
+          <small class="text-muted"><?= te('Les autres agriculteurs verront le nom, la wilaya, la superficie, le type de sol et les cultures. Jamais la position GPS ni vos coordonnées.') ?></small>
+        </label>
+      </div>
+    </div>
+
   </div>
 
   <div class="pied">
