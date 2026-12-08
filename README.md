@@ -64,7 +64,13 @@ git clone https://github.com/Neff016/ta3m-bledi-project.git
 4. Ouvrir dans le navigateur :
 
 ```text
-http://localhost/ta3m-bledi-project//index.php
+http://localhost/ta3m-bledi-project/
+```
+
+Pour accéder à la connexion du backoffice :
+
+```text
+http://localhost/ta3m-bledi-project/View/BackOffice/index.php
 ```
 
 ## Remerciements
