@@ -401,6 +401,34 @@ Le code est envoyé avec Gmail (SMTP, sans bibliothèque externe : `Controller/M
 - Youssef Trabelsi
 - Belhassen Ghaleb
 
+## Contexte académique
+
+Développé à **l’École Supérieure Privée d’Ingénierie et de Technologies (Esprit)** – Tunisie.
+
+Projet Technologies Web | 2026–2027
+
+## Démarrage du projet
+
+1. Cloner le repository :
+
+```bash
+git clone https://github.com/Neff016/ta3m-bledi-project.git
+```
+
+2. Placer le projet dans le dossier `htdocs` de XAMPP.
+3. Démarrer **Apache** et **MySQL** depuis le panneau de contrôle XAMPP.
+4. Ouvrir dans le navigateur :
+
+```text
+http://localhost/ta3m-bledi-project/
+```
+
+Pour accéder à la connexion du backoffice :
+
+```text
+http://localhost/ta3m-bledi-project/View/BackOffice/index.php
+```
+
 ## Remerciements
 
 Nous remercions nos tuteurs à **Esprit** pour leur accompagnement et leurs conseils.
