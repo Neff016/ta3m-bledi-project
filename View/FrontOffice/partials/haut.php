@@ -81,6 +81,7 @@ $retourLangue = rawurlencode(basename($_SERVER['SCRIPT_NAME']) . (empty($_SERVER
             </ul>
           </li>
           <li><a href="blog.html"><?= te('Blog') ?></a></li>
+          <li><a href="../../Tunisie2050/"><?= te('Tunisie 2050') ?></a></li>
           <li class="dropdown"><a href="#" class="<?= isset($menuModule[$pageActive]) ? 'active' : '' ?>"><span><?= te('Terrains & Récoltes') ?></span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <?php foreach ($menuModule as $lien => [$icone, $libelle]): ?>

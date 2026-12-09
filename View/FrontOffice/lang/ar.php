@@ -685,4 +685,5 @@ return [
     'Produits et Témoignages' => 'المنتجات والشهادات',
     'Produits' => 'المنتجات',
     'Témoignages' => 'الشهادات',
+    'Tunisie 2050' => 'تونس 2050',
 ];
