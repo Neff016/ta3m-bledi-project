@@ -6,6 +6,8 @@
 <?php if (!empty($pageScript)): ?>
 <script src="<?= FO_URL ?>assets/js/pages/<?= e($pageScript) ?>.js"></script>
 <?php endif; ?>
+<!-- Langue FR/EN/AR, mode sombre et notifications : les mêmes que sur tout le site -->
+<script src="<?= e(site_url('FrontOffice/assets/js/outils-site.js')) ?>"></script>
 <script>
   // Menu du site (même comportement que main.js du site) : bouton mobile + sous-menus
   (function () {

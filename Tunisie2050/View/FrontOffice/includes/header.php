@@ -78,7 +78,8 @@ $estAdmin = strtoupper((string) ($_SESSION['role'] ?? '')) === 'ADMIN';
   </div>
 </header>
 
-<!-- Barre du module Tunisie2050 : recherche, langue, thème, notifications, points -->
+<!-- Barre du module Tunisie2050 : titre + recherche
+     (langue, mode sombre et notifications sont dans l'en-tête, comme sur tout le site : assets/js/outils-site.js) -->
 <div class="t50-bar">
   <div class="container">
     <a class="t50-titre" href="<?= e(url(['page' => 'tounes'])) ?>"><i class="bi bi-globe-europe-africa"></i> Tunisie 2050</a>
@@ -86,39 +87,6 @@ $estAdmin = strtoupper((string) ($_SESSION['role'] ?? '')) === 'ADMIN';
       <button type="button" class="tb-tool" id="tbSearchBtn" data-i18n-title="search.open" title="Rechercher" aria-label="Rechercher">
         <i class="bi bi-search"></i>
       </button>
-
-      <div class="dropdown">
-        <button type="button" class="tb-tool tb-lang-btn" data-bs-toggle="dropdown" aria-expanded="false"
-                data-i18n-title="lang.label" title="Langue" aria-label="Langue">
-          <i class="bi bi-translate"></i><span id="tbLangCode">FR</span>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end tb-menu" id="tbLangMenu">
-          <li><button type="button" class="dropdown-item" data-lang="ar">🇹🇳 العربية</button></li>
-          <li><button type="button" class="dropdown-item" data-lang="fr">🇫🇷 Français</button></li>
-          <li><button type="button" class="dropdown-item" data-lang="en">🇬🇧 English</button></li>
-        </ul>
-      </div>
-
-      <button type="button" class="tb-tool" id="tbThemeBtn" data-i18n-title="theme.toggle" title="Mode sombre" aria-label="Mode sombre">
-        <i class="bi bi-moon-stars" id="tbThemeIcon"></i>
-      </button>
-
-      <div class="dropdown">
-        <button type="button" class="tb-tool tb-bell" id="tbBellBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside"
-                aria-expanded="false" data-i18n-title="notif.title" title="Notifications" aria-label="Notifications">
-          <i class="bi bi-bell"></i><span class="tb-dot d-none" id="tbBellCount">0</span>
-        </button>
-        <div class="dropdown-menu dropdown-menu-end tb-menu tb-notif" id="tbNotifMenu"></div>
-      </div>
-
-      <?php if ($estAdmin): ?>
-        <a class="tb-tool" href="<?= e(admin_url(['page' => 'dashboard'])) ?>" title="Back Office Tunisie 2050" aria-label="Back Office"><i class="bi bi-speedometer2"></i></a>
-      <?php endif; ?>
-
-      <a class="tb-profile" href="<?= e(url(['page' => 'profil'])) ?>" title="Mon parcours 2050">
-        <i class="bi bi-person-circle"></i>
-        <span class="tb-points"><span id="tbPoints">0</span> <small data-i18n="common.pts">pts</small></span>
-      </a>
     </div>
   </div>
 </div>

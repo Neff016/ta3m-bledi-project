@@ -2,7 +2,7 @@
 /*
  * Traduction Français / Arabe des pages du module Terrains et Récoltes
  *  - t('Mes terrains') → « أراضيّ » si la langue choisie est l'arabe, sinon le texte français
- *  - la langue est gardée en session + cookie (30 jours)
+ *  - la langue vient du bouton de l'en-tête (cookie taam_lang), sinon de la session
  *  - l'arabe s'affiche de droite à gauche (dir="rtl", Bootstrap RTL)
  * Dictionnaire : View/FrontOffice/lang/ar.php (texte français => traduction arabe)
  */
@@ -14,7 +14,9 @@ function langue(): string
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
-    $l = $_SESSION['langue'] ?? $_COOKIE['langue'] ?? 'fr';
+    // Choix fait avec le bouton « langue » de l'en-tête (cookie taam_lang, commun à tout le site)
+    // Anglais : la page PHP reste en français et assets/js/outils-site.js la traduit dans le navigateur
+    $l = $_COOKIE['taam_lang'] ?? $_SESSION['langue'] ?? $_COOKIE['langue'] ?? 'fr';
     return isset(LANGUES[$l]) ? $l : 'fr';
 }
 

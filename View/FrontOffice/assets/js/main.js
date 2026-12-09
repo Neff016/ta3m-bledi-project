@@ -1,4 +1,15 @@
 /**
+ * Outils communs de tout le site (langue FR/EN/AR, mode sombre, notifications) : assets/js/outils-site.js
+ */
+(function () {
+  var moi = document.currentScript;
+  if (!moi || window.TB_OUTILS) return;
+  var s = document.createElement('script');
+  s.src = moi.src.replace(/main\.js(\?.*)?$/, 'outils-site.js');
+  document.head.appendChild(s);
+})();
+
+/**
 * Template Name: AgriCulture
 * Template URL: https://bootstrapmade.com/agriculture-bootstrap-website-template/
 * Updated: Aug 07 2024 with Bootstrap v5.3.3

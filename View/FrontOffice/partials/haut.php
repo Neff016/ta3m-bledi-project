@@ -16,13 +16,13 @@ $menuModule = [
     'bilanEnvironnemental.php' => ['bi-globe2', 'Bilan environnemental'],
 ];
 $pageActive ??= basename($_SERVER['SCRIPT_NAME']);
-$retourLangue = rawurlencode(basename($_SERVER['SCRIPT_NAME']) . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']));
 ?>
 <!DOCTYPE html>
 <html lang="<?= langue() ?>" dir="<?= estRtl() ? 'rtl' : 'ltr' ?>">
 
 <head>
   <meta charset="utf-8">
+  <script>/* mode sombre et langue avant l'affichage (voir assets/js/outils-site.js) */try{var tbT=localStorage.getItem("taam.theme"),tbL=localStorage.getItem("taam.lang");if(tbT==="dark"){document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-bs-theme","dark")}if(tbL==="ar")document.documentElement.setAttribute("dir","rtl")}catch(e){}</script>
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <title><?= te($titrePage) ?> - Taam Bledi</title>
   <meta name="description" content="<?= te('Taam Bledi : gérez vos terrains et vos récoltes avec la météo, la carte et l’intelligence artificielle.') ?>">
@@ -91,13 +91,6 @@ $retourLangue = rawurlencode(basename($_SERVER['SCRIPT_NAME']) . (empty($_SERVER
           </li>
 <?php require __DIR__ . '/menuCompte.php'; ?>
           <li><a href="contact.html"><?= te('Contact') ?></a></li>
-          <li class="tb-langue">
-            <?php if (estRtl()): ?>
-              <a href="langue.php?l=fr&amp;retour=<?= $retourLangue ?>" title="Français" lang="fr">FR</a>
-            <?php else: ?>
-              <a href="langue.php?l=ar&amp;retour=<?= $retourLangue ?>" title="العربية" lang="ar">ع</a>
-            <?php endif; ?>
-          </li>
         </ul>
         <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
       </nav>

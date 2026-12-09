@@ -9,6 +9,7 @@ if (isset(LANGUES[$l])) {
     langue();                                            // démarre la session
     $_SESSION['langue'] = $l;
     setcookie('langue', $l, ['expires' => time() + 30 * 86400, 'path' => '/', 'samesite' => 'Lax', 'httponly' => true]);
+    setcookie('taam_lang', $l, ['expires' => time() + 365 * 86400, 'path' => '/', 'samesite' => 'Lax']);   // même langue sur tout le site
 }
 
 // Retour seulement vers une page du site (jamais vers un autre site)
