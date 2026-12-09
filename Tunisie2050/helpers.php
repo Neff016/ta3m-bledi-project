@@ -17,6 +17,12 @@ function url(array $params = []): string
     return BASE_URL . 'index.php' . ($params ? '?' . http_build_query($params) : '');
 }
 
+// Lien vers une page du site Taam Bledi principal : site_url('FrontOffice/profil.php')
+function site_url(string $chemin = ''): string
+{
+    return rtrim(dirname(rtrim(BASE_URL, '/')), '/\\') . '/View/' . ltrim($chemin, '/');
+}
+
 // Back-office URL: admin_url(['page' => 'regions', 'id' => 2]) => index.php?page=admin-regions&id=2
 function admin_url(array $params = []): string
 {

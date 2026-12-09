@@ -60,6 +60,13 @@ $lienSidebar = function (string $fichier, string $icone, string $texte) use ($bo
             <?= $lienSidebar('listeTemoignages.php', 'fa-comments', 'Témoignages') ?>
 
             <hr class="sidebar-divider">
+            <div class="sidebar-heading">Tunisie 2050</div>
+            <?= $lienSidebar('../../Tunisie2050/index.php?page=admin-dashboard', 'fa-globe-africa', 'Tableau de bord 2050') ?>
+            <?= $lienSidebar('../../Tunisie2050/index.php?page=admin-regions', 'fa-map', 'Régions') ?>
+            <?= $lienSidebar('../../Tunisie2050/index.php?page=admin-projections', 'fa-chart-line', 'Projections climatiques') ?>
+            <?= $lienSidebar('../../Tunisie2050/index.php?page=admin-feedback', 'fa-comment-dots', 'Avis des visiteurs') ?>
+
+            <hr class="sidebar-divider">
             <li class="nav-item"><a class="nav-link" href="../FrontOffice/index.html"><i class="fas fa-fw fa-globe"></i> <span>Voir le site</span></a></li>
             <hr class="sidebar-divider d-none d-md-block">
             <div class="text-center d-none d-md-inline"><button class="rounded-circle border-0" id="sidebarToggle"></button></div>

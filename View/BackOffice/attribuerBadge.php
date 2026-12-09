@@ -156,6 +156,29 @@ $flash        = getFlash();
             </li>
 
             <hr class="sidebar-divider">
+            <div class="sidebar-heading">Tunisie 2050</div>
+            <li class="nav-item">
+                <a class="nav-link" href="../../Tunisie2050/index.php?page=admin-dashboard">
+                    <i class="fas fa-fw fa-globe-africa"></i>
+                    <span>Tableau de bord 2050</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../Tunisie2050/index.php?page=admin-regions">
+                    <i class="fas fa-fw fa-map"></i>
+                    <span>Régions</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../Tunisie2050/index.php?page=admin-projections">
+                    <i class="fas fa-fw fa-chart-line"></i>
+                    <span>Projections climatiques</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../Tunisie2050/index.php?page=admin-feedback">
+                    <i class="fas fa-fw fa-comment-dots"></i>
+                    <span>Avis des visiteurs</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
 
             <li class="nav-item">
                 <a class="nav-link" href="../FrontOffice/index.html">

@@ -10,32 +10,28 @@ abstract class AdminController extends Controller
 
     protected ?array $user = null;
 
-    // Only an active admin gets through. The account is re-read at every request,
-    // so a blocked or demoted admin loses access immediately.
+    // Connexion unique : on utilise le compte connecté sur le site Taam Bledi (même session PHP).
+    // Seul un ADMIN du site passe ; un agriculteur connecté est renvoyé vers le module public.
     protected function requireLogin(): void
     {
-        $u = isset($_SESSION['user_id']) ? Utilisateur::findById((int)$_SESSION['user_id']) : null;
-        $expired = isset($_SESSION['last_activity']) && time() - $_SESSION['last_activity'] > self::IDLE_TIMEOUT;
-
-        // Logged-in utilisateur (not admin): access denied, but he stays signed in on the public site
-        if ($u && $u['statut'] === 'actif' && $u['role'] !== 'admin' && !$expired) {
-            $_SESSION['last_activity'] = time();
+        if (empty($_SESSION['user_id'])) {
+            $this->flash('Connectez-vous avec un compte administrateur.', 'danger');
+            header('Location: ' . site_url('FrontOffice/connexion.php'));
+            exit;
+        }
+        if (strtoupper((string) ($_SESSION['role'] ?? '')) !== 'ADMIN') {
             http_response_code(403);
             $this->flash('Accès réservé aux administrateurs.', 'danger');
             header('Location: ' . url(['page' => 'tounes']));
             exit;
         }
-
-        if (!$u || $u['statut'] !== 'actif' || $u['role'] !== 'admin' || $expired) {
-            $wasLogged = isset($_SESSION['user_id']);
-            unset($_SESSION['user_id'], $_SESSION['role'], $_SESSION['last_activity']);
-            if ($wasLogged) {
-                $this->flash('Session expirée ou accès refusé. Reconnectez-vous.', 'danger');
-            }
-            $this->redirect('login');
-        }
-        $_SESSION['last_activity'] = time();
-        $this->user = $u;
+        $this->user = [
+            'idUtilisateur' => (int) $_SESSION['user_id'],
+            'prenom'        => (string) ($_SESSION['prenom'] ?? ''),
+            'nom'           => (string) ($_SESSION['nom'] ?? ''),
+            'role'          => 'admin',
+            'statut'        => 'actif',
+        ];
     }
 
     // POST + valid CSRF token, otherwise back to the list
@@ -74,7 +70,7 @@ abstract class AdminController extends Controller
 
     protected function flash(string $msg, string $type = 'success'): void
     {
-        $_SESSION['flash'] = ['msg' => $msg, 'type' => $type];
+        $_SESSION['flash'] = ['msg' => $msg, 'message' => $msg, 'type' => $type];   // « message » : clé du site principal
     }
 
     protected function isPost(): bool

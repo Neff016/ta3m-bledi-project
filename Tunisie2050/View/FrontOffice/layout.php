@@ -9,7 +9,7 @@
 
   <main class="container pb-5">
     <?php if (!empty($_SESSION['flash'])): $fl = $_SESSION['flash']; unset($_SESSION['flash']); ?>
-      <div class="alert alert-<?= e($fl['type'] ?? 'info') ?> mt-3" role="alert"><?= e($fl['msg'] ?? '') ?></div>
+      <div class="alert alert-<?= e($fl['type'] ?? 'info') ?> mt-3" role="alert"><?= e($fl['msg'] ?? $fl['message'] ?? '') ?></div>
     <?php endif; ?>
     <?= $content ?>
   </main>

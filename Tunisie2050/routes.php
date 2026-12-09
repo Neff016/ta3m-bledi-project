@@ -35,6 +35,24 @@ $adminRoutes = [
     'admin-feedback-delete'   => ['FeedbackController', 'delete'],
 ];
 
+// ---------- Connexion unique avec le site Taam Bledi ----------
+// La connexion, la déconnexion et la gestion des utilisateurs se font sur le site principal.
+$versSite = [
+    'connexion'         => 'FrontOffice/connexion.php',
+    'deconnexion'       => 'FrontOffice/deconnexion.php',
+    'admin-login'       => 'FrontOffice/connexion.php',
+    'admin-logout'      => 'FrontOffice/deconnexion.php',
+    'admin-users'       => 'BackOffice/listeUtilisateurs.php',
+    'admin-user-form'   => 'BackOffice/listeUtilisateurs.php',
+    'admin-user-save'   => 'BackOffice/listeUtilisateurs.php',
+    'admin-user-toggle' => 'BackOffice/listeUtilisateurs.php',
+    'admin-user-delete' => 'BackOffice/listeUtilisateurs.php',
+];
+if (isset($versSite[$page])) {
+    header('Location: ' . site_url($versSite[$page]));
+    exit;
+}
+
 if (isset($adminRoutes[$page])) {
     [$class, $method] = $adminRoutes[$page];
     (new $class())->$method();
