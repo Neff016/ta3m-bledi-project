@@ -111,7 +111,17 @@ $flash = getFlash();
             </ul>
           </li>
           <li><a href="blog.html">Blog</a></li>
-          <li><a href="../../Tunisie2050/">Tunisie 2050</a></li>
+          <li class="dropdown"><a href="../../Tunisie2050/index.php?page=tounes"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="../../Tunisie2050/index.php?page=tounes">Régions</a></li>
+              <li><a href="../../Tunisie2050/index.php?page=carte">Carte interactive</a></li>
+              <li><a href="../../Tunisie2050/index.php?page=cultures">Cultures menacées</a></li>
+              <li><a href="../../Tunisie2050/index.php?page=decouvrir">Découvrir les cultures</a></li>
+              <li><a href="../../Tunisie2050/index.php?page=comparer">Avant · Aujourd'hui · 2050</a></li>
+              <li><a href="../../Tunisie2050/index.php?page=missions">Missions</a></li>
+              <li><a href="../../Tunisie2050/index.php?page=profil">Mon parcours 2050</a></li>
+            </ul>
+          </li>
           <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <li><a href="tableauDeBord.php">Tableau de bord</a></li>

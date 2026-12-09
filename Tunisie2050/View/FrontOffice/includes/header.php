@@ -37,7 +37,7 @@ $estAdmin = strtoupper((string) ($_SESSION['role'] ?? '')) === 'ADMIN';
           </ul>
         </li>
         <li><a href="<?= $site('blog.html') ?>">Blog</a></li>
-        <li class="dropdown"><a href="#" class="active"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+        <li class="dropdown"><a href="<?= e(url(['page' => 'tounes'])) ?>" class="active"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
             <?php foreach ($pagesModule as $cle => [$icone, $libelle, $i18n]): ?>
               <li><a href="<?= e(url(['page' => $cle])) ?>" class="<?= $currentPage === $cle ? 'active' : '' ?>"><i class="bi <?= $icone ?>"></i> <span<?= $i18n ? ' data-i18n="' . $i18n . '"' : '' ?>><?= e($libelle) ?></span></a></li>

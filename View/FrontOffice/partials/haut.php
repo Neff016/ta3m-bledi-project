@@ -81,7 +81,17 @@ $pageActive ??= basename($_SERVER['SCRIPT_NAME']);
             </ul>
           </li>
           <li><a href="blog.html"><?= te('Blog') ?></a></li>
-          <li><a href="../../Tunisie2050/"><?= te('Tunisie 2050') ?></a></li>
+          <li class="dropdown"><a href="../../Tunisie2050/index.php?page=tounes"><span><?= te('Tunisie 2050') ?></span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="../../Tunisie2050/index.php?page=tounes"><?= te('Régions') ?></a></li>
+              <li><a href="../../Tunisie2050/index.php?page=carte"><?= te('Carte interactive') ?></a></li>
+              <li><a href="../../Tunisie2050/index.php?page=cultures"><?= te('Cultures menacées') ?></a></li>
+              <li><a href="../../Tunisie2050/index.php?page=decouvrir"><?= te('Découvrir les cultures') ?></a></li>
+              <li><a href="../../Tunisie2050/index.php?page=comparer"><?= te('Avant · Aujourd\'hui · 2050') ?></a></li>
+              <li><a href="../../Tunisie2050/index.php?page=missions"><?= te('Missions') ?></a></li>
+              <li><a href="../../Tunisie2050/index.php?page=profil"><?= te('Mon parcours 2050') ?></a></li>
+            </ul>
+          </li>
           <li class="dropdown"><a href="#" class="<?= isset($menuModule[$pageActive]) ? 'active' : '' ?>"><span><?= te('Terrains & Récoltes') ?></span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <?php foreach ($menuModule as $lien => [$icone, $libelle]): ?>

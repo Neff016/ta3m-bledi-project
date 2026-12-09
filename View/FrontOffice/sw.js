@@ -1,11 +1,12 @@
 /*
  * Service worker de Taam Bledi (application installable, mode hors ligne)
- *  - fichiers CSS / JS / images : servis depuis le cache, mis à jour en arrière-plan
+ *  - fichiers CSS / JS : réseau d'abord (toujours la dernière version) ; sans Internet → cache
+ *  - images : servies depuis le cache, mises à jour en arrière-plan
  *  - pages du module : réseau d'abord ; sans Internet → dernière version enregistrée
  *  - aucune page en cache → page « Vous êtes hors ligne »
  * Les pages sont effacées du cache à la déconnexion (sécurité sur un ordinateur partagé).
  */
-const VERSION = 'taambledi-v2';
+const VERSION = 'taambledi-v3';   // changer ce numéro efface les anciens fichiers en cache
 const CACHE_FICHIERS = VERSION + '-fichiers';
 const CACHE_PAGES = VERSION + '-pages';
 
@@ -23,6 +24,8 @@ const A_PRECHARGER = [
   'assets/css/terrains.css',
   'assets/css/terrains-avance.css',
   'assets/js/main.js',
+  'assets/js/outils-site.js',
+  'assets/css/outils-site.css',
   'assets/js/terrains-commun.js',
   'assets/js/hors-ligne.js',
   'assets/js/graphiques.js',
@@ -83,8 +86,23 @@ self.addEventListener('fetch', function (ev) {
     return;
   }
 
-  // Fichiers statiques : cache d'abord, mise à jour en arrière-plan
-  if (/\.(css|js|png|jpe?g|webp|gif|svg|woff2?|ttf)$/.test(url.pathname)) {
+  // CSS et JavaScript : réseau d'abord, pour voir tout de suite la dernière version du site
+  // (avant, l'ancienne version restait affichée au premier clic) ; sans Internet → copie en cache
+  if (/\.(css|js)$/.test(url.pathname)) {
+    ev.respondWith(fetch(requete).then(function (reponse) {
+      if (reponse.ok) {
+        const copie = reponse.clone();
+        caches.open(CACHE_FICHIERS).then(function (cache) { cache.put(requete, copie); });
+      }
+      return reponse;
+    }).catch(function () {
+      return caches.match(requete, { cacheName: CACHE_FICHIERS }).then(function (enCache) { return enCache || Response.error(); });
+    }));
+    return;
+  }
+
+  // Images et polices : cache d'abord, mise à jour en arrière-plan
+  if (/\.(png|jpe?g|webp|gif|svg|woff2?|ttf)$/.test(url.pathname)) {
     ev.respondWith(caches.open(CACHE_FICHIERS).then(function (cache) {
       return cache.match(requete).then(function (enCache) {
         const reseau = fetch(requete).then(function (reponse) {
