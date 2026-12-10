@@ -161,3 +161,10 @@
 [data-theme="dark"] .pf-btn-contour { background: transparent !important; color: #d3ddd7 !important; border-color: #3a4b41 !important; }
 [data-theme="dark"] .tb-anneau-total { fill: #e3ebe6; }
 [data-theme="dark"] .tb-legende-anneau, [data-theme="dark"] .tb-legende-anneau span { color: #d3ddd7; }
+
+/* Menu plus compact sur les écrans moyens (le menu a beaucoup d'entrées : Tunisie 2050, Ateliers…) */
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .navmenu > ul > li > a, .navmenu > ul > li > a:focus { padding-left: 9px !important; padding-right: 9px !important; font-size: 15px; }
+  .header .logo img { max-height: 90px !important; }
+  .tbs-outils { margin-left: 6px; }
+}

@@ -44,6 +44,14 @@ $estAdmin = strtoupper((string) ($_SESSION['role'] ?? '')) === 'ADMIN';
             <?php endforeach; ?>
           </ul>
         </li>
+        <?php $ateliers = dirname(site_url('x'), 2) . '/ta3m_bledi_front/Front_Office/index.php?page='; ?>
+        <li class="dropdown"><a href="<?= e($ateliers) ?>ateliers"><span>Ateliers</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <ul>
+            <li><a href="<?= e($ateliers) ?>ateliers">Nos ateliers</a></li>
+            <li><a href="<?= e($ateliers) ?>calendrier">Calendrier</a></li>
+            <li><a href="<?= e($ateliers) ?>mes-inscriptions">Mes inscriptions</a></li>
+          </ul>
+        </li>
         <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
             <li><a href="<?= $site('tableauDeBord.php') ?>">Tableau de bord</a></li>

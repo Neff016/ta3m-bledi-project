@@ -103,6 +103,13 @@ $flash = getFlash();
               <li><a href="../../Tunisie2050/index.php?page=profil">Mon parcours 2050</a></li>
             </ul>
           </li>
+          <li class="dropdown"><a href="../../ta3m_bledi_front/Front_Office/index.php?page=ateliers"><span>Ateliers</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=ateliers">Nos ateliers</a></li>
+              <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=calendrier">Calendrier</a></li>
+              <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=mes-inscriptions">Mes inscriptions</a></li>
+            </ul>
+          </li>
           <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <li><a href="tableauDeBord.php">Tableau de bord</a></li>

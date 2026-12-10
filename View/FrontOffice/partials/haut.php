@@ -94,6 +94,13 @@ $pageActive ??= basename($_SERVER['SCRIPT_NAME']);
               <li><a href="../../Tunisie2050/index.php?page=profil"><?= te('Mon parcours 2050') ?></a></li>
             </ul>
           </li>
+          <li class="dropdown"><a href="../../ta3m_bledi_front/Front_Office/index.php?page=ateliers"><span><?= te('Ateliers') ?></span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=ateliers"><?= te('Nos ateliers') ?></a></li>
+              <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=calendrier"><?= te('Calendrier') ?></a></li>
+              <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=mes-inscriptions"><?= te('Mes inscriptions') ?></a></li>
+            </ul>
+          </li>
           <li class="dropdown"><a href="#" class="<?= isset($menuModule[$pageActive]) ? 'active' : '' ?>"><span><?= te('Terrains & Récoltes') ?></span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <?php foreach ($menuModule as $lien => [$icone, $libelle]): ?>

@@ -161,6 +161,29 @@ function navActive(string $key): string
             </li>
 
             <hr class="sidebar-divider">
+            <div class="sidebar-heading">Ateliers</div>
+            <li class="nav-item">
+                <a class="nav-link" href="../../ta3m_bledi_back/Back_Office/index.php?page=admin">
+                    <i class="fas fa-fw fa-chalkboard-teacher"></i>
+                    <span>Tableau de bord ateliers</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../ta3m_bledi_back/Back_Office/index.php?page=admin-ateliers">
+                    <i class="fas fa-fw fa-tools"></i>
+                    <span>Gérer les ateliers</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../ta3m_bledi_back/Back_Office/index.php?page=admin-calendrier">
+                    <i class="fas fa-fw fa-calendar-alt"></i>
+                    <span>Calendrier</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../ta3m_bledi_back/Back_Office/index.php?page=admin-inscriptions">
+                    <i class="fas fa-fw fa-user-check"></i>
+                    <span>Inscriptions</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
 
             <li class="nav-item">
                 <a class="nav-link" href="../FrontOffice/index.html">
