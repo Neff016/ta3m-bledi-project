@@ -3,12 +3,15 @@
  *  - non connecté : lien « Connexion » (déjà dans la page)
  *  - connecté     : prénom + Mon profil, Mes badges, Centre de sécurité, Déconnexion
  */
+// Dossier View/FrontOffice/ (calculé depuis ce fichier) : marche aussi depuis index.php à la racine (module Plantation)
+const MENU_COMPTE_BASE = (document.currentScript ? document.currentScript.src : '').replace(/assets\/js\/menu-compte\.js.*$/, '');
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
+  const BASE = MENU_COMPTE_BASE;
   const li = document.getElementById('menuCompte');
   if (!li || !window.fetch) return;
 
-  fetch('etatSession.php', { credentials: 'same-origin', cache: 'no-store' })
+  fetch(BASE + 'etatSession.php', { credentials: 'same-origin', cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : { connecte: false }; })
     .then(function (etat) {
       if (!etat.connecte) return;
@@ -34,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
       liens.forEach(function (l) {
         const item = document.createElement('li');
         const a = document.createElement('a');
-        a.href = l[0];
+        a.href = BASE + l[0];
         a.textContent = l[1];
         item.appendChild(a);
         sousMenu.appendChild(item);
