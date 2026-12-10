@@ -13,7 +13,10 @@ Ce projet a été développé dans le cadre du **Projet Technologies Web (2A)** 
 | **Utilisateurs et Badges** | Inscription (consentement RGPD), connexion par mot de passe, **code reçu par email (Gmail, iCloud…)**, **QR code scanné avec le téléphone**, Face ID (Google / Apple en option), profil (infos + photo), mot de passe oublié, **Centre de sécurité**, mes badges + **certificats vérifiables (QR code)**, **télécharger mes données** | CRUD utilisateurs, rôles, blocage / déblocage, CRUD badges, attribution de badges (certificat révoqué si le badge est retiré), **journal des connexions** et déverrouillage des comptes |
 | **Terrains et Récoltes** | Mes terrains (CRUD), détails d'un terrain, mes récoltes (CRUD), recommandation, consommation d'eau | Liste de tous les terrains et récoltes (recherche, suppression), statistiques |
 | **Musée des variétés** | Catalogue des variétés, adoption de graines, témoignages | Gestion des variétés et témoignages |
-| Tounes 2050, Plantation et suivi, Échange de récoltes, Ateliers | *(autres membres de l'équipe)* | |
+| **Tunisie 2050** | Régions, carte interactive, cultures menacées, missions | Régions, projections climatiques, avis |
+| **Plantation et suivi** | Mes plantations, mes suivis | Plantations et suivis de tous les agriculteurs |
+| **Ateliers** | Liste et calendrier des ateliers, inscription (`ta3m_bledi_front/Front_Office/index.php?page=ateliers`, `?page=calendrier`) | Ateliers, calendrier, inscriptions, export PDF (`ta3m_bledi_back/Back_Office/index.php`) |
+| Échange de récoltes | *(autre membre de l'équipe)* | |
 
 ## Technologies
 

@@ -9,3 +9,11 @@ Config/oauth.php
 Config/*.p8
 # Clé API météo (secret)
 Config/api.php
+
+# Module Ateliers : fichiers sensibles et configuration locale
+ta3m_bledi_back/setup_admin.php
+ta3m_bledi_front/setup_admin.php
+
+# Configuration locale
+**/.env
+**/.env.*

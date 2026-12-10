@@ -1,0 +1,21 @@
+<?php
+return [
+    'GET ateliers' => [WorkshopController::class, 'index'],
+    'GET calendrier' => [WorkshopController::class, 'calendar'],
+    'GET login' => [AuthController::class, 'loginForm'],
+    'POST login' => [AuthController::class, 'login'],
+    'GET register' => [AuthController::class, 'registerForm'],
+    'POST register' => [AuthController::class, 'register'],
+    'GET logout' => [AuthController::class, 'logout'],
+    'GET mes-inscriptions' => [RegistrationController::class, 'mine'],
+    'POST inscription' => [RegistrationController::class, 'store'],
+    'POST annuler-inscription' => [RegistrationController::class, 'cancel'],
+    'GET admin' => [AdminController::class, 'dashboard'],
+    'GET admin-ateliers' => [AdminController::class, 'workshops'],
+    'POST admin-atelier-save' => [AdminController::class, 'saveWorkshop'],
+    'POST admin-atelier-delete' => [AdminController::class, 'deleteWorkshop'],
+    'GET admin-calendrier' => [AdminController::class, 'calendar'],
+    'GET admin-inscriptions' => [AdminController::class, 'registrations'],
+    'GET admin-inscriptions-export' => [AdminController::class, 'exportRegistrations'],
+    'POST admin-inscription-delete' => [AdminController::class, 'deleteRegistration'],
+];
