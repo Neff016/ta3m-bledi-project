@@ -58,6 +58,8 @@ $lienSidebar = function (string $fichier, string $icone, string $texte) use ($bo
             <div class="sidebar-heading">Produits &amp; Témoignages</div>
             <?= $lienSidebar('listeVarietes.php', 'fa-carrot', 'Variétés') ?>
             <?= $lienSidebar('listeTemoignages.php', 'fa-comments', 'Témoignages') ?>
+            <?= $lienSidebar('../../index.php?action=admin_plantations', 'fa-leaf', 'Plantations') ?>
+            <?= $lienSidebar('../../index.php?action=admin_suivis', 'fa-clipboard-list', 'Suivis') ?>
 
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Tunisie 2050</div>

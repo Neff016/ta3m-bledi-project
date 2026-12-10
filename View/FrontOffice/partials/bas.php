@@ -22,6 +22,8 @@
               <li><a href="tableauDeBord.php"><?= te('Tableau de bord') ?></a></li>
               <li><a href="mesTerrains.php"><?= te('Mes terrains') ?></a></li>
               <li><a href="mesRecoltes.php"><?= te('Mes récoltes') ?></a></li>
+              <li><a href="../../index.php?action=plantations"><?= te('Mes plantations') ?></a></li>
+              <li><a href="../../index.php?action=suivis"><?= te('Mes suivis') ?></a></li>
             </ul>
           </div>
           <div class="col-lg-4 col-md-3 footer-links">

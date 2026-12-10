@@ -128,6 +128,16 @@ $flash  = getFlash();
                     <i class="fas fa-fw fa-comments"></i>
                     <span>Témoignages</span></a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../index.php?action=admin_plantations">
+                    <i class="fas fa-fw fa-leaf"></i>
+                    <span>Plantations</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../index.php?action=admin_suivis">
+                    <i class="fas fa-fw fa-clipboard-list"></i>
+                    <span>Suivis</span></a>
+            </li>
 
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Tunisie 2050</div>

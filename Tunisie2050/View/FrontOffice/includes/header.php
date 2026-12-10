@@ -50,6 +50,8 @@ $estAdmin = strtoupper((string) ($_SESSION['role'] ?? '')) === 'ADMIN';
             <li><a href="<?= $site('mesTerrains.php') ?>">Mes terrains</a></li>
             <li><a href="<?= $site('terrainsCommunaute.php') ?>">Terrains de la communauté</a></li>
             <li><a href="<?= $site('mesRecoltes.php') ?>">Mes récoltes</a></li>
+            <li><a href="<?= e(dirname(site_url('x'), 2) . '/index.php?action=plantations') ?>">Mes plantations</a></li>
+            <li><a href="<?= e(dirname(site_url('x'), 2) . '/index.php?action=suivis') ?>">Mes suivis</a></li>
             <li><a href="<?= $site('recommandation.php') ?>">Recommandation IA</a></li>
             <li><a href="<?= $site('consommationEau.php') ?>">Consommation d'eau</a></li>
             <li><a href="<?= $site('bilanEnvironnemental.php') ?>">Bilan environnemental</a></li>

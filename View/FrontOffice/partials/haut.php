@@ -11,6 +11,8 @@ $menuModule = [
     'mesTerrains.php'     => ['bi-geo-alt', 'Mes terrains'],
     'terrainsCommunaute.php' => ['bi-people', 'Terrains de la communauté'],
     'mesRecoltes.php'     => ['bi-basket', 'Mes récoltes'],
+    '../../index.php?action=plantations' => ['bi-flower1', 'Mes plantations'],   // module Plantation et Suivi
+    '../../index.php?action=suivis'      => ['bi-clipboard-check', 'Mes suivis'],
     'recommandation.php'  => ['bi-stars', 'Recommandation IA'],
     'consommationEau.php' => ['bi-droplet', "Consommation d'eau"],
     'bilanEnvironnemental.php' => ['bi-globe2', 'Bilan environnemental'],

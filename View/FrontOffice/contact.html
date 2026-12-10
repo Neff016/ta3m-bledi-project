@@ -76,6 +76,8 @@
               <li><a href="mesTerrains.php">Mes terrains</a></li>
               <li><a href="terrainsCommunaute.php">Terrains de la communauté</a></li>
               <li><a href="mesRecoltes.php">Mes récoltes</a></li>
+              <li><a href="../../index.php?action=plantations">Mes plantations</a></li>
+              <li><a href="../../index.php?action=suivis">Mes suivis</a></li>
               <li><a href="recommandation.php">Recommandation IA</a></li>
               <li><a href="consommationEau.php">Consommation d'eau</a></li>
               <li><a href="bilanEnvironnemental.php">Bilan environnemental</a></li>
