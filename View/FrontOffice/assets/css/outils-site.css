@@ -168,3 +168,48 @@
   .header .logo img { max-height: 90px !important; }
   .tbs-outils { margin-left: 6px; }
 }
+
+/* Notifications : date, annonce d'une nouvelle notification, Back Office */
+.tbs-quand { display: block; font-size: 11.5px; font-weight: 400; color: #8a978f; margin-top: 2px; }
+.tbs-annonces { position: fixed; right: 20px; bottom: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; max-width: 340px; }
+[dir="rtl"] .tbs-annonces { right: auto; left: 20px; }
+.tbs-annonce { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: #fff; color: #2f3e35;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .18); border-left: 4px solid #6a994e; font-size: 13.5px; text-decoration: none; animation: tbsArrive .3s ease; transition: opacity .4s, transform .4s; }
+.tbs-annonce i { font-size: 20px; color: #6a994e; }
+.tbs-annonce.part { opacity: 0; transform: translateY(10px); }
+@keyframes tbsArrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+[data-theme="dark"] .tbs-annonce { background: #1f2b25; color: #d3ddd7; }
+.tbs-outils.tbs-bo { margin: 0 10px; align-self: center; }
+.tbs-outils.tbs-bo .tbs-btn { color: #5a5c69; }
+.tbs-outils.tbs-bo .tbs-menu { font-size: 14px; }
+/* Mode sombre du Back Office (SB Admin) */
+[data-theme="dark"] #content-wrapper, [data-theme="dark"] #content, [data-theme="dark"] .sticky-footer { background: #121a16 !important; color: #d3ddd7; }
+[data-theme="dark"] .topbar { background: #18221d !important; }
+[data-theme="dark"] .text-gray-800, [data-theme="dark"] .text-gray-900, [data-theme="dark"] .h3 { color: #e3ebe6 !important; }
+[data-theme="dark"] .text-gray-600, [data-theme="dark"] .text-gray-500 { color: #9fb1a6 !important; }
+[data-theme="dark"] .card-header { background: #22302a !important; border-color: #2a3830 !important; }
+
+/* Recherche rapide (Ctrl+K) */
+.tbs-palette-fond { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 30, 20, .45); backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; }
+.tbs-palette-fond[hidden] { display: none; }
+.tbs-palette { width: min(620px, 100%); background: #fff; border-radius: 16px; box-shadow: 0 25px 70px rgba(0, 0, 0, .3); overflow: hidden; animation: tbsArrive .18s ease; }
+.tbs-palette-saisie { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid #edf1ee; }
+.tbs-palette-saisie i { font-size: 20px; color: #6a994e; }
+.tbs-palette-saisie input { flex: 1; border: 0; outline: 0; font-size: 17px; background: transparent; color: inherit; }
+.tbs-palette-saisie kbd { font-size: 11px; background: #f0f3f1; color: #5d6d63; border-radius: 6px; padding: 3px 7px; }
+.tbs-palette-liste { max-height: 52vh; overflow-y: auto; padding: 8px; }
+.tbs-palette-groupe { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a978f; padding: 10px 10px 4px; }
+.tbs-palette-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #2f3e35; text-decoration: none; font-size: 15px; }
+.tbs-palette-item i { font-size: 18px; color: #6a994e; width: 22px; text-align: center; }
+.tbs-palette-item.actif, .tbs-palette-item:hover { background: #eef6f0; color: #2f5d3a; }
+[data-theme="dark"] .tbs-palette { background: #1b2621; color: #d3ddd7; }
+[data-theme="dark"] .tbs-palette-saisie { border-color: #2a3830; }
+[data-theme="dark"] .tbs-palette-item { color: #d3ddd7; }
+[data-theme="dark"] .tbs-palette-item.actif, [data-theme="dark"] .tbs-palette-item:hover { background: #26332c; color: #fff; }
+[data-theme="dark"] .tbs-palette-saisie kbd { background: #26332c; color: #b6c6bc; }
+
+/* Accessibilité : lien « Aller au contenu », focus visible, animations réduites */
+.tbs-aller-contenu { position: absolute; left: 12px; top: -60px; z-index: 4000; background: #2f5d3a; color: #fff !important; padding: 10px 16px; border-radius: 10px; transition: top .2s; }
+.tbs-aller-contenu:focus { top: 12px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(106, 153, 78, .6) !important; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

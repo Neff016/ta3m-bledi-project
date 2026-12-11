@@ -136,6 +136,11 @@ function navActive(string $key): string
                     <i class="fas fa-fw fa-comments"></i>
                     <span>Témoignages</span></a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="messagesContact.php">
+                    <i class="fas fa-fw fa-envelope"></i>
+                    <span>Messages de contact</span></a>
+            </li>
 
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Tunisie 2050</div>
@@ -305,6 +310,8 @@ function navActive(string $key): string
 
     <!-- Custom scripts for all pages-->
     <script src="js/sb-admin-2.min.js"></script>
+    <!-- Langue FR/EN/AR, mode sombre et notifications : les mêmes que sur tout le site -->
+    <script src="../FrontOffice/assets/js/outils-site.js"></script>
 
 </body>
 

@@ -10,7 +10,7 @@ $absolus = function (string $html) use ($dossierBO): string {
         return $m[1] . '="' . $dossierBO . $m[2] . '"';
     }, $html);
 };
-$titrePage = $pageTitle . ' (Ateliers)';
+$titrePage = preg_replace('/^Ta3m Bledi \| /', '', (string) $pageTitle) . ' (Ateliers)';
 $boActif   = '../../ta3m_bledi_back/Back_Office/index.php?page=' . $currentPage;
 
 ob_start();

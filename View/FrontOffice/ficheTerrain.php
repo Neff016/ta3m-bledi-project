@@ -122,5 +122,7 @@ $qualites  = (new ControleQualiteController())->parRecolteDeUtilisateur($idUtili
 
     <footer class="fiche-pied">Taam Bledi — <?= te('Document généré automatiquement') ?></footer>
   </main>
+  <!-- Traduction FR/EN/AR (même choix de langue que sur tout le site) -->
+  <script src="assets/js/outils-site.js"></script>
 </body>
 </html>

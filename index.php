@@ -25,7 +25,12 @@ define('APP_BASE_URL', ($baseUrl === '' ? '' : $baseUrl) . '/');
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com");
+// Politique de sécurité du contenu : scripts et images du site, polices Google, cartes OpenStreetMap.
+// 'unsafe-inline' : nécessaire pour les petits scripts communs du site (mode sombre, menu).
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; "
+     . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://unpkg.com; "
+     . "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; "
+     . "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
 
 require_once __DIR__ . '/Controller/AuthGuard.php';
 require_once __DIR__ . '/Controller/PlantationController.php';

@@ -58,15 +58,15 @@
 
       <nav id="navmenu" class="navmenu">
         <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="about.html">About Us</a></li>
-          <li class="dropdown"><a href="#"><span>Produits et Témoignages</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <li><a href="index.html">Accueil</a></li>
+          <li class="dropdown"><a href="about.html"><span>Découvrir</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
+              <li><a href="about.html">À propos</a></li>
               <li><a href="services.html">Produits</a></li>
               <li><a href="testimonials.html">Témoignages</a></li>
+              <li><a href="blog.html">Blog</a></li>
             </ul>
           </li>
-          <li><a href="blog.html">Blog</a></li>
           <li class="dropdown"><a href="../../Tunisie2050/index.php?page=tounes"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <li><a href="../../Tunisie2050/index.php?page=tounes">Régions</a></li>

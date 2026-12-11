@@ -80,5 +80,7 @@ $bio     = CertificationBioController::statutRecolte((new CertificationBioContro
 
   <script src="assets/vendor/qrcode/qrcode.js"></script>
   <script src="assets/js/qr.js"></script>
+  <!-- Traduction FR/EN/AR (même choix de langue que sur tout le site) -->
+  <script src="assets/js/outils-site.js"></script>
 </body>
 </html>

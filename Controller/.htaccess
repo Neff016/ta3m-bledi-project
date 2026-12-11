@@ -1,0 +1,2 @@
+# Dossier interne : jamais accessible depuis le navigateur (clés, mots de passe, scripts SQL, code)
+Require all denied

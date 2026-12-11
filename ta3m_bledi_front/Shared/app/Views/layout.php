@@ -8,7 +8,7 @@ $vendor = fn(string $f) => e(site_url('FrontOffice/assets/' . $f));
     <meta charset="UTF-8">
     <script>/* mode sombre et langue avant l'affichage (voir assets/js/outils-site.js du site) */try{var tbT=localStorage.getItem("taam.theme"),tbL=localStorage.getItem("taam.lang");if(tbT==="dark"){document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-bs-theme","dark")}if(tbL==="ar")document.documentElement.setAttribute("dir","rtl")}catch(e){}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($pageTitle) ?> - Taam Bledi</title>
+    <title><?= e(preg_replace('/^Ta3m Bledi \| /', '', (string) $pageTitle)) ?> - Taam Bledi</title>
     <link href="<?= $vendor('img/favicon.png') ?>" rel="icon">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="<?= $vendor('vendor/bootstrap/css/bootstrap.min.css') ?>" rel="stylesheet">

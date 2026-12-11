@@ -1,13 +1,19 @@
 <?php
 /*
- * Notifications de l'utilisateur connecté (cloche en haut de toutes les pages du site), en JSON.
- * Chaque notification : id unique (pour « déjà lue »), type, valeurs, lien.
- * Le texte est écrit dans la langue choisie par assets/js/outils-site.js.
+ * Notifications de l'utilisateur connecté (cloche en haut de toutes les pages du site, Front et Back Office), en JSON.
+ * Elles viennent directement de la base : rien à ajouter dans les modules, une nouvelle ligne = une notification.
+ *
+ * Pour tout le monde :
  *   - badge      : badge obtenu ces 30 derniers jours
  *   - recolte    : récolte prévue dans les 14 prochains jours
  *   - contrat    : contrat foncier qui se termine dans moins de 30 jours
  *   - communaute : terrain partagé par un autre agriculteur ces 7 derniers jours
  *   - securite   : tentatives de connexion échouées sur le compte ces 7 derniers jours
+ * Pour l'ADMIN en plus (tout ce que les autres utilisateurs ajoutent, 14 derniers jours) :
+ *   - a_inscription, a_terrain, a_recolte, a_plantation, a_suivi, a_atelier, a_temoignage, a_contact, a_avis (Tunisie 2050)
+ *
+ * « Lue » : enregistré dans la table notification_lue (SQL/ta3m_bledi_notifications.sql), donc sur tous les appareils.
+ * POST cles[]=…&csrf_token=… : marque des notifications comme lues.
  */
 require_once __DIR__ . '/../../Controller/AuthGuard.php';
 require_once __DIR__ . '/../../Controller/UtilisateurController.php';
@@ -29,6 +35,25 @@ if (!$connecte) {
 $id    = (int) $_SESSION['user_id'];
 $pdo   = config::getConnexion();
 $liste = [];
+
+// POST : marquer comme lues (jeton CSRF du site)
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    if (!hash_equals(jetonCsrf(), (string) ($_POST['csrf_token'] ?? ''))) {
+        http_response_code(400);
+        echo json_encode(['ok' => false]);
+        exit;
+    }
+    try {
+        $req = $pdo->prepare('INSERT IGNORE INTO notification_lue (idUtilisateur, cle) VALUES (?, ?)');
+        foreach (array_slice((array) ($_POST['cles'] ?? []), 0, 200) as $cle) {
+            $req->execute([$id, mb_substr((string) $cle, 0, 100)]);
+        }
+        echo json_encode(['ok' => true]);
+    } catch (PDOException $e) {
+        echo json_encode(['ok' => false, 'table' => false]);
+    }
+    exit;
+}
 
 // Exécute une requête ; si une table n'existe pas encore (script SQL non importé), on l'ignore
 $lire = function (string $sql, array $valeurs) use ($pdo): array {
@@ -79,5 +104,87 @@ if ($echecs && (int) $echecs[0]['n'] > 0) {
                 'v' => ['n' => (int) $echecs[0]['n']], 'lien' => 'securite.php'];
 }
 
+
+// ---------- ADMIN : ce que les autres utilisateurs ajoutent ----------
+if (strtoupper((string) ($_SESSION['role'] ?? '')) === 'ADMIN') {
+    $depuis = date('Y-m-d H:i:s', strtotime('-14 days'));
+    $nomAuteur = "TRIM(CONCAT(COALESCE(u.prenom, ''), ' ', COALESCE(u.nom, '')))";
+    $ajouter = function (string $type, string $cle, ?string $quand, array $v, string $lien) use (&$liste) {
+        $liste[] = ['id' => $cle, 'type' => $type, 'quand' => (string) $quand, 'v' => $v, 'lien' => $lien];
+    };
+
+    foreach ($lire("SELECT id, prenom, nom, email, dateInscription FROM utilisateur
+                    WHERE dateInscription >= ? AND id <> ? ORDER BY dateInscription DESC LIMIT 10", [$depuis, $id]) as $l) {
+        $ajouter('a_inscription', 'a-ins-' . $l['id'], $l['dateInscription'],
+                 ['nom' => trim($l['prenom'] . ' ' . $l['nom']), 'email' => $l['email']], '../BackOffice/listeUtilisateurs.php');
+    }
+    foreach ($lire("SELECT t.id, t.nom, t.localisation, t.dateCreation, $nomAuteur AS auteur FROM terrain t
+                    LEFT JOIN utilisateur u ON u.id = t.idUtilisateur
+                    WHERE t.dateCreation >= ? AND t.idUtilisateur <> ? ORDER BY t.dateCreation DESC LIMIT 10", [$depuis, $id]) as $l) {
+        $ajouter('a_terrain', 'a-ter-' . $l['id'], $l['dateCreation'],
+                 ['auteur' => $l['auteur'], 'nom' => $l['nom'], 'wilaya' => $l['localisation']], '../BackOffice/listeTerrains.php');
+    }
+    foreach ($lire("SELECT r.id, r.culture, r.quantite, r.unite, r.dateAjout, $nomAuteur AS auteur FROM recolte r
+                    JOIN terrain t ON t.id = r.idTerrain LEFT JOIN utilisateur u ON u.id = t.idUtilisateur
+                    WHERE r.dateAjout >= ? AND t.idUtilisateur <> ? ORDER BY r.dateAjout DESC LIMIT 10", [$depuis, $id]) as $l) {
+        $ajouter('a_recolte', 'a-rec-' . $l['id'], $l['dateAjout'],
+                 ['auteur' => $l['auteur'], 'culture' => $l['culture'], 'quantite' => rtrim(rtrim((string) $l['quantite'], '0'), '.') . ' ' . $l['unite']],
+                 '../BackOffice/listeRecoltes.php');
+    }
+    foreach ($lire("SELECT p.id, p.name, p.variety, p.created_at, $nomAuteur AS auteur FROM plantations p
+                    LEFT JOIN utilisateur u ON u.id = p.user_id
+                    WHERE p.created_at >= ? AND (p.user_id IS NULL OR p.user_id <> ?) ORDER BY p.created_at DESC LIMIT 10", [$depuis, $id]) as $l) {
+        $ajouter('a_plantation', 'a-pla-' . $l['id'], $l['created_at'],
+                 ['auteur' => $l['auteur'], 'nom' => $l['name'], 'culture' => $l['variety']], '../../index.php?action=admin_plantations');
+    }
+    foreach ($lire("SELECT s.id, s.stage, s.created_at, p.name, $nomAuteur AS auteur FROM suivis s
+                    JOIN plantations p ON p.id = s.plantation_id LEFT JOIN utilisateur u ON u.id = s.user_id
+                    WHERE s.created_at >= ? AND (s.user_id IS NULL OR s.user_id <> ?) ORDER BY s.created_at DESC LIMIT 10", [$depuis, $id]) as $l) {
+        $ajouter('a_suivi', 'a-sui-' . $l['id'], $l['created_at'],
+                 ['auteur' => $l['auteur'], 'nom' => $l['name'], 'stade' => $l['stage']], '../../index.php?action=admin_suivis');
+    }
+    foreach ($lire("SELECT r.id, r.created_at, w.title, us.name AS auteur FROM registrations r
+                    JOIN workshops w ON w.id = r.workshop_id JOIN users us ON us.id = r.user_id
+                    WHERE r.created_at >= ? ORDER BY r.created_at DESC LIMIT 10", [$depuis]) as $l) {
+        $ajouter('a_atelier', 'a-ate-' . $l['id'], $l['created_at'],
+                 ['auteur' => $l['auteur'], 'nom' => $l['title']], '../../ta3m_bledi_back/Back_Office/index.php?page=admin-inscriptions');
+    }
+    foreach ($lire("SELECT id, author, variety_name, status, created_at FROM testimonials
+                    WHERE created_at >= ? ORDER BY created_at DESC LIMIT 10", [$depuis]) as $l) {
+        $ajouter('a_temoignage', 'a-tem-' . $l['id'], $l['created_at'],
+                 ['auteur' => $l['author'], 'nom' => $l['variety_name']], '../BackOffice/listeTemoignages.php');
+    }
+    foreach ($lire("SELECT id, nom, sujet, dateEnvoi FROM message_contact
+                    WHERE dateEnvoi >= ? AND traite = 0 ORDER BY dateEnvoi DESC LIMIT 10", [$depuis]) as $l) {
+        $ajouter('a_contact', 'a-con-' . $l['id'], $l['dateEnvoi'], ['auteur' => $l['nom'], 'nom' => $l['sujet']], '../BackOffice/messagesContact.php');
+    }
+    // Avis envoyés depuis Tunisie 2050 (fichier JSON du module)
+    $fichierAvis = __DIR__ . '/../../Tunisie2050/storage/feedback.json';
+    if (is_file($fichierAvis)) {
+        foreach (array_slice(array_reverse(json_decode((string) file_get_contents($fichierAvis), true) ?: []), 0, 10) as $l) {
+            if (!empty($l['date']) && $l['date'] >= $depuis) {
+                $ajouter('a_avis', 'a-avi-' . ($l['idFeedback'] ?? md5($l['date'])), $l['date'],
+                         ['message' => mb_substr((string) ($l['message'] ?? ''), 0, 70)], '../../Tunisie2050/index.php?page=admin-feedback');
+            }
+        }
+    }
+}
+
+// ---------- Notifications déjà lues (table notification_lue) ----------
+$lues = [];
+$tableLue = true;
+try {
+    $req = $pdo->prepare('SELECT cle FROM notification_lue WHERE idUtilisateur = ?');
+    $req->execute([$id]);
+    $lues = $req->fetchAll(PDO::FETCH_COLUMN);
+} catch (PDOException $e) {
+    $tableLue = false;                          // script SQL pas encore importé : « lue » gardé dans le navigateur
+}
+foreach ($liste as &$n) {
+    $n['lu'] = in_array($n['id'], $lues, true);
+}
+unset($n);
+
 usort($liste, fn($a, $b) => strcmp((string) $b['quand'], (string) $a['quand']));
-echo json_encode(['connecte' => true, 'notifications' => $liste], JSON_UNESCAPED_UNICODE);
+echo json_encode(['connecte' => true, 'admin' => strtoupper((string) ($_SESSION['role'] ?? '')) === 'ADMIN',
+                  'lueEnBase' => $tableLue, 'csrf' => jetonCsrf(), 'notifications' => array_slice($liste, 0, 40)], JSON_UNESCAPED_UNICODE);

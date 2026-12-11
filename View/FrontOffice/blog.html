@@ -5,8 +5,17 @@
   <meta charset="utf-8">
   <script>/* mode sombre et langue avant l'affichage (voir assets/js/outils-site.js) */try{var tbT=localStorage.getItem("taam.theme"),tbL=localStorage.getItem("taam.lang");if(tbT==="dark"){document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-bs-theme","dark")}if(tbL==="ar")document.documentElement.setAttribute("dir","rtl")}catch(e){}</script>
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Blog - AgriCulture Bootstrap Template</title>
-  <meta name="description" content="">
+  <title>Blog - Taam Bledi</title>
+  <!-- Partage sur les réseaux sociaux + application installable -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Taam Bledi">
+  <meta property="og:title" content="Blog - Taam Bledi">
+  <meta property="og:description" content="Conseils agricoles : irrigation FAO-56, climat 2050, traçabilité par QR code.">
+  <meta property="og:image" content="assets/img/blog/blog-1.jpg">
+  <meta name="theme-color" content="#2f5d3a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/icone-192.png">
+  <meta name="description" content="Conseils agricoles : irrigation FAO-56, climat 2050, traçabilité par QR code.">
   <meta name="keywords" content="">
 
   <!-- Favicons -->
@@ -50,15 +59,15 @@
 
       <nav id="navmenu" class="navmenu">
         <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="about.html">About Us</a></li>
-          <li class="dropdown"><a href="#"><span>Produits et Témoignages</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <li><a href="index.html">Accueil</a></li>
+          <li class="dropdown"><a href="about.html" class="active"><span>Découvrir</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
+              <li><a href="about.html">À propos</a></li>
               <li><a href="services.html">Produits</a></li>
               <li><a href="testimonials.html">Témoignages</a></li>
+              <li><a href="blog.html">Blog</a></li>
             </ul>
           </li>
-          <li><a href="blog.html" class="active">Blog</a></li>
           <li class="dropdown"><a href="../../Tunisie2050/index.php?page=tounes"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <li><a href="../../Tunisie2050/index.php?page=tounes">Régions</a></li>
@@ -105,13 +114,10 @@
     <div class="page-title dark-background" data-aos="fade" style="background-image: url(assets/img/page-title-bg.webp);">
       <div class="container position-relative">
         <h1>Blog</h1>
-        <p>
-          Home
-          /
-          Blog</p>
+        <p>Conseils et actualités pour les agriculteurs tunisiens.</p>
         <nav class="breadcrumbs">
           <ol>
-            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html">Accueil</a></li>
             <li class="current">Blog</li>
           </ol>
         </nav>
@@ -123,167 +129,69 @@
 
       <div class="container">
         <div class="row gy-4">
-
           <div class="col-lg-4">
             <article class="position-relative h-100">
-
               <div class="post-img position-relative overflow-hidden">
-                <img src="assets/img/blog/blog-1.jpg" class="img-fluid" alt="">
+                <img src="assets/img/blog/blog-1.jpg" class="img-fluid" alt="Irriguer moins et mieux : la méthode FAO-56 expliquée">
               </div>
-
               <div class="meta d-flex align-items-end">
-                <span class="post-date"><span>12</span>December</span>
+                <span class="post-date"><span>10</span>Décembre</span>
                 <div class="d-flex align-items-center">
-                  <i class="bi bi-person"></i> <span class="ps-2">John Doe</span>
+                  <i class="bi bi-person"></i> <span class="ps-2">Équipe Taam Bledi</span>
                 </div>
                 <span class="px-3 text-black-50">/</span>
                 <div class="d-flex align-items-center">
-                  <i class="bi bi-folder2"></i> <span class="ps-2">Politics</span>
+                  <i class="bi bi-folder2"></i> <span class="ps-2">Irrigation</span>
                 </div>
               </div>
-
               <div class="post-content d-flex flex-column">
-
-                <h3 class="post-title">Dolorum optio tempore voluptas dignissimos</h3>
-                <a href="blog-details.html" class="readmore stretched-link"><span>Read More</span><i class="bi bi-arrow-right"></i></a>
-
+                <h3 class="post-title">Irriguer moins et mieux : la méthode FAO-56 expliquée</h3>
+                <a href="blog-details.html?article=eau" class="readmore stretched-link"><span>Lire la suite</span><i class="bi bi-arrow-right"></i></a>
               </div>
-
             </article>
-          </div><!-- End post list item -->
-
+          </div>
           <div class="col-lg-4">
             <article class="position-relative h-100">
-
               <div class="post-img position-relative overflow-hidden">
-                <img src="assets/img/blog/blog-2.jpg" class="img-fluid" alt="">
+                <img src="assets/img/blog/blog-2.jpg" class="img-fluid" alt="Les variétés tunisiennes face au climat de 2050">
               </div>
-
               <div class="meta d-flex align-items-end">
-                <span class="post-date"><span>19</span>March</span>
+                <span class="post-date"><span>02</span>Décembre</span>
                 <div class="d-flex align-items-center">
-                  <i class="bi bi-person"></i> <span class="ps-2">Julia Parker</span>
+                  <i class="bi bi-person"></i> <span class="ps-2">Équipe Taam Bledi</span>
                 </div>
                 <span class="px-3 text-black-50">/</span>
                 <div class="d-flex align-items-center">
-                  <i class="bi bi-folder2"></i> <span class="ps-2">Economics</span>
+                  <i class="bi bi-folder2"></i> <span class="ps-2">Climat</span>
                 </div>
               </div>
-
               <div class="post-content d-flex flex-column">
-                <h3 class="post-title">Nisi magni odit consequatur autem nulla dolorem</h3>
-                <a href="blog-details.html" class="readmore stretched-link"><span>Read More</span><i class="bi bi-arrow-right"></i></a>
+                <h3 class="post-title">Les variétés tunisiennes face au climat de 2050</h3>
+                <a href="blog-details.html?article=climat" class="readmore stretched-link"><span>Lire la suite</span><i class="bi bi-arrow-right"></i></a>
               </div>
-
             </article>
-          </div><!-- End post list item -->
-
+          </div>
           <div class="col-lg-4">
             <article class="position-relative h-100">
-
               <div class="post-img position-relative overflow-hidden">
-                <img src="assets/img/blog/blog-3.jpg" class="img-fluid" alt="">
+                <img src="assets/img/blog/blog-3.jpg" class="img-fluid" alt="Tracer ses récoltes avec un QR code">
               </div>
               <div class="meta d-flex align-items-end">
-                <span class="post-date"><span>24</span>June</span>
+                <span class="post-date"><span>25</span>Novembre</span>
                 <div class="d-flex align-items-center">
-                  <i class="bi bi-person"></i> <span class="ps-2">Maria Doe</span>
+                  <i class="bi bi-person"></i> <span class="ps-2">Équipe Taam Bledi</span>
                 </div>
                 <span class="px-3 text-black-50">/</span>
                 <div class="d-flex align-items-center">
-                  <i class="bi bi-folder2"></i> <span class="ps-2">Sports</span>
+                  <i class="bi bi-folder2"></i> <span class="ps-2">Traçabilité</span>
                 </div>
               </div>
-
               <div class="post-content d-flex flex-column">
-                <h3 class="post-title">Possimus soluta ut id suscipit ea ut. In quo quia et soluta libero sit sint.</h3>
-                <a href="blog-details.html" class="readmore stretched-link"><span>Read More</span><i class="bi bi-arrow-right"></i></a>
+                <h3 class="post-title">Tracer ses récoltes avec un QR code</h3>
+                <a href="blog-details.html?article=qr" class="readmore stretched-link"><span>Lire la suite</span><i class="bi bi-arrow-right"></i></a>
               </div>
-
             </article>
-          </div><!-- End post list item -->
-
-          <div class="col-lg-4">
-            <article class="position-relative h-100">
-
-              <div class="post-img position-relative overflow-hidden">
-                <img src="assets/img/blog/blog-4.jpg" class="img-fluid" alt="">
-              </div>
-              <div class="meta d-flex align-items-end">
-                <span class="post-date"><span>05</span>August</span>
-                <div class="d-flex align-items-center">
-                  <i class="bi bi-person"></i> <span class="ps-2">Maria Doe</span>
-                </div>
-                <span class="px-3 text-black-50">/</span>
-                <div class="d-flex align-items-center">
-                  <i class="bi bi-folder2"></i> <span class="ps-2">Sports</span>
-                </div>
-              </div>
-
-              <div class="post-content d-flex flex-column">
-                <h3 class="post-title">Non rem rerum nam cum quo minus explicabo eius exercitationem.</h3>
-                <a href="blog-details.html" class="readmore stretched-link"><span>Read More</span><i class="bi bi-arrow-right"></i></a>
-              </div>
-
-            </article>
-          </div><!-- End post list item -->
-
-          <div class="col-lg-4">
-            <article class="position-relative h-100">
-
-              <div class="post-img position-relative overflow-hidden">
-                <img src="assets/img/blog/blog-5.jpg" class="img-fluid" alt="">
-              </div>
-
-              <div class="meta d-flex align-items-end">
-                <span class="post-date"><span>17</span>September</span>
-                <div class="d-flex align-items-center">
-                  <i class="bi bi-person"></i> <span class="ps-2">John Parker</span>
-                </div>
-                <span class="px-3 text-black-50">/</span>
-                <div class="d-flex align-items-center">
-                  <i class="bi bi-folder2"></i> <span class="ps-2">Politics</span>
-                </div>
-              </div>
-
-              <div class="post-content d-flex flex-column">
-
-                <h3 class="post-title">Accusamus quaerat aliquam qui debitis facilis consequatur</h3>
-                <a href="blog-details.html" class="readmore stretched-link"><span>Read More</span><i class="bi bi-arrow-right"></i></a>
-
-              </div>
-
-            </article>
-          </div><!-- End post list item -->
-
-          <div class="col-lg-4">
-            <article class="position-relative h-100">
-
-              <div class="post-img position-relative overflow-hidden">
-                <img src="assets/img/blog/blog-6.jpg" class="img-fluid" alt="">
-              </div>
-
-              <div class="meta d-flex align-items-end">
-                <span class="post-date"><span>07</span>December</span>
-                <div class="d-flex align-items-center">
-                  <i class="bi bi-person"></i> <span class="ps-2">Julia White</span>
-                </div>
-                <span class="px-3 text-black-50">/</span>
-                <div class="d-flex align-items-center">
-                  <i class="bi bi-folder2"></i> <span class="ps-2">Economics</span>
-                </div>
-              </div>
-
-              <div class="post-content d-flex flex-column">
-
-                <h3 class="post-title">Distinctio provident quibusdam numquam aperiam aut</h3>
-                <a href="blog-details.html" class="readmore stretched-link"><span>Read More</span><i class="bi bi-arrow-right"></i></a>
-
-              </div>
-
-            </article>
-          </div><!-- End post list item -->
-
+          </div>
         </div>
       </div>
 
@@ -311,29 +219,15 @@
 
     <!-- Call To Action Section -->
     <section id="call-to-action" class="call-to-action section light-background">
-
       <div class="content">
         <div class="container">
           <div class="row align-items-center">
-            <div class="col-lg-6">
-              <h3>Subscribe To Our Newsletter</h3>
-              <p class="opacity-50">
-                Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                Nesciunt, reprehenderit!
-              </p>
+            <div class="col-lg-8">
+              <h3>Rejoignez la communauté Taam Bledi</h3>
+              <p class="opacity-50">Créez votre compte gratuit : vos terrains, vos récoltes, vos badges et les ateliers près de chez vous.</p>
             </div>
-            <div class="col-lg-6">
-              <form action="forms/newsletter.php" class="form-subscribe php-email-form">
-                <div class="form-group d-flex align-items-stretch">
-                  <input type="email" name="email" class="form-control h-100" placeholder="Enter your e-mail">
-                  <input type="submit" class="btn btn-secondary px-4" value="Subcribe">
-                </div>
-                <div class="loading">Loading</div>
-                <div class="error-message"></div>
-                <div class="sent-message">
-                  Your subscription request has been sent. Thank you!
-                </div>
-              </form>
+            <div class="col-lg-4 text-lg-end">
+              <a href="inscription.php" class="btn btn-secondary px-4 py-2">Créer mon compte</a>
             </div>
           </div>
         </div>
@@ -343,7 +237,6 @@
   </main>
 
   <footer id="footer" class="footer dark-background">
-
     <div class="footer-top">
       <div class="container">
         <div class="row gy-4">
@@ -351,88 +244,58 @@
             <a href="index.html" class="logo d-flex align-items-center">
               <span class="sitename">Taam Bledi</span>
             </a>
-            <div class="footer-contact pt-3">
-              <p>A108 Adam Street</p>
-              <p>New York, NY 535022</p>
-              <p class="mt-3"><strong>Phone:</strong> <span>+1 5589 55488 55</span></p>
-              <p><strong>Email:</strong> <span>info@example.com</span></p>
+            <p class="pt-3">La plateforme des agriculteurs tunisiens : terrains, récoltes, eau, climat, ateliers et préservation des variétés locales.</p>
+            <div class="footer-contact pt-2">
+              <p><i class="bi bi-geo-alt me-2"></i>ESPRIT, Ariana — Tunisie</p>
+              <p><i class="bi bi-envelope me-2"></i><a href="contact.html">Nous écrire</a></p>
             </div>
           </div>
-
           <div class="col-lg-2 col-md-3 footer-links">
-            <h4>Useful Links</h4>
+            <h4>Liens utiles</h4>
             <ul>
-              <li><a href="#">Home</a></li>
-              <li><a href="#">About us</a></li>
-              <li><a href="#">Services</a></li>
-              <li><a href="#">Terms of service</a></li>
-              <li><a href="#">Privacy policy</a></li>
+              <li><a href="index.html">Accueil</a></li>
+              <li><a href="about.html">À propos</a></li>
+              <li><a href="services.html">Produits</a></li>
+              <li><a href="testimonials.html">Témoignages</a></li>
+              <li><a href="blog.html">Blog</a></li>
             </ul>
           </div>
-
           <div class="col-lg-2 col-md-3 footer-links">
-            <h4>Our Services</h4>
+            <h4>Mon espace</h4>
             <ul>
-              <li><a href="#">Web Design</a></li>
-              <li><a href="#">Web Development</a></li>
-              <li><a href="#">Product Management</a></li>
-              <li><a href="#">Marketing</a></li>
-              <li><a href="#">Graphic Design</a></li>
+              <li><a href="tableauDeBord.php">Tableau de bord</a></li>
+              <li><a href="mesTerrains.php">Mes terrains</a></li>
+              <li><a href="mesRecoltes.php">Mes récoltes</a></li>
+              <li><a href="../../index.php?action=plantations">Mes plantations</a></li>
+              <li><a href="profil.php">Mon profil</a></li>
             </ul>
           </div>
-
           <div class="col-lg-2 col-md-3 footer-links">
-            <h4>Hic solutasetp</h4>
+            <h4>Découvrir</h4>
             <ul>
-              <li><a href="#">Molestiae accusamus iure</a></li>
-              <li><a href="#">Excepturi dignissimos</a></li>
-              <li><a href="#">Suscipit distinctio</a></li>
-              <li><a href="#">Dilecta</a></li>
-              <li><a href="#">Sit quas consectetur</a></li>
+              <li><a href="../../Tunisie2050/index.php?page=tounes">Tunisie 2050</a></li>
+              <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=ateliers">Ateliers</a></li>
+              <li><a href="recommandation.php">Recommandation IA</a></li>
+              <li><a href="terrainsCommunaute.php">Terrains de la communauté</a></li>
             </ul>
           </div>
-
           <div class="col-lg-2 col-md-3 footer-links">
-            <h4>Nobis illum</h4>
+            <h4>Informations</h4>
             <ul>
-              <li><a href="#">Ipsam</a></li>
-              <li><a href="#">Laudantium dolorum</a></li>
-              <li><a href="#">Dinera</a></li>
-              <li><a href="#">Trodelas</a></li>
-              <li><a href="#">Flexo</a></li>
+              <li><a href="confidentialite.php">Politique de confidentialité</a></li>
+              <li><a href="verifierCertificat.php">Vérifier un certificat</a></li>
+              <li><a href="contact.html">Contact</a></li>
             </ul>
           </div>
-
         </div>
       </div>
     </div>
-
     <div class="copyright text-center">
-      <div class="container d-flex flex-column flex-lg-row justify-content-center justify-content-lg-between align-items-center">
-
-        <div class="d-flex flex-column align-items-center align-items-lg-start">
-          <div>
-            © Copyright <strong><span>MyWebsite</span></strong>. All Rights Reserved
-          </div>
-          <div class="credits">
-            <!-- All the links in the footer should remain intact. -->
-            <!-- You can delete the links only if you purchased the pro version. -->
-            <!-- Licensing information: https://bootstrapmade.com/license/ -->
-            <!-- Purchase the pro version with working PHP/AJAX contact form: https://bootstrapmade.com/herobiz-bootstrap-business-template/ -->
-            Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a> | <a href="https://bootstrapmade.com/tools/">DevTools</a>
-          </div>
-        </div>
-
-        <div class="social-links order-first order-lg-last mb-3 mb-lg-0">
-          <a href=""><i class="bi bi-twitter-x"></i></a>
-          <a href=""><i class="bi bi-facebook"></i></a>
-          <a href=""><i class="bi bi-instagram"></i></a>
-          <a href=""><i class="bi bi-linkedin"></i></a>
-        </div>
-
+      <div class="container">
+        <div>© 2026 <strong>Taam Bledi</strong> — Projet Web 2A, ESPRIT. Tous droits réservés.</div>
+        <div class="credits small opacity-75">Modèle graphique : <a href="https://bootstrapmade.com/">BootstrapMade</a> · Cartes : © OpenStreetMap</div>
       </div>
     </div>
-
   </footer>
 
   <!-- Scroll Top -->

@@ -11,7 +11,7 @@ INSERT IGNORE INTO varieties (name, cat, regions, description, img, created_by_r
   ('Blé tendre', 'Céréales', 'Béja', 'Cultivé dans les plaines du nord, utilisé pour le pain et la pâtisserie.', 'bletend.jpg', 'admin'),
   ('Orge', 'Céréales', 'Tunis, Sfax, Béja, Médenine', 'Céréale rustique adaptée aux zones semi-arides, pour l’alimentation humaine et animale.', 'orge.jpg', 'admin'),
   ('Olivier', 'Oliviers', 'Sfax, Médenine', 'Arbre emblématique de la Tunisie, source d’une huile d’olive très réputée.', 'olivier.jpg', 'admin'),
-  ('Agrumes', 'Fruits', 'Tunis', 'Oranges, citrons et clémentines cultivés dans la région de Tunis.', 'agrumes.jpg', 'admin'),
+  ('Agrumes', 'Fruits', 'Tunis', 'Oranges, citrons et clémentines cultivés dans la région de Tunis.', 'agrume.jpg', 'admin'),
   ('Amandier', 'Fruits', 'Sfax', 'Arbre résistant à la sécheresse, cultivé pour ses amandes.', 'amande.jpg', 'admin'),
   ('Pistachier', 'Fruits', 'Kairouan', 'Arbre des zones arides, cultivé pour ses pistaches.', 'pistachier.jpg', 'admin'),
   ('Grenadier', 'Fruits', 'Gafsa, Tozeur', 'Grenade des oasis, appréciée pour sa douceur.', 'grenadier.jpg', 'admin'),

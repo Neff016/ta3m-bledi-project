@@ -18,7 +18,7 @@
       desc: "Arbre emblématique de la Tunisie, source d’une huile d’olive très réputée.", img: "olivier.jpg" },
 
     { name: "Agrumes",         cat: "Fruits",   regions: "Tunis",                       icon: "bi-brightness-high",
-      desc: "Oranges, citrons et clémentines cultivés dans la région de Tunis.", img: "agrumes.jpg" },
+      desc: "Oranges, citrons et clémentines cultivés dans la région de Tunis.", img: "agrume.jpg" },
     { name: "Amandier",        cat: "Fruits",   regions: "Sfax",                        icon: "bi-tree-fill",
       desc: "Arbre résistant à la sécheresse, cultivé pour ses amandes.", img: "amande.jpg" },
     { name: "Pistachier",      cat: "Fruits",   regions: "Kairouan",                    icon: "bi-tree",
@@ -165,7 +165,7 @@
       '<div class="col-md-6 col-lg-4">' +
         '<article class="variety-card" data-cat="' + esc(v.cat) + '">' +
           '<div class="variety-media">' +
-            '<img src="' + esc(imgSrc(v)) + '" alt="' + esc(v.name) + '" loading="lazy">' +
+            '<img src="' + esc(imgSrc(v)) + '" alt="' + esc(v.name) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/img/logo.png\';this.style.objectFit=\'contain\'">' +
             '<i class="bi ' + esc(v.icon || "bi-flower1") + '"></i>' +
             '<span class="badge-cat">' + esc(v.cat) + "</span>" +
           "</div>" +

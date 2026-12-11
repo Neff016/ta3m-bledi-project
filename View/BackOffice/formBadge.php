@@ -189,6 +189,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <span>Témoignages</span></a>
             </li>
             <li class="nav-item">
+                <a class="nav-link" href="messagesContact.php">
+                    <i class="fas fa-fw fa-envelope"></i>
+                    <span>Messages de contact</span></a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link" href="../../index.php?action=admin_plantations">
                     <i class="fas fa-fw fa-leaf"></i>
                     <span>Plantations</span></a>
@@ -587,6 +592,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <!-- Custom scripts for all pages-->
     <script src="js/sb-admin-2.min.js"></script>
+    <!-- Langue FR/EN/AR, mode sombre et notifications : les mêmes que sur tout le site -->
+    <script src="../FrontOffice/assets/js/outils-site.js"></script>
 
 </body>
 

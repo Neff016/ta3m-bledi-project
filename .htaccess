@@ -1,0 +1,41 @@
+# =====================================================================
+# Taam Bledi — réglages Apache (XAMPP)
+# =====================================================================
+
+# Page d'erreur 404 du site (au lieu de la page blanche d'Apache)
+ErrorDocument 404 /ta3m-bledi-project/View/FrontOffice/404.html
+ErrorDocument 403 /ta3m-bledi-project/View/FrontOffice/404.html
+
+# Pas de liste des fichiers d'un dossier
+Options -Indexes
+
+# Fichiers sensibles jamais servis
+<FilesMatch "\.(sql|p8|env|log|bak|ini|md|json\.lock)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(composer\.(json|lock)|\.gitignore)$">
+    Require all denied
+</FilesMatch>
+
+# En-têtes de sécurité
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Permissions-Policy "geolocation=(self), camera=(self), microphone=(self)"
+</IfModule>
+
+# Fichiers statiques gardés en cache par le navigateur (site plus rapide)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 90 days"
+</IfModule>
+
+# Compression des pages, styles et scripts
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>

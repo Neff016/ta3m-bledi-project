@@ -147,5 +147,7 @@ if ($produit) {
   <script src="assets/js/terrains-commun.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="assets/js/carte-terrains.js"></script>
+  <!-- Traduction FR/EN/AR (même choix de langue que sur tout le site) -->
+  <script src="assets/js/outils-site.js"></script>
 </body>
 </html>

@@ -39,6 +39,8 @@
     <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
     <script src="js/sb-admin-2.min.js"></script>
+    <!-- Langue FR/EN/AR, mode sombre et notifications : les mêmes que sur tout le site -->
+    <script src="../FrontOffice/assets/js/outils-site.js"></script>
     <?php if (!empty($avecCarte)): ?>
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <?php endif; ?>

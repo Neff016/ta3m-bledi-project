@@ -45,7 +45,7 @@ INSERT IGNORE INTO varieties (name, cat, regions, description, img, price, sales
 ('Blé tendre', 'Céréales', 'Béja', 'Cultivé dans les plaines du nord, utilisé pour le pain et la pâtisserie.', 'bletend.jpg', 18.00, 112, 70, 'admin'),
 ('Orge', 'Céréales', 'Tunis, Sfax, Béja, Médenine', 'Céréale rustique adaptée aux zones semi-arides.', 'orge.jpg', 15.00, 96, 120, 'admin'),
 ('Olivier', 'Oliviers', 'Sfax, Médenine', 'Arbre emblématique de la Tunisie, source d’huile d’olive réputée.', 'olivier.jpg', 45.00, 248, 64, 'admin'),
-('Agrumes', 'Fruits', 'Tunis', 'Oranges, citrons et clémentines cultivés dans la région de Tunis.', 'agrumes.jpg', 28.00, 138, 52, 'admin'),
+('Agrumes', 'Fruits', 'Tunis', 'Oranges, citrons et clémentines cultivés dans la région de Tunis.', 'agrume.jpg', 28.00, 138, 52, 'admin'),
 ('Grenadier', 'Fruits', 'Gafsa, Tozeur', 'Grenade des oasis, appréciée pour sa douceur.', 'grenadier.jpg', 26.00, 154, 48, 'admin'),
 ('Palmier dattier', 'Fruits', 'Gafsa, Tozeur', 'Palmier des oasis du sud tunisien, producteur de dattes.', 'palmier_dattier.jpg', 50.00, 221, 55, 'admin'),
 ('Piment', 'Légumes', 'Kairouan', 'Ingrédient de base de la harissa tunisienne.', 'piment.jpg', 14.00, 193, 110, 'admin'),

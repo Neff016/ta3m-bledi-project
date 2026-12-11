@@ -18,15 +18,15 @@ $prenom = (string) ($_SESSION['prenom'] ?? '');
 
     <nav id="navmenu" class="navmenu">
       <ul>
-        <li><a href="<?= $site('index.html') ?>">Home</a></li>
-        <li><a href="<?= $site('about.html') ?>">About Us</a></li>
-        <li class="dropdown"><a href="#"><span>Produits et Témoignages</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+        <li><a href="<?= $site('index.html') ?>">Accueil</a></li>
+        <li class="dropdown"><a href="<?= $site('about.html') ?>"><span>Découvrir</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
+            <li><a href="<?= $site('about.html') ?>">À propos</a></li>
             <li><a href="<?= $site('services.html') ?>">Produits</a></li>
             <li><a href="<?= $site('testimonials.html') ?>">Témoignages</a></li>
+            <li><a href="<?= $site('blog.html') ?>">Blog</a></li>
           </ul>
         </li>
-        <li><a href="<?= $site('blog.html') ?>">Blog</a></li>
         <li class="dropdown"><a href="<?= e($t50) ?>tounes"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
             <li><a href="<?= e($t50) ?>tounes">Régions</a></li>

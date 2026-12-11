@@ -1,0 +1,84 @@
+/* Page d'accueil : chiffres, étapes, saison, carte de la communauté */
+.tb-chiffres { padding: 0; margin-top: -60px; position: relative; z-index: 5; }
+.tb-chiffres-grille { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--surface-color, #fff); border-radius: 20px;
+  box-shadow: 0 18px 45px rgba(30, 60, 40, .14); overflow: hidden; }
+.tb-chiffre { padding: 26px 14px; text-align: center; border-right: 1px solid rgba(0, 0, 0, .06); }
+.tb-chiffre:last-child { border-right: 0; }
+.tb-chiffre i { display: block; font-size: 26px; color: #6a994e; margin-bottom: 6px; }
+.tb-chiffre strong { display: block; font-size: 32px; line-height: 1.1; color: var(--heading-color, #2f5d3a); font-family: var(--heading-font, inherit); }
+.tb-chiffre span { font-size: 13px; color: #6a7d71; }
+@media (max-width: 991px) { .tb-chiffres-grille { grid-template-columns: repeat(3, 1fr); } .tb-chiffre:nth-child(3) { border-right: 0; } .tb-chiffre:nth-child(-n+3) { border-bottom: 1px solid rgba(0,0,0,.06); } }
+@media (max-width: 575px) { .tb-chiffres-grille { grid-template-columns: repeat(2, 1fr); } .tb-chiffre { border-right: 0 !important; border-bottom: 1px solid rgba(0,0,0,.06); } }
+
+.tb-etape { position: relative; height: 100%; background: var(--surface-color, #fff); border-radius: 18px; padding: 34px 26px 26px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .06); transition: transform .25s, box-shadow .25s; }
+.tb-etape:hover { transform: translateY(-4px); box-shadow: 0 14px 32px rgba(0, 0, 0, .1); }
+.tb-etape-num { position: absolute; top: 18px; right: 22px; font-size: 44px; font-weight: 700; color: rgba(106, 153, 78, .18); line-height: 1; }
+.tb-etape i { font-size: 34px; color: #2f5d3a; }
+.tb-etape h3 { font-size: 21px; margin: 14px 0 8px; }
+.tb-etape p { margin: 0; color: #5d6d63; }
+
+.tb-culture { height: 100%; background: var(--surface-color, #fff); border-radius: 16px; padding: 18px; border: 1px solid rgba(0, 0, 0, .06); }
+.tb-culture h4 { font-size: 18px; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tb-culture .tb-badge-eau { font-size: 11px; font-weight: 600; border-radius: 20px; padding: 3px 9px; white-space: nowrap; }
+.tb-eau-FAIBLE { background: #e3f3e8; color: #1f6b3b; } .tb-eau-MOYEN { background: #fff3d6; color: #8a6200; } .tb-eau-ELEVE { background: #fde4e1; color: #a1322a; }
+.tb-culture small { color: #6a7d71; display: block; margin-bottom: 8px; }
+.tb-culture p { font-size: 14px; margin: 0; color: #4b5a51; }
+
+.tb-carte { height: 420px; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, .08); background: #e8efe9; }
+.tb-ateliers { height: 100%; background: linear-gradient(160deg, #2f5d3a, #4f7d4d); color: #fff; border-radius: 18px; padding: 26px; }
+.tb-ateliers h3 { color: #fff; font-size: 21px; margin-bottom: 16px; }
+.tb-atelier { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, .15); }
+.tb-atelier:last-child { border-bottom: 0; }
+.tb-atelier-icone { font-size: 28px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.12); border-radius: 12px; flex-shrink: 0; }
+.tb-atelier strong { display: block; font-size: 15px; }
+.tb-atelier small { opacity: .8; }
+.tb-ateliers .btn-cta { background: #fff; color: #2f5d3a; }
+.tb-ateliers p { color: rgba(255,255,255,.85); }
+
+[data-theme="dark"] .tb-chiffre span, [data-theme="dark"] .tb-etape p, [data-theme="dark"] .tb-culture p, [data-theme="dark"] .tb-culture small { color: #b6c6bc; }
+[data-theme="dark"] .tb-chiffre { border-color: rgba(255,255,255,.07); }
+@media (prefers-reduced-motion: reduce) { .tb-etape { transition: none; } }
+
+/* Boutons du grand bandeau d'accueil */
+.tb-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.tb-hero-btn { display: inline-block; padding: 12px 24px; border-radius: 30px; border: 2px solid rgba(255, 255, 255, .85); color: #fff; font-weight: 600; transition: .2s; }
+.tb-hero-btn:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+.tb-hero-btn.principal { background: #fff; color: #2f5d3a; border-color: #fff; }
+.tb-hero-btn.principal:hover { background: #eef6f0; color: #2f5d3a; }
+
+/* Pour qui ? */
+.tb-profil { display: flex; flex-direction: column; height: 100%; background: var(--surface-color, #fff); border-radius: 18px; padding: 26px; color: inherit;
+  border: 1px solid rgba(0, 0, 0, .06); transition: transform .25s, box-shadow .25s, border-color .25s; }
+.tb-profil:hover { transform: translateY(-4px); box-shadow: 0 14px 32px rgba(0, 0, 0, .1); border-color: #6a994e; color: inherit; }
+.tb-profil > i { font-size: 34px; color: #6a994e; }
+.tb-profil h3 { font-size: 20px; margin: 12px 0 8px; }
+.tb-profil p { color: #5d6d63; flex: 1; }
+.tb-profil span { color: #2f5d3a; font-weight: 600; }
+
+/* Engagements */
+.tb-engagements { padding: 50px 0; background: linear-gradient(120deg, #2f5d3a 0%, #4f7d4d 60%, #8a9a3b 100%) !important; }
+.tb-engagements i { font-size: 34px; color: #e9d48a; }
+.tb-engagements h4 { color: #fff; font-size: 19px; margin: 10px 0 6px; }
+.tb-engagements p { color: rgba(255, 255, 255, .8); font-size: 14px; margin: 0; }
+
+/* FAQ */
+.tb-faq .accordion-item { border: 0; border-radius: 14px !important; margin-bottom: 12px; overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, .05); background: var(--surface-color, #fff); }
+.tb-faq .accordion-button { font-weight: 600; font-size: 16px; background: var(--surface-color, #fff); color: var(--heading-color, #2f3e35); box-shadow: none; }
+.tb-faq .accordion-button:not(.collapsed) { color: #2f5d3a; background: #eef6f0; }
+.tb-faq .accordion-body { color: #5d6d63; }
+[data-theme="dark"] .tb-faq .accordion-button:not(.collapsed) { background: #213229; color: #cfe3d6; }
+[data-theme="dark"] .tb-faq .accordion-body, [data-theme="dark"] .tb-profil p { color: #b6c6bc; }
+
+/* Témoignages (vrais avis validés) */
+.tb-avis { height: 100%; background: var(--surface-color, #fff); border-radius: 18px; padding: 24px; box-shadow: 0 8px 24px rgba(0, 0, 0, .06); position: relative; }
+.tb-avis::before { content: "\201C"; position: absolute; top: 4px; right: 18px; font-size: 70px; line-height: 1; color: rgba(106, 153, 78, .2); font-family: Georgia, serif; }
+.tb-avis .tb-etoiles { color: #e0a82e; margin-bottom: 8px; }
+.tb-avis p { font-style: italic; color: #4b5a51; }
+.tb-avis strong { display: block; }
+.tb-avis small { color: #6a7d71; }
+
+/* Badges du héros */
+.tb-badges-hero { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+.tb-badges-hero span { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .35); color: #fff; padding: 5px 14px; border-radius: 30px; font-size: 14px; backdrop-filter: blur(4px); }
+.tb-badges-hero i { color: #e9d48a; margin-right: 4px; }

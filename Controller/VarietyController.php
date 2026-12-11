@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/../model/VarietyModel.php';
-require_once __DIR__ . '/../model/TestimonialModel.php';
+require_once __DIR__ . '/../Model/VarietyModel.php';
+require_once __DIR__ . '/../Model/TestimonialModel.php';
 
 class VarietyController
 {

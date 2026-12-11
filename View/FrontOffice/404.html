@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <script>try{if(localStorage.getItem("taam.theme")==="dark"){document.documentElement.setAttribute("data-theme","dark")}}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page introuvable - Taam Bledi</title>
+  <meta name="robots" content="noindex">
+  <link href="/ta3m-bledi-project/View/FrontOffice/assets/img/favicon.png" rel="icon">
+  <link href="/ta3m-bledi-project/View/FrontOffice/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root { --vert: #2f5d3a; --vert2: #6a994e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+      font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif; color: #24352b;
+      background: radial-gradient(circle at 20% 20%, #eef6ef 0, #f6f8f6 45%, #e9f0ea 100%); }
+    [data-theme="dark"] body { background: #121a16; color: #d3ddd7; }
+    .carte { max-width: 560px; width: 100%; text-align: center; background: #fff; border-radius: 24px; padding: 44px 32px; box-shadow: 0 20px 60px rgba(30, 60, 40, .12); }
+    [data-theme="dark"] .carte { background: #1b2621; }
+    .carte img { width: 110px; margin-bottom: 8px; }
+    .code { font-size: 88px; font-weight: 800; line-height: 1; background: linear-gradient(120deg, var(--vert), var(--vert2) 60%, #c9a227); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    h1 { font-size: 24px; margin: 10px 0 8px; }
+    p { color: #5d6d63; margin: 0 0 24px; line-height: 1.6; }
+    [data-theme="dark"] p { color: #b6c6bc; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .actions a { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 12px; text-decoration: none; font-weight: 600; }
+    .principal { background: var(--vert); color: #fff; }
+    .secondaire { background: #eef6f0; color: var(--vert); }
+    [data-theme="dark"] .secondaire { background: #26332c; color: #cfe3d6; }
+  </style>
+</head>
+<body>
+  <main class="carte" id="contenu-principal">
+    <img src="/ta3m-bledi-project/View/FrontOffice/assets/img/logo.png" alt="Taam Bledi">
+    <div class="code">404</div>
+    <h1>Cette page n'existe pas</h1>
+    <p>Le lien est peut-être ancien ou mal écrit. Pas d'inquiétude : vos terrains et vos récoltes sont toujours là.</p>
+    <div class="actions">
+      <a class="principal" href="/ta3m-bledi-project/View/FrontOffice/index.html"><i class="bi bi-house"></i> Retour à l'accueil</a>
+      <a class="secondaire" href="/ta3m-bledi-project/View/FrontOffice/tableauDeBord.php"><i class="bi bi-speedometer2"></i> Mon tableau de bord</a>
+      <a class="secondaire" href="/ta3m-bledi-project/View/FrontOffice/contact.html"><i class="bi bi-envelope"></i> Nous signaler le problème</a>
+    </div>
+  </main>
+  <script src="/ta3m-bledi-project/View/FrontOffice/assets/js/outils-site.js"></script>
+</body>
+</html>

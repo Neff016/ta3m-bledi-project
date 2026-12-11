@@ -3,6 +3,17 @@ require_once __DIR__ . '/../../Controller/AuthGuard.php';
 requireAdmin();
 $backOfficeAssets = (defined('APP_BASE_URL') ? APP_BASE_URL : '../../') . 'View/BackOffice/';
 $frontOfficeAssets = (defined('APP_BASE_URL') ? APP_BASE_URL : '../../') . 'View/FrontOffice/';
+
+// Quand ce gabarit est affiché depuis index.php (racine, module Plantation), les liens relatifs du menu
+// (listeTerrains.php, ../../Tunisie2050/…) ne mènent nulle part : on les rend absolus vers View/BackOffice/.
+if (defined('APP_BASE_URL') && !defined('BO_LIENS_ABSOLUS')) {
+    define('BO_LIENS_ABSOLUS', true);
+    ob_start(function (string $html) use ($backOfficeAssets): string {
+        return preg_replace_callback('/\\b(href|src)="(?!https?:|\\/|#|mailto:|javascript:|data:|index\\.php|uploads\\/)([^"]+)"/', function ($m) use ($backOfficeAssets) {
+            return $m[1] . '="' . $backOfficeAssets . $m[2] . '"';
+        }, $html);
+    });
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -129,6 +140,11 @@ $frontOfficeAssets = (defined('APP_BASE_URL') ? APP_BASE_URL : '../../') . 'View
                 <a class="nav-link" href="listeTemoignages.php">
                     <i class="fas fa-fw fa-comments"></i>
                     <span>Témoignages</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="messagesContact.php">
+                    <i class="fas fa-fw fa-envelope"></i>
+                    <span>Messages de contact</span></a>
             </li>
 
             <hr class="sidebar-divider">
@@ -467,6 +483,8 @@ $frontOfficeAssets = (defined('APP_BASE_URL') ? APP_BASE_URL : '../../') . 'View
 
     <!-- Custom scripts for all pages-->
     <script src="<?= $backOfficeAssets ?>js/sb-admin-2.min.js"></script>
+    <!-- Langue FR/EN/AR, mode sombre et notifications : les mêmes que sur tout le site -->
+    <script src="<?= $frontOfficeAssets ?>assets/js/outils-site.js"></script>
 
 </body>
 
