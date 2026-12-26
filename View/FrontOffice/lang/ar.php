@@ -5,6 +5,13 @@
  * Les {mots} entre accolades sont remplacés par des valeurs : ne pas les traduire.
  */
 return [
+    // ---------- Menu réorganisé ----------
+    'Mon exploitation' => 'مستغلتي',
+    'Communauté' => 'المجتمع',
+    'Calendrier des ateliers' => 'رزنامة الورشات',
+    'Produits du terroir' => 'منتجات محلية',
+    'Découvrir' => 'اكتشف',
+    'Notifications' => 'الإشعارات',
     // ---------- Menu, pied de page, titres ----------
     'Accueil' => 'الرئيسية',
     'Variétés' => 'الأصناف',

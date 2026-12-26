@@ -1,0 +1,20 @@
+# Dossier des photos envoyées par les membres : uniquement des images, aucun script.
+# Compatible Apache 2.4 (XAMPP).
+
+# Pas de liste des fichiers quand on ouvre le dossier, pas de CGI
+Options -Indexes -ExecCGI
+
+# Refuse l'accès à tout fichier script (même s'il a réussi à arriver ici)
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|phps|pht|pl|py|cgi|sh|asp|aspx|jsp)$">
+    Require all denied
+</FilesMatch>
+
+# Désactive complètement PHP dans ce dossier (quand PHP tourne en module Apache, cas de XAMPP)
+<IfModule php_module>
+    php_flag engine off
+</IfModule>
+
+# Le navigateur ne doit pas "deviner" un autre type que celui annoncé
+<IfModule headers_module>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

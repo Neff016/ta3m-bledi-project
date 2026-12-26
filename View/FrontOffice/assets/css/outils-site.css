@@ -213,3 +213,12 @@
 .tbs-aller-contenu:focus { top: 12px; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(106, 153, 78, .6) !important; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* Menu : sous-menu « Tunisie 2050 » dans « Découvrir », ouvert vers la droite (vers la gauche en arabe) */
+@media (min-width: 1200px) {
+  .navmenu .dropdown .dropdown ul { left: calc(100% + 6px) !important; right: auto; }
+  .navmenu .dropdown .dropdown:hover > ul { left: 100% !important; }
+  [dir="rtl"] .navmenu .dropdown .dropdown ul, [dir="rtl"] .navmenu .dropdown .dropdown:hover > ul { left: auto !important; right: 100% !important; }
+  .navmenu .dropdown .dropdown > a .toggle-dropdown { transform: rotate(-90deg); }
+  [dir="rtl"] .navmenu .dropdown .dropdown > a .toggle-dropdown { transform: rotate(90deg); }
+}

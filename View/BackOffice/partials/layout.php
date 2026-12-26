@@ -47,7 +47,7 @@ function navActive(string $key): string
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
             <!-- Sidebar - Brand -->
-            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.php?page=dashboard">
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="dashboard.php">
                 <div class="sidebar-brand-icon rotate-n-15">
                     <i class="fas fa-seedling"></i>
                 </div>
@@ -57,7 +57,7 @@ function navActive(string $key): string
             <hr class="sidebar-divider my-0">
 
             <li class="nav-item<?= navActive('dashboard') ?>">
-                <a class="nav-link" href="index.php?page=dashboard">
+                <a class="nav-link" href="dashboard.php">
                     <i class="fas fa-fw fa-chart-pie"></i>
                     <span>Statistiques</span></a>
             </li>
@@ -186,6 +186,34 @@ function navActive(string $key): string
                 <a class="nav-link" href="../../ta3m_bledi_back/Back_Office/index.php?page=admin-inscriptions">
                     <i class="fas fa-fw fa-user-check"></i>
                     <span>Inscriptions</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">Échanges de récoltes</div>
+            <li class="nav-item">
+                <a class="nav-link" href="../../EchangesRecoltes/index.php?page=admin">
+                    <i class="fas fa-fw fa-exchange-alt"></i>
+                    <span>Tableau de bord échanges</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../EchangesRecoltes/index.php?page=admin-annonces">
+                    <i class="fas fa-fw fa-bullhorn"></i>
+                    <span>Annonces</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../EchangesRecoltes/index.php?page=admin-propositions">
+                    <i class="fas fa-fw fa-handshake"></i>
+                    <span>Propositions</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../EchangesRecoltes/index.php?page=admin-signalements">
+                    <i class="fas fa-fw fa-flag"></i>
+                    <span>Signalements</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="../../EchangesRecoltes/index.php?page=admin-membres">
+                    <i class="fas fa-fw fa-users"></i>
+                    <span>Membres</span></a>
             </li>
 
             <hr class="sidebar-divider">

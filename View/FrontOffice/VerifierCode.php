@@ -106,35 +106,45 @@ $emailMasque = mb_substr($local, 0, 2) . str_repeat('*', max(mb_strlen($local) -
           <li><a href="index.html">Accueil</a></li>
           <li class="dropdown"><a href="about.html"><span>Découvrir</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
-              <li><a href="about.html">À propos</a></li>
-              <li><a href="services.html">Produits</a></li>
-              <li><a href="testimonials.html">Témoignages</a></li>
+              <li class="dropdown"><a href="../../Tunisie2050/index.php?page=tounes"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                <ul>
+                  <li><a href="../../Tunisie2050/index.php?page=tounes">Régions</a></li>
+                  <li><a href="../../Tunisie2050/index.php?page=carte">Carte interactive</a></li>
+                  <li><a href="../../Tunisie2050/index.php?page=cultures">Cultures menacées</a></li>
+                  <li><a href="../../Tunisie2050/index.php?page=decouvrir">Découvrir les cultures</a></li>
+                  <li><a href="../../Tunisie2050/index.php?page=comparer">Avant · Aujourd'hui · 2050</a></li>
+                  <li><a href="../../Tunisie2050/index.php?page=missions">Missions</a></li>
+                  <li><a href="../../Tunisie2050/index.php?page=profil">Mon parcours 2050</a></li>
+                </ul>
+              </li>
+              <li><a href="services.html">Produits du terroir</a></li>
               <li><a href="blog.html">Blog</a></li>
+              <li><a href="about.html">À propos</a></li>
             </ul>
           </li>
-          <li class="dropdown"><a href="../../Tunisie2050/index.php?page=tounes"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <li class="dropdown"><a href="../../EchangesRecoltes/index.php?page=annonces"><span>Échanges</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
-              <li><a href="../../Tunisie2050/index.php?page=tounes">Régions</a></li>
-              <li><a href="../../Tunisie2050/index.php?page=carte">Carte interactive</a></li>
-              <li><a href="../../Tunisie2050/index.php?page=cultures">Cultures menacées</a></li>
-              <li><a href="../../Tunisie2050/index.php?page=decouvrir">Découvrir les cultures</a></li>
-              <li><a href="../../Tunisie2050/index.php?page=comparer">Avant · Aujourd'hui · 2050</a></li>
-              <li><a href="../../Tunisie2050/index.php?page=missions">Missions</a></li>
-              <li><a href="../../Tunisie2050/index.php?page=profil">Mon parcours 2050</a></li>
+              <li><a href="../../EchangesRecoltes/index.php?page=annonces">Annonces</a></li>
+              <li><a href="../../EchangesRecoltes/index.php?page=carte">Carte des échanges</a></li>
+              <li><a href="../../EchangesRecoltes/index.php?page=annonce-create">Publier une annonce</a></li>
+              <li><a href="../../EchangesRecoltes/index.php?page=mes-annonces">Mes annonces</a></li>
+              <li><a href="../../EchangesRecoltes/index.php?page=mes-propositions">Mes propositions</a></li>
+              <li><a href="../../EchangesRecoltes/index.php?page=messages">Messages</a></li>
             </ul>
           </li>
-          <li class="dropdown"><a href="../../ta3m_bledi_front/Front_Office/index.php?page=ateliers"><span>Ateliers</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <li class="dropdown"><a href="../../ta3m_bledi_front/Front_Office/index.php?page=ateliers"><span>Communauté</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
-              <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=ateliers">Nos ateliers</a></li>
-              <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=calendrier">Calendrier</a></li>
+              <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=ateliers">Ateliers</a></li>
+              <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=calendrier">Calendrier des ateliers</a></li>
               <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=mes-inscriptions">Mes inscriptions</a></li>
+              <li><a href="terrainsCommunaute.php">Terrains de la communauté</a></li>
+              <li><a href="testimonials.html">Témoignages</a></li>
             </ul>
           </li>
-          <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <li class="dropdown"><a href="tableauDeBord.php"><span>Mon exploitation</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <li><a href="tableauDeBord.php">Tableau de bord</a></li>
               <li><a href="mesTerrains.php">Mes terrains</a></li>
-              <li><a href="terrainsCommunaute.php">Terrains de la communauté</a></li>
               <li><a href="mesRecoltes.php">Mes récoltes</a></li>
               <li><a href="../../index.php?action=plantations">Mes plantations</a></li>
               <li><a href="../../index.php?action=suivis">Mes suivis</a></li>
@@ -240,6 +250,7 @@ $emailMasque = mb_substr($local, 0, 2) . str_repeat('*', max(mb_strlen($local) -
             <ul>
               <li><a href="../../Tunisie2050/index.php?page=tounes">Tunisie 2050</a></li>
               <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=ateliers">Ateliers</a></li>
+              <li><a href="../../EchangesRecoltes/index.php?page=annonces">Échanges de récoltes</a></li>
               <li><a href="recommandation.php">Recommandation IA</a></li>
               <li><a href="terrainsCommunaute.php">Terrains de la communauté</a></li>
             </ul>

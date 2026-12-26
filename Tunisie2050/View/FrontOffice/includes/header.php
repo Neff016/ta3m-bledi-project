@@ -29,34 +29,47 @@ $estAdmin = strtoupper((string) ($_SESSION['role'] ?? '')) === 'ADMIN';
     <nav id="navmenu" class="navmenu">
       <ul>
         <li><a href="<?= $site('index.html') ?>">Accueil</a></li>
-        <li class="dropdown"><a href="<?= $site('about.html') ?>"><span>Découvrir</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+        <li class="dropdown"><a href="<?= $site('about.html') ?>" class="active"><span>Découvrir</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
-            <li><a href="<?= $site('about.html') ?>">À propos</a></li>
-            <li><a href="<?= $site('services.html') ?>">Produits</a></li>
-            <li><a href="<?= $site('testimonials.html') ?>">Témoignages</a></li>
+            <li class="dropdown"><a href="<?= e(dirname(site_url('x'), 2) . '/Tunisie2050/index.php?page=tounes') ?>"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+              <ul>
+                <li><a href="<?= e(dirname(site_url('x'), 2) . '/Tunisie2050/index.php?page=tounes') ?>" class="<?= $currentPage === 'tounes' ? 'active' : '' ?>">Régions</a></li>
+                <li><a href="<?= e(dirname(site_url('x'), 2) . '/Tunisie2050/index.php?page=carte') ?>" class="<?= $currentPage === 'carte' ? 'active' : '' ?>">Carte interactive</a></li>
+                <li><a href="<?= e(dirname(site_url('x'), 2) . '/Tunisie2050/index.php?page=cultures') ?>" class="<?= $currentPage === 'cultures' ? 'active' : '' ?>">Cultures menacées</a></li>
+                <li><a href="<?= e(dirname(site_url('x'), 2) . '/Tunisie2050/index.php?page=decouvrir') ?>" class="<?= $currentPage === 'decouvrir' ? 'active' : '' ?>">Découvrir les cultures</a></li>
+                <li><a href="<?= e(dirname(site_url('x'), 2) . '/Tunisie2050/index.php?page=comparer') ?>" class="<?= $currentPage === 'comparer' ? 'active' : '' ?>">Avant · Aujourd'hui · 2050</a></li>
+                <li><a href="<?= e(dirname(site_url('x'), 2) . '/Tunisie2050/index.php?page=missions') ?>" class="<?= $currentPage === 'missions' ? 'active' : '' ?>">Missions</a></li>
+                <li><a href="<?= e(dirname(site_url('x'), 2) . '/Tunisie2050/index.php?page=profil') ?>" class="<?= $currentPage === 'profil' ? 'active' : '' ?>">Mon parcours 2050</a></li>
+              </ul>
+            </li>
+            <li><a href="<?= $site('services.html') ?>">Produits du terroir</a></li>
             <li><a href="<?= $site('blog.html') ?>">Blog</a></li>
+            <li><a href="<?= $site('about.html') ?>">À propos</a></li>
           </ul>
         </li>
-        <li class="dropdown"><a href="<?= e(url(['page' => 'tounes'])) ?>" class="active"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+        <li class="dropdown"><a href="<?= e(dirname(site_url('x'), 2) . '/EchangesRecoltes/index.php?page=annonces') ?>"><span>Échanges</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
-            <?php foreach ($pagesModule as $cle => [$icone, $libelle, $i18n]): ?>
-              <li><a href="<?= e(url(['page' => $cle])) ?>" class="<?= $currentPage === $cle ? 'active' : '' ?>"><i class="bi <?= $icone ?>"></i> <span<?= $i18n ? ' data-i18n="' . $i18n . '"' : '' ?>><?= e($libelle) ?></span></a></li>
-            <?php endforeach; ?>
+            <li><a href="<?= e(dirname(site_url('x'), 2) . '/EchangesRecoltes/index.php?page=annonces') ?>">Annonces</a></li>
+            <li><a href="<?= e(dirname(site_url('x'), 2) . '/EchangesRecoltes/index.php?page=carte') ?>">Carte des échanges</a></li>
+            <li><a href="<?= e(dirname(site_url('x'), 2) . '/EchangesRecoltes/index.php?page=annonce-create') ?>">Publier une annonce</a></li>
+            <li><a href="<?= e(dirname(site_url('x'), 2) . '/EchangesRecoltes/index.php?page=mes-annonces') ?>">Mes annonces</a></li>
+            <li><a href="<?= e(dirname(site_url('x'), 2) . '/EchangesRecoltes/index.php?page=mes-propositions') ?>">Mes propositions</a></li>
+            <li><a href="<?= e(dirname(site_url('x'), 2) . '/EchangesRecoltes/index.php?page=messages') ?>">Messages</a></li>
           </ul>
         </li>
-        <?php $ateliers = dirname(site_url('x'), 2) . '/ta3m_bledi_front/Front_Office/index.php?page='; ?>
-        <li class="dropdown"><a href="<?= e($ateliers) ?>ateliers"><span>Ateliers</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+        <li class="dropdown"><a href="<?= e(dirname(site_url('x'), 2) . '/ta3m_bledi_front/Front_Office/index.php?page=ateliers') ?>"><span>Communauté</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
-            <li><a href="<?= e($ateliers) ?>ateliers">Nos ateliers</a></li>
-            <li><a href="<?= e($ateliers) ?>calendrier">Calendrier</a></li>
-            <li><a href="<?= e($ateliers) ?>mes-inscriptions">Mes inscriptions</a></li>
+            <li><a href="<?= e(dirname(site_url('x'), 2) . '/ta3m_bledi_front/Front_Office/index.php?page=ateliers') ?>">Ateliers</a></li>
+            <li><a href="<?= e(dirname(site_url('x'), 2) . '/ta3m_bledi_front/Front_Office/index.php?page=calendrier') ?>">Calendrier des ateliers</a></li>
+            <li><a href="<?= e(dirname(site_url('x'), 2) . '/ta3m_bledi_front/Front_Office/index.php?page=mes-inscriptions') ?>">Mes inscriptions</a></li>
+            <li><a href="<?= $site('terrainsCommunaute.php') ?>">Terrains de la communauté</a></li>
+            <li><a href="<?= $site('testimonials.html') ?>">Témoignages</a></li>
           </ul>
         </li>
-        <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+        <li class="dropdown"><a href="<?= $site('tableauDeBord.php') ?>"><span>Mon exploitation</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
             <li><a href="<?= $site('tableauDeBord.php') ?>">Tableau de bord</a></li>
             <li><a href="<?= $site('mesTerrains.php') ?>">Mes terrains</a></li>
-            <li><a href="<?= $site('terrainsCommunaute.php') ?>">Terrains de la communauté</a></li>
             <li><a href="<?= $site('mesRecoltes.php') ?>">Mes récoltes</a></li>
             <li><a href="<?= e(dirname(site_url('x'), 2) . '/index.php?action=plantations') ?>">Mes plantations</a></li>
             <li><a href="<?= e(dirname(site_url('x'), 2) . '/index.php?action=suivis') ?>">Mes suivis</a></li>

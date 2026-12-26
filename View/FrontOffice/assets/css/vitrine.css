@@ -82,3 +82,10 @@
 .tb-badges-hero { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
 .tb-badges-hero span { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .35); color: #fff; padding: 5px 14px; border-radius: 30px; font-size: 14px; backdrop-filter: blur(4px); }
 .tb-badges-hero i { color: #e9d48a; margin-right: 4px; }
+
+/* Derniers échanges (module Échanges de récoltes) */
+.tb-echanges { background: linear-gradient(160deg, #8a5a2b, #b07a3c); }
+.tb-echanges .btn-cta { color: #8a5a2b; }
+.tb-lien { color: inherit; text-decoration: none; border-radius: 10px; transition: background .2s; }
+.tb-lien:hover { background: rgba(255, 255, 255, .12); color: inherit; }
+.tb-atelier small + small { display: block; }

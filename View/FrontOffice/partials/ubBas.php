@@ -46,6 +46,7 @@
             <ul>
               <li><a href="../../Tunisie2050/index.php?page=tounes">Tunisie 2050</a></li>
               <li><a href="../../ta3m_bledi_front/Front_Office/index.php?page=ateliers">Ateliers</a></li>
+              <li><a href="../../EchangesRecoltes/index.php?page=annonces">Échanges de récoltes</a></li>
               <li><a href="recommandation.php">Recommandation IA</a></li>
               <li><a href="terrainsCommunaute.php">Terrains de la communauté</a></li>
             </ul>

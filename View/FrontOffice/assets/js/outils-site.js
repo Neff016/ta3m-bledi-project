@@ -179,6 +179,10 @@
           a_recolte: '{auteur} a ajouté une récolte : {culture}, {quantite}', a_plantation: '{auteur} a ajouté la plantation « {nom} » ({culture})',
           a_suivi: '{auteur} a ajouté un suivi sur « {nom} » ({stade})', a_atelier: '{auteur} s’est inscrit à l’atelier « {nom} »',
           a_temoignage: 'Nouveau témoignage de {auteur} sur {nom}', a_avis: 'Nouvel avis sur Tunisie 2050 : « {message} »', a_contact: 'Nouveau message de {auteur} : « {nom} »',
+          e_proposition: 'Nouvelle proposition d’échange pour « {titre} »', e_acceptee: 'Votre proposition pour « {titre} » a été acceptée',
+          e_refusee: 'Votre proposition pour « {titre} » a été refusée', e_message: 'Nouveau message à propos de « {titre} »',
+          e_signalee: 'Votre annonce « {titre} » a été signalée et sera vérifiée',
+          a_annonce: '{auteur} a publié l’annonce d’échange « {titre} »', a_signalement: 'Annonce signalée à vérifier : « {titre} »',
           titre: 'Notifications', vide: 'Aucune nouvelle notification.', lu: 'Tout marquer comme lu', nouvelle: 'Nouvelle notification',
           invite: 'Connectez-vous pour voir vos notifications.', connexion: 'Se connecter',
           ilya: 'il y a {n}', min: 'min', h: 'h', j: 'j', maintenant: 'à l’instant', bientot: 'à venir' },
@@ -189,6 +193,10 @@
           a_recolte: '{auteur} added a harvest: {culture}, {quantite}', a_plantation: '{auteur} added the planting “{nom}” ({culture})',
           a_suivi: '{auteur} added a follow-up on “{nom}” ({stade})', a_atelier: '{auteur} registered for the workshop “{nom}”',
           a_temoignage: 'New testimonial from {auteur} about {nom}', a_avis: 'New feedback on Tunisia 2050: “{message}”', a_contact: 'New message from {auteur}: “{nom}”',
+          e_proposition: 'New exchange proposal for “{titre}”', e_acceptee: 'Your proposal for “{titre}” was accepted',
+          e_refusee: 'Your proposal for “{titre}” was declined', e_message: 'New message about “{titre}”',
+          e_signalee: 'Your listing “{titre}” was reported and will be checked',
+          a_annonce: '{auteur} posted the exchange listing “{titre}”', a_signalement: 'Reported listing to check: “{titre}”',
           titre: 'Notifications', vide: 'No new notifications.', lu: 'Mark all as read', nouvelle: 'New notification',
           invite: 'Log in to see your notifications.', connexion: 'Log in',
           ilya: '{n} ago', min: 'min', h: 'h', j: 'd', maintenant: 'just now', bientot: 'upcoming' },
@@ -199,13 +207,19 @@
           a_recolte: '{auteur} أضاف محصولًا: {culture}، {quantite}', a_plantation: '{auteur} أضاف الزراعة «{nom}» ({culture})',
           a_suivi: '{auteur} أضاف متابعة على «{nom}» ({stade})', a_atelier: '{auteur} سجّل في الورشة «{nom}»',
           a_temoignage: 'شهادة جديدة من {auteur} حول {nom}', a_avis: 'رأي جديد على تونس 2050: «{message}»', a_contact: 'رسالة جديدة من {auteur}: «{nom}»',
+          e_proposition: 'عرض تبادل جديد لـ«{titre}»', e_acceptee: 'تم قبول عرضك لـ«{titre}»',
+          e_refusee: 'تم رفض عرضك لـ«{titre}»', e_message: 'رسالة جديدة حول «{titre}»',
+          e_signalee: 'تم الإبلاغ عن إعلانك «{titre}» وسيتم التحقق منه',
+          a_annonce: '{auteur} نشر إعلان التبادل «{titre}»', a_signalement: 'إعلان مُبلَّغ عنه للتحقق: «{titre}»',
           titre: 'الإشعارات', vide: 'لا توجد إشعارات جديدة.', lu: 'تعليم الكل كمقروء', nouvelle: 'إشعار جديد',
           invite: 'سجّل الدخول لرؤية إشعاراتك.', connexion: 'تسجيل الدخول',
           ilya: 'منذ {n}', min: 'دقيقة', h: 'ساعة', j: 'يوم', maintenant: 'الآن', bientot: 'قادم' }
   };
   var ICONES = { badge: 'bi-award', recolte: 'bi-basket', contrat: 'bi-file-earmark-text', communaute: 'bi-people', securite: 'bi-shield-exclamation',
                  a_inscription: 'bi-person-plus', a_terrain: 'bi-geo-alt', a_recolte: 'bi-basket', a_plantation: 'bi-flower1',
-                 a_suivi: 'bi-clipboard-check', a_atelier: 'bi-calendar-check', a_temoignage: 'bi-chat-quote', a_avis: 'bi-chat-heart', a_contact: 'bi-envelope' };
+                 a_suivi: 'bi-clipboard-check', a_atelier: 'bi-calendar-check', a_temoignage: 'bi-chat-quote', a_avis: 'bi-chat-heart', a_contact: 'bi-envelope',
+                 e_proposition: 'bi-arrow-left-right', e_acceptee: 'bi-check-circle', e_refusee: 'bi-x-circle', e_message: 'bi-chat-dots',
+                 e_signalee: 'bi-flag', a_annonce: 'bi-arrow-left-right', a_signalement: 'bi-flag' };
   var T = TEXTES_NOTIF[langue];
   function lues() {
     var l; try { l = JSON.parse(lire('tb.notifsLues') || '[]'); } catch (e) { l = []; }
@@ -399,6 +413,8 @@
     ['Pages', 'bi-exclamation-triangle', 'Cultures menacées', 'Tunisie2050/index.php?page=cultures', 'menace climat'],
     ['Pages', 'bi-calendar-event', 'Nos ateliers', 'ta3m_bledi_front/Front_Office/index.php?page=ateliers', 'ateliers formation'],
     ['Pages', 'bi-calendar3', 'Calendrier', 'ta3m_bledi_front/Front_Office/index.php?page=calendrier', 'ateliers dates'],
+    ['Pages', 'bi-arrow-left-right', 'Annonces d’échange', 'EchangesRecoltes/index.php?page=annonces', 'echanges echange troc annonces surplus graines'],
+    ['Pages', 'bi-map', 'Carte des échanges', 'EchangesRecoltes/index.php?page=carte', 'echanges carte annonces'],
     ['Mon espace', 'bi-speedometer2', 'Tableau de bord', 'View/FrontOffice/tableauDeBord.php', 'dashboard statistiques'],
     ['Mon espace', 'bi-geo-alt', 'Mes terrains', 'View/FrontOffice/mesTerrains.php', 'terrains parcelles'],
     ['Mon espace', 'bi-plus-circle', 'Ajouter un terrain', 'View/FrontOffice/ajouterTerrain.php', 'nouveau terrain'],
@@ -411,6 +427,10 @@
     ['Mon espace', 'bi-globe2', 'Bilan environnemental', 'View/FrontOffice/bilanEnvironnemental.php', 'carbone eau environnement'],
     ['Mon espace', 'bi-people', 'Terrains de la communauté', 'View/FrontOffice/terrainsCommunaute.php', 'communaute partage'],
     ['Mon espace', 'bi-calendar-check', 'Mes inscriptions', 'ta3m_bledi_front/Front_Office/index.php?page=mes-inscriptions', 'ateliers reservations'],
+    ['Mon espace', 'bi-megaphone', 'Publier une annonce', 'EchangesRecoltes/index.php?page=annonce-create', 'echange publier vendre donner'],
+    ['Mon espace', 'bi-card-list', 'Mes annonces', 'EchangesRecoltes/index.php?page=mes-annonces', 'echanges annonces'],
+    ['Mon espace', 'bi-arrow-left-right', 'Mes propositions', 'EchangesRecoltes/index.php?page=mes-propositions', 'echanges propositions offres'],
+    ['Mon espace', 'bi-chat-dots', 'Messages', 'EchangesRecoltes/index.php?page=messages', 'echanges messages discussion'],
     ['Mon compte', 'bi-person', 'Mon profil', 'View/FrontOffice/profil.php', 'compte profil photo'],
     ['Mon compte', 'bi-award', 'Mes badges', 'View/FrontOffice/mesBadges.php', 'badges points niveau'],
     ['Mon compte', 'bi-shield-lock', 'Centre de sécurité', 'View/FrontOffice/securite.php', 'securite mot de passe appareils'],
@@ -421,6 +441,8 @@
     ['Back Office', 'bi-basket', 'Récoltes', 'View/BackOffice/listeRecoltes.php', 'admin recoltes'],
     ['Back Office', 'bi-flower1', 'Plantations', 'index.php?action=admin_plantations', 'admin plantations'],
     ['Back Office', 'bi-calendar-event', 'Gérer les ateliers', 'ta3m_bledi_back/Back_Office/index.php?page=admin-ateliers', 'admin ateliers'],
+    ['Back Office', 'bi-arrow-left-right', 'Tableau de bord échanges', 'EchangesRecoltes/index.php?page=admin', 'admin echanges annonces'],
+    ['Back Office', 'bi-flag', 'Annonces signalées', 'EchangesRecoltes/index.php?page=admin-signalements', 'admin signalements moderation'],
     ['Back Office', 'bi-chat-quote', 'Témoignages', 'View/BackOffice/listeTemoignages.php', 'admin moderation temoignages'],
     ['Back Office', 'bi-envelope', 'Messages de contact', 'View/BackOffice/messagesContact.php', 'admin messages contact'],
     ['Back Office', 'bi-globe-europe-africa', 'Tableau de bord 2050', 'Tunisie2050/index.php?page=admin-dashboard', 'admin tunisie 2050'],
@@ -511,7 +533,7 @@
     creerOutils();
     // Même en français : les textes anglais du modèle (Home, About Us…) sont traduits
     var s = document.createElement('script');
-    s.src = BASE + 'traductions.php?v=9';   // changer le numéro quand le dictionnaire change
+    s.src = BASE + 'traductions.php?v=12';   // changer le numéro quand le dictionnaire change
     s.onload = function () { D = (window.TB_DICO && window.TB_DICO[langue]) || {}; appliquerLangue(); };
     document.head.appendChild(s);
   }

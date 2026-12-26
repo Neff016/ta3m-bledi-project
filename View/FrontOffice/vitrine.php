@@ -5,6 +5,7 @@
  *  - activité par wilaya (nombre de terrains et hectares) pour la carte de la communauté
  *  - saison actuelle et cultures conseillées (table culture)
  *  - prochains ateliers
+ *  - 3 dernières annonces d'échange (module EchangesRecoltes)
  *  - 3 derniers témoignages validés par l'administrateur
  * Utilisé par assets/js/vitrine.js. Mis en cache 5 minutes dans le navigateur.
  */
@@ -56,7 +57,12 @@ $ateliers = $lignes("SELECT title, category, workshop_date, location, icon FROM 
 $temoignages = $lignes("SELECT author, region, variety_name, rating, text FROM testimonials
                         WHERE status = 'Validé' ORDER BY created_at DESC LIMIT 3");
 
+// Dernières annonces du module Échanges de récoltes (base racines_de_demain ; ignoré si elle n'est pas importée)
+$echanges = $lignes("SELECT idAnnonce, titre, categorie, quantite, unite, localisation, echangeSouhaite
+                     FROM racines_de_demain.annonce WHERE statut = 'active' ORDER BY datePublication DESC LIMIT 3");
+
 echo json_encode([
+    'echanges' => $echanges,
     'temoignages' => $temoignages,
     'chiffres' => $chiffres,
     'wilayas'  => $wilayas,

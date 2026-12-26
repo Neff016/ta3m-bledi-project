@@ -60,6 +60,19 @@
       }).join('') : '<p>Aucun atelier prévu pour le moment.</p>';
     }
 
+    // 3 ter. Dernières annonces d'échange
+    var ech = document.getElementById('tbEchanges');
+    if (ech) {
+      var icones = { graines: '🌱', fruits: '🍊', 'légumes': '🥕', herbes: '🌿' };
+      ech.innerHTML = (d.echanges || []).length ? d.echanges.map(function (a) {
+        var q = String(a.quantite).replace(/\.0+$|(\.\d*?)0+$/, '$1');
+        return '<a class="tb-atelier tb-lien" href="../../EchangesRecoltes/index.php?page=annonce&id=' + encodeURIComponent(a.idAnnonce) + '">' +
+          '<span class="tb-atelier-icone">' + (icones[a.categorie] || '🌾') + '</span><div><strong>' + echapper(a.titre) + '</strong>' +
+          '<small>' + echapper(q + ' ' + a.unite) + ' · <i class="bi bi-geo-alt"></i> ' + echapper(a.localisation) + '</small>' +
+          '<small><i class="bi bi-arrow-left-right"></i> ' + echapper(a.echangeSouhaite) + '</small></div></a>';
+      }).join('') : '<p>Aucune annonce pour le moment.</p>';
+    }
+
     // 3 bis. Derniers témoignages validés par l'administrateur (vrais avis)
     var tem = document.getElementById('tbTemoignages');
     if (tem && (d.temoignages || []).length) {

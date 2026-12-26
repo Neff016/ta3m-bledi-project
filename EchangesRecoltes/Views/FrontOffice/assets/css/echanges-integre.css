@@ -1,0 +1,40 @@
+/* Module « Échanges de récoltes » dans le site Taam Bledi : réglages d'intégration */
+.er-zone { background: var(--bg); padding-bottom: 2rem; }
+.er-zone .er-contenu { padding-top: 1.5rem; min-height: 60vh; }
+.header .logo img { max-height: 120px; }
+.ub-menu-avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #2f5d45; color: #fff; font-size: .8rem; font-weight: 700; margin-inline-end: 6px; }
+.navmenu .dropdown ul a { justify-content: flex-start; }
+
+/* Barre du module, sous le menu du site */
+.er-zone .er-barre { position: static; z-index: 2; border-top: 1px solid var(--line); }
+.er-zone .er-barre .header-inner { margin: 0 auto; }
+.er-zone .er-barre .brand-tag { font-weight: 700; color: var(--green-dark); font-size: .95rem; }
+
+/* Boutons du module : garder leur propre style même avec Bootstrap */
+.er-zone .btn:focus-visible { box-shadow: 0 0 0 3px rgba(75, 107, 85, .35); }
+
+/* Mode sombre du site */
+[data-theme="dark"] .er-zone {
+    --bg: #121a15; --white: #1b2620; --ink: #dfe8e1; --muted: #9db0a3; --line: #2c3b31; --field-line: #34463a;
+    --green-dark: #cfe3d6; --green-pale: #213229;
+}
+[data-theme="dark"] .er-zone input, [data-theme="dark"] .er-zone select, [data-theme="dark"] .er-zone textarea { background: #16201a; color: var(--ink); }
+[data-theme="dark"] .er-zone .nav a, [data-theme="dark"] .er-zone .brand-tag { color: #c4d4ca; }
+[data-theme="dark"] .er-zone .nav a.active, [data-theme="dark"] .er-zone .nav a:hover { color: #9fd3ad; }
+[data-theme="dark"] .er-zone .btn:not(.btn-light):not(.btn-outline) { color: #fff; }
+
+/* ===== Intégration complète : mêmes polices, couleurs et titres que le site ===== */
+.er-zone {
+    --sans: var(--default-font); --serif: var(--heading-font);
+    --green: #116530; --green-dark: #0d4f25; --green-light: #6a994e; --green-pale: #e7f2ea;
+    --bg: transparent; --ink: var(--default-color); --radius: 14px;
+    padding-top: 40px;
+}
+.er-zone h1, .er-zone h2, .er-zone h3 { color: var(--heading-color); font-family: var(--heading-font); }
+.er-zone .hero { display: none; }                       /* remplacé par le titre de page du site */
+.page-title .er-titre-btn { display: inline-block; margin-top: 18px; background: #fff; color: #116530; font-weight: 700;
+    border-radius: 30px; padding: 10px 26px; text-decoration: none; transition: transform .2s; }
+.page-title .er-titre-btn:hover { transform: translateY(-2px); color: #0d4f25; }
+.er-zone .btn { border-radius: 30px; }
+.er-zone .card { border-radius: var(--radius); }
+[data-theme="dark"] .er-zone { --bg: transparent; }

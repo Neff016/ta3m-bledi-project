@@ -77,6 +77,14 @@ $lienSidebar = function (string $fichier, string $icone, string $texte) use ($bo
             <?= $lienSidebar('../../ta3m_bledi_back/Back_Office/index.php?page=admin-inscriptions', 'fa-user-check', 'Inscriptions') ?>
 
             <hr class="sidebar-divider">
+            <div class="sidebar-heading">Échanges de récoltes</div>
+            <?= $lienSidebar('../../EchangesRecoltes/index.php?page=admin', 'fa-exchange-alt', 'Tableau de bord échanges') ?>
+            <?= $lienSidebar('../../EchangesRecoltes/index.php?page=admin-annonces', 'fa-bullhorn', 'Annonces') ?>
+            <?= $lienSidebar('../../EchangesRecoltes/index.php?page=admin-propositions', 'fa-handshake', 'Propositions') ?>
+            <?= $lienSidebar('../../EchangesRecoltes/index.php?page=admin-signalements', 'fa-flag', 'Signalements') ?>
+            <?= $lienSidebar('../../EchangesRecoltes/index.php?page=admin-membres', 'fa-users', 'Membres') ?>
+
+            <hr class="sidebar-divider">
             <li class="nav-item"><a class="nav-link" href="../FrontOffice/index.html"><i class="fas fa-fw fa-globe"></i> <span>Voir le site</span></a></li>
             <hr class="sidebar-divider d-none d-md-block">
             <div class="text-center d-none d-md-inline"><button class="rounded-circle border-0" id="sidebarToggle"></button></div>

@@ -59,35 +59,45 @@ $frontAssetBase = (defined('APP_BASE_URL') ? APP_BASE_URL : '../../') . 'View/Fr
           <li><a href="<?= $frontAssetBase ?>index.html">Home</a></li>
           <li class="dropdown"><a href="<?= $frontAssetBase ?>about.html"><span>Découvrir</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
-              <li><a href="<?= $frontAssetBase ?>about.html">À propos</a></li>
-              <li><a href="<?= $frontAssetBase ?>services.html">Produits</a></li>
-              <li><a href="<?= $frontAssetBase ?>testimonials.html">Témoignages</a></li>
+              <li class="dropdown"><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=tounes"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+                <ul>
+                  <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=tounes">Régions</a></li>
+                  <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=carte">Carte interactive</a></li>
+                  <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=cultures">Cultures menacées</a></li>
+                  <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=decouvrir">Découvrir les cultures</a></li>
+                  <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=comparer">Avant · Aujourd'hui · 2050</a></li>
+                  <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=missions">Missions</a></li>
+                  <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=profil">Mon parcours 2050</a></li>
+                </ul>
+              </li>
+              <li><a href="<?= $frontAssetBase ?>services.html">Produits du terroir</a></li>
               <li><a href="<?= $frontAssetBase ?>blog.html">Blog</a></li>
+              <li><a href="<?= $frontAssetBase ?>about.html">À propos</a></li>
             </ul>
           </li>
-          <li class="dropdown"><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=tounes"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <li class="dropdown"><a href="<?= $frontAssetBase ?>../../EchangesRecoltes/index.php?page=annonces"><span>Échanges</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
-              <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=tounes">Régions</a></li>
-              <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=carte">Carte interactive</a></li>
-              <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=cultures">Cultures menacées</a></li>
-              <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=decouvrir">Découvrir les cultures</a></li>
-              <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=comparer">Avant · Aujourd'hui · 2050</a></li>
-              <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=missions">Missions</a></li>
-              <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=profil">Mon parcours 2050</a></li>
+              <li><a href="<?= $frontAssetBase ?>../../EchangesRecoltes/index.php?page=annonces">Annonces</a></li>
+              <li><a href="<?= $frontAssetBase ?>../../EchangesRecoltes/index.php?page=carte">Carte des échanges</a></li>
+              <li><a href="<?= $frontAssetBase ?>../../EchangesRecoltes/index.php?page=annonce-create">Publier une annonce</a></li>
+              <li><a href="<?= $frontAssetBase ?>../../EchangesRecoltes/index.php?page=mes-annonces">Mes annonces</a></li>
+              <li><a href="<?= $frontAssetBase ?>../../EchangesRecoltes/index.php?page=mes-propositions">Mes propositions</a></li>
+              <li><a href="<?= $frontAssetBase ?>../../EchangesRecoltes/index.php?page=messages">Messages</a></li>
             </ul>
           </li>
-          <li class="dropdown"><a href="<?= $frontAssetBase ?>../../ta3m_bledi_front/Front_Office/index.php?page=ateliers"><span>Ateliers</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <li class="dropdown"><a href="<?= $frontAssetBase ?>../../ta3m_bledi_front/Front_Office/index.php?page=ateliers"><span>Communauté</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
-              <li><a href="<?= $frontAssetBase ?>../../ta3m_bledi_front/Front_Office/index.php?page=ateliers">Nos ateliers</a></li>
-              <li><a href="<?= $frontAssetBase ?>../../ta3m_bledi_front/Front_Office/index.php?page=calendrier">Calendrier</a></li>
+              <li><a href="<?= $frontAssetBase ?>../../ta3m_bledi_front/Front_Office/index.php?page=ateliers">Ateliers</a></li>
+              <li><a href="<?= $frontAssetBase ?>../../ta3m_bledi_front/Front_Office/index.php?page=calendrier">Calendrier des ateliers</a></li>
               <li><a href="<?= $frontAssetBase ?>../../ta3m_bledi_front/Front_Office/index.php?page=mes-inscriptions">Mes inscriptions</a></li>
+              <li><a href="<?= $frontAssetBase ?>terrainsCommunaute.php">Terrains de la communauté</a></li>
+              <li><a href="<?= $frontAssetBase ?>testimonials.html">Témoignages</a></li>
             </ul>
           </li>
-          <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <li class="dropdown"><a href="<?= $frontAssetBase ?>tableauDeBord.php" class="active"><span>Mon exploitation</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
             <ul>
               <li><a href="<?= $frontAssetBase ?>tableauDeBord.php">Tableau de bord</a></li>
               <li><a href="<?= $frontAssetBase ?>mesTerrains.php">Mes terrains</a></li>
-              <li><a href="<?= $frontAssetBase ?>terrainsCommunaute.php">Terrains de la communauté</a></li>
               <li><a href="<?= $frontAssetBase ?>mesRecoltes.php">Mes récoltes</a></li>
               <li><a href="<?= $frontAssetBase ?>../../index.php?action=plantations">Mes plantations</a></li>
               <li><a href="<?= $frontAssetBase ?>../../index.php?action=suivis">Mes suivis</a></li>
@@ -151,6 +161,7 @@ $frontAssetBase = (defined('APP_BASE_URL') ? APP_BASE_URL : '../../') . 'View/Fr
             <ul>
               <li><a href="<?= $frontAssetBase ?>../../Tunisie2050/index.php?page=tounes">Tunisie 2050</a></li>
               <li><a href="<?= $frontAssetBase ?>../../ta3m_bledi_front/Front_Office/index.php?page=ateliers">Ateliers</a></li>
+              <li><a href="<?= $frontAssetBase ?>../../EchangesRecoltes/index.php?page=annonces">Échanges de récoltes</a></li>
               <li><a href="<?= $frontAssetBase ?>recommandation.php">Recommandation IA</a></li>
               <li><a href="<?= $frontAssetBase ?>terrainsCommunaute.php">Terrains de la communauté</a></li>
             </ul>

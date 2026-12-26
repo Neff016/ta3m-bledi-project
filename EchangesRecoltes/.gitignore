@@ -1,0 +1,26 @@
+# Photos envoyées par les membres (on garde seulement le dossier)
+uploads/annonces/*
+!uploads/annonces/.gitkeep
+!uploads/annonces/.htaccess
+
+# Dépendances et secrets
+vendor/
+.env
+config.local.php
+
+# Éditeurs / système
+.DS_Store
+.vscode/
+.idea/
+*.log
+
+# Sauvegardes, fichiers temporaires et captures de test
+*.bak
+*.sql.bak
+*.tmp
+*.swp
+*~
+captures/
+screenshots/
+Thumbs.db
+desktop.ini

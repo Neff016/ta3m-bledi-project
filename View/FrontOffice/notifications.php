@@ -9,8 +9,10 @@
  *   - contrat    : contrat foncier qui se termine dans moins de 30 jours
  *   - communaute : terrain partagé par un autre agriculteur ces 7 derniers jours
  *   - securite   : tentatives de connexion échouées sur le compte ces 7 derniers jours
+ *   - e_proposition, e_acceptee, e_refusee, e_message, e_signalee : notifications non lues du module Échanges de récoltes
  * Pour l'ADMIN en plus (tout ce que les autres utilisateurs ajoutent, 14 derniers jours) :
- *   - a_inscription, a_terrain, a_recolte, a_plantation, a_suivi, a_atelier, a_temoignage, a_contact, a_avis (Tunisie 2050)
+ *   - a_inscription, a_terrain, a_recolte, a_plantation, a_suivi, a_atelier, a_temoignage, a_contact, a_avis (Tunisie 2050),
+ *     a_annonce et a_signalement (Échanges de récoltes)
  *
  * « Lue » : enregistré dans la table notification_lue (SQL/ta3m_bledi_notifications.sql), donc sur tous les appareils.
  * POST cles[]=…&csrf_token=… : marque des notifications comme lues.
@@ -105,6 +107,25 @@ if ($echecs && (int) $echecs[0]['n'] > 0) {
 }
 
 
+// Échanges de récoltes (base « racines_de_demain » du module EchangesRecoltes) : notifications non lues du membre
+$echangesTypes = ['nouvelle_proposition' => 'e_proposition', 'proposition_acceptee' => 'e_acceptee',
+                  'proposition_refusee' => 'e_refusee', 'nouveau_message' => 'e_message', 'annonce_signalee' => 'e_signalee'];
+$monEmail = $lire('SELECT email FROM utilisateur WHERE id = ?', [$id])[0]['email'] ?? '';
+if ($monEmail !== '') {
+    foreach ($lire("SELECT n.idNotification, n.type, n.dateNotification, a.titre
+                    FROM racines_de_demain.notification n
+                    JOIN racines_de_demain.utilisateur ru ON ru.idUtilisateur = n.idUtilisateur
+                    JOIN racines_de_demain.annonce a ON a.idAnnonce = n.idAnnonce
+                    WHERE ru.email = ? AND n.lue = 0 AND n.type <> 'nouvelle_annonce'
+                    ORDER BY n.dateNotification DESC LIMIT 5", [$monEmail]) as $l) {
+        if (isset($echangesTypes[$l['type']])) {
+            $liste[] = ['id' => 'echange-' . $l['idNotification'], 'type' => $echangesTypes[$l['type']], 'quand' => $l['dateNotification'],
+                        'v' => ['titre' => $l['titre']], 'lien' => '../../EchangesRecoltes/index.php?page=notifications'];
+        }
+    }
+}
+
+
 // ---------- ADMIN : ce que les autres utilisateurs ajoutent ----------
 if (strtoupper((string) ($_SESSION['role'] ?? '')) === 'ADMIN') {
     $depuis = date('Y-m-d H:i:s', strtotime('-14 days'));
@@ -157,6 +178,20 @@ if (strtoupper((string) ($_SESSION['role'] ?? '')) === 'ADMIN') {
     foreach ($lire("SELECT id, nom, sujet, dateEnvoi FROM message_contact
                     WHERE dateEnvoi >= ? AND traite = 0 ORDER BY dateEnvoi DESC LIMIT 10", [$depuis]) as $l) {
         $ajouter('a_contact', 'a-con-' . $l['id'], $l['dateEnvoi'], ['auteur' => $l['nom'], 'nom' => $l['sujet']], '../BackOffice/messagesContact.php');
+    }
+    // Échanges de récoltes : nouvelles annonces et annonces signalées
+    foreach ($lire("SELECT a.idAnnonce, a.titre, a.statut, a.datePublication,
+                           TRIM(CONCAT(ru.prenom, ' ', ru.nom)) AS auteur
+                    FROM racines_de_demain.annonce a
+                    JOIN racines_de_demain.utilisateur ru ON ru.idUtilisateur = a.idUtilisateur
+                    WHERE a.datePublication >= ? AND ru.email <> ? ORDER BY a.datePublication DESC LIMIT 10", [$depuis, $monEmail]) as $l) {
+        $ajouter('a_annonce', 'a-ann-' . $l['idAnnonce'], $l['datePublication'], ['auteur' => $l['auteur'], 'titre' => $l['titre']],
+                 '../../EchangesRecoltes/index.php?page=admin-annonce&id=' . $l['idAnnonce']);
+    }
+    foreach ($lire("SELECT idAnnonce, titre, datePublication FROM racines_de_demain.annonce
+                    WHERE statut = 'signalée' ORDER BY datePublication DESC LIMIT 10", []) as $l) {
+        $ajouter('a_signalement', 'a-sig-' . $l['idAnnonce'], $l['datePublication'], ['titre' => $l['titre']],
+                 '../../EchangesRecoltes/index.php?page=admin-signalements');
     }
     // Avis envoyés depuis Tunisie 2050 (fichier JSON du module)
     $fichierAvis = __DIR__ . '/../../Tunisie2050/storage/feedback.json';

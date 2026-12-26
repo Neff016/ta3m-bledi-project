@@ -21,37 +21,45 @@ $prenom = (string) ($_SESSION['prenom'] ?? '');
         <li><a href="<?= $site('index.html') ?>">Accueil</a></li>
         <li class="dropdown"><a href="<?= $site('about.html') ?>"><span>Découvrir</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
-            <li><a href="<?= $site('about.html') ?>">À propos</a></li>
-            <li><a href="<?= $site('services.html') ?>">Produits</a></li>
-            <li><a href="<?= $site('testimonials.html') ?>">Témoignages</a></li>
+            <li class="dropdown"><a href="<?= e($racine) ?>/Tunisie2050/index.php?page=tounes"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+              <ul>
+                <li><a href="<?= e($racine) ?>/Tunisie2050/index.php?page=tounes">Régions</a></li>
+                <li><a href="<?= e($racine) ?>/Tunisie2050/index.php?page=carte">Carte interactive</a></li>
+                <li><a href="<?= e($racine) ?>/Tunisie2050/index.php?page=cultures">Cultures menacées</a></li>
+                <li><a href="<?= e($racine) ?>/Tunisie2050/index.php?page=decouvrir">Découvrir les cultures</a></li>
+                <li><a href="<?= e($racine) ?>/Tunisie2050/index.php?page=comparer">Avant · Aujourd'hui · 2050</a></li>
+                <li><a href="<?= e($racine) ?>/Tunisie2050/index.php?page=missions">Missions</a></li>
+                <li><a href="<?= e($racine) ?>/Tunisie2050/index.php?page=profil">Mon parcours 2050</a></li>
+              </ul>
+            </li>
+            <li><a href="<?= $site('services.html') ?>">Produits du terroir</a></li>
             <li><a href="<?= $site('blog.html') ?>">Blog</a></li>
+            <li><a href="<?= $site('about.html') ?>">À propos</a></li>
           </ul>
         </li>
-        <li class="dropdown"><a href="<?= e($t50) ?>tounes"><span>Tunisie 2050</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+        <li class="dropdown"><a href="<?= e($racine) ?>/EchangesRecoltes/index.php?page=annonces"><span>Échanges</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
-            <li><a href="<?= e($t50) ?>tounes">Régions</a></li>
-            <li><a href="<?= e($t50) ?>carte">Carte interactive</a></li>
-            <li><a href="<?= e($t50) ?>cultures">Cultures menacées</a></li>
-            <li><a href="<?= e($t50) ?>decouvrir">Découvrir les cultures</a></li>
-            <li><a href="<?= e($t50) ?>comparer">Avant · Aujourd'hui · 2050</a></li>
-            <li><a href="<?= e($t50) ?>missions">Missions</a></li>
-            <li><a href="<?= e($t50) ?>profil">Mon parcours 2050</a></li>
+            <li><a href="<?= e($racine) ?>/EchangesRecoltes/index.php?page=annonces">Annonces</a></li>
+            <li><a href="<?= e($racine) ?>/EchangesRecoltes/index.php?page=carte">Carte des échanges</a></li>
+            <li><a href="<?= e($racine) ?>/EchangesRecoltes/index.php?page=annonce-create">Publier une annonce</a></li>
+            <li><a href="<?= e($racine) ?>/EchangesRecoltes/index.php?page=mes-annonces">Mes annonces</a></li>
+            <li><a href="<?= e($racine) ?>/EchangesRecoltes/index.php?page=mes-propositions">Mes propositions</a></li>
+            <li><a href="<?= e($racine) ?>/EchangesRecoltes/index.php?page=messages">Messages</a></li>
           </ul>
         </li>
-        <li class="dropdown"><a href="<?= e(FRONT_OFFICE_URL) ?>?page=ateliers" class="active"><span>Ateliers</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+        <li class="dropdown"><a href="<?= e($racine) ?>/ta3m_bledi_front/Front_Office/index.php?page=ateliers" class="active"><span>Communauté</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
-            <li><a href="<?= e(FRONT_OFFICE_URL) ?>?page=ateliers">Nos ateliers</a></li>
-            <li><a href="<?= e(FRONT_OFFICE_URL) ?>?page=calendrier">Calendrier</a></li>
-            <?php if ($compte && $compte['role'] !== 'admin'): ?>
-              <li><a href="<?= e(FRONT_OFFICE_URL) ?>?page=mes-inscriptions">Mes inscriptions</a></li>
-            <?php endif; ?>
+            <li><a href="<?= e($racine) ?>/ta3m_bledi_front/Front_Office/index.php?page=ateliers">Ateliers</a></li>
+            <li><a href="<?= e($racine) ?>/ta3m_bledi_front/Front_Office/index.php?page=calendrier">Calendrier des ateliers</a></li>
+            <li><a href="<?= e($racine) ?>/ta3m_bledi_front/Front_Office/index.php?page=mes-inscriptions">Mes inscriptions</a></li>
+            <li><a href="<?= $site('terrainsCommunaute.php') ?>">Terrains de la communauté</a></li>
+            <li><a href="<?= $site('testimonials.html') ?>">Témoignages</a></li>
           </ul>
         </li>
-        <li class="dropdown"><a href="#"><span>Terrains &amp; Récoltes</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+        <li class="dropdown"><a href="<?= $site('tableauDeBord.php') ?>"><span>Mon exploitation</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
           <ul>
             <li><a href="<?= $site('tableauDeBord.php') ?>">Tableau de bord</a></li>
             <li><a href="<?= $site('mesTerrains.php') ?>">Mes terrains</a></li>
-            <li><a href="<?= $site('terrainsCommunaute.php') ?>">Terrains de la communauté</a></li>
             <li><a href="<?= $site('mesRecoltes.php') ?>">Mes récoltes</a></li>
             <li><a href="<?= e($racine) ?>/index.php?action=plantations">Mes plantations</a></li>
             <li><a href="<?= e($racine) ?>/index.php?action=suivis">Mes suivis</a></li>
