@@ -57,9 +57,9 @@ class RecolteController
             $like = '%' . $filtres['q'] . '%';
             $params += ['q1' => $like, 'q2' => $like, 'q3' => $like, 'q4' => $like];
         }
-        if (in_array($filtres['Ville'] ?? '', TerrainController::Ville, true)) {
-            $where[] = "t.localisation = :Ville";
-            $params['Ville'] = $filtres['Ville'];
+        if (in_array($filtres['wilaya'] ?? '', TerrainController::WILAYAS, true)) {
+            $where[] = "t.localisation = :wilaya";
+            $params['wilaya'] = $filtres['wilaya'];
         }
         if (self::dateValide($filtres['du'] ?? '')) {
             $where[] = "r.dateRecolte >= :du";

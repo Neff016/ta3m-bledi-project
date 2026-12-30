@@ -23,6 +23,7 @@ if (isset($versSite[$_GET['page'] ?? ''])) {
 
 $routes = [
     'GET ateliers' => [WorkshopController::class, 'index'],
+    'GET atelier' => [WorkshopController::class, 'details'],
     'GET calendrier' => [WorkshopController::class, 'calendar'],
     'GET mes-inscriptions' => [RegistrationController::class, 'mine'],
     'POST inscription' => [RegistrationController::class, 'store'],

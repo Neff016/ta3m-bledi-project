@@ -131,7 +131,7 @@ ta3m-bledi-project/
    | 8 | `SQL/ta3m_bledi_terrains_communaute.sql` | terrains de la communauté |
    | 9 | `SQL/database.sql` | Musée : 16 variétés et témoignages |
    | 10 | `SQL/plantation_suivi.sql` | plantations et suivis |
-   | 11 | `Ateliers/Database/ta3m_bledi.sql` | ateliers et inscriptions |
+   | 11 | `Ateliers/Database/ta3m_bledi.sql` | ateliers et inscriptions (base déjà créée avant le 30/12 ? importer aussi `Ateliers/Database/migrations/20261208_workshops_and_registration_status.sql`) |
    | 12 | `SQL/ta3m_bledi_notifications.sql` | notifications lues, messages de contact |
    | 13 | `EchangesRecoltes/racines_de_demain.sql` | **crée une base séparée `racines_de_demain`** pour les échanges (ne modifie pas `ta3m_bledi`) |
    | 14 | `EchangesRecoltes/demo_tableau_de_bord.sql` *(facultatif)* | exemples pour les graphiques du Back Office des échanges |
@@ -466,8 +466,8 @@ Explorer comment le climat transformera l'agriculture de chaque région tunisien
 
 ## Module Ateliers — Youssef Trabelsi
 
-- **Front Office** (`Ateliers/Front_Office/index.php`) : liste des ateliers (`?page=ateliers`), **calendrier** (`?page=calendrier`), inscription et annulation, mes inscriptions (`?page=mes-inscriptions`)
-- **Back Office** (`Ateliers/Back_Office/index.php`, dans le Back Office du site) : CRUD des ateliers, calendrier, liste des inscriptions, **export PDF** des inscrits, suppression d'une inscription
+- **Front Office** (`Ateliers/Front_Office/index.php`) : liste des ateliers (`?page=ateliers`) avec recommandations selon vos inscriptions, **page détail** d'un atelier (`?page=atelier&id=…` : photo, date, heure, durée, lieu, formateur, places restantes), **calendrier** (`?page=calendrier`), inscription et annulation (impossible pour un atelier passé ou complet), mes inscriptions (`?page=mes-inscriptions`)
+- **Back Office** (`Ateliers/Back_Office/index.php`, dans le Back Office du site) : tableau de bord avec graphiques (inscriptions par mois, ateliers par catégorie, inscriptions par atelier), CRUD des ateliers (heure, durée, formateur, photo, statut actif / brouillon / annulé ; la capacité ne peut pas descendre sous le nombre d'inscrits), calendrier, inscriptions avec filtres, **confirmation / annulation** d'une inscription, **export PDF** des inscrits
 - Le compte du site est retrouvé (par son email) dans la table `users` du module ; un admin est envoyé vers le Back Office
 - Tables : `workshops`, `users`, `registrations` (`Ateliers/Database/ta3m_bledi.sql`)
 - Détails : `Ateliers/README_INSTALLATION.txt`

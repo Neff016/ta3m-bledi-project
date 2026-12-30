@@ -29,6 +29,7 @@ $routes = [
     'GET admin-calendrier' => [AdminController::class, 'calendar'],
     'GET admin-inscriptions' => [AdminController::class, 'registrations'],
     'GET admin-inscriptions-export' => [AdminController::class, 'exportRegistrations'],
+    'POST admin-inscription-status' => [AdminController::class, 'updateRegistrationStatus'],
     'POST admin-inscription-delete' => [AdminController::class, 'deleteRegistration'],
 ];
 $key = ($_SERVER['REQUEST_METHOD'] ?? 'GET') . ' ' . ($_GET['page'] ?? 'admin');

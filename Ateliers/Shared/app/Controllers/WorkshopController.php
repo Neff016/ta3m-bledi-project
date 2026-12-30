@@ -5,8 +5,21 @@ class WorkshopController extends Controller
 {
     public function index(): void
     {
-        $workshops = (new Workshop())->all(true);
-        $this->render('ateliers', ['workshops' => $workshops], 'Ta3m Bledi | Ateliers');
+        $workshops = (new Workshop())->publicCatalog();
+        $recommendations = is_logged_in() && !is_admin() ? (new Workshop())->recommendations((int) current_user()['id']) : [];
+        $this->render('ateliers', ['workshops' => $workshops, 'recommendations' => $recommendations], 'Ta3m Bledi | Ateliers');
+    }
+
+    public function details(): void
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $workshop = $id ? (new Workshop())->findAvailable($id) : null;
+        if (!$workshop) {
+            http_response_code(404);
+            $this->render('404', [], 'Atelier introuvable');
+            return;
+        }
+        $this->render('atelier-detail', ['workshop' => $workshop, 'isPast' => $workshop['workshop_date'] < date('Y-m-d')], $workshop['title']);
     }
 
     public function calendar(): void

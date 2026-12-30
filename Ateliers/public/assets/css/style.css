@@ -199,3 +199,34 @@
 [data-theme="dark"] .at-zone .card,[data-theme="dark"] .at-zone .panel,[data-theme="dark"] .at-zone .stat-card,[data-theme="dark"] .at-zone .cal-cell,[data-theme="dark"] .at-zone .filters input,[data-theme="dark"] .at-zone .filters select{background:var(--surface-color)!important;color:var(--default-color);border-color:#2a3830}
 [data-theme="dark"] .at-zone .card h3,[data-theme="dark"] .at-zone .section-head h2,[data-theme="dark"] .at-zone .panel h3,[data-theme="dark"] .at-zone .cal-title,[data-theme="dark"] .at-zone .cal-num{color:#cfe3d6}
 .at-zone{--g900:#315d4b;--g700:#4f8065}
+
+/* ===== Mise à jour de Youssef (30/12) : détail d'un atelier, filtres et graphiques du Back Office ===== */
+.at-zone .workshop-image {width:100%;object-fit:cover}
+.at-zone .tag-past {background:#f1f2ef;color:#778078}
+.at-zone .workshop-detail {display:grid;grid-template-columns:minmax(260px, .8fr) 1.2fr;gap:24px;padding:24px;margin-top:16px}
+.at-zone .detail-image, .at-zone .detail-art {width:100%;min-height:280px;max-height:460px;object-fit:cover;border-radius:14px}
+.at-zone .detail-art {display:grid;place-items:center;background:#e5efe8;font-size:90px}
+.at-zone .detail-content h1 {font:clamp(26px,4vw,38px) var(--heading);color:#315d4b;margin:12px 0}
+.at-zone .detail-content>p {color:var(--muted);font-size:14px;line-height:1.8}
+.at-zone .detail-meta {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+.at-zone .detail-meta div {padding:12px;background:#f5f8f5;border-radius:9px}
+.at-zone .detail-meta dt {font-size:10px;color:var(--muted)}
+.at-zone .detail-meta dd {margin:3px 0 0;font-size:13px;font-weight:600;color:#315d4b}
+.at-zone .registration-filters {display:grid;grid-template-columns:2fr 1.2fr 1fr auto auto auto;align-items:end}
+.at-zone .registration-filters label {font-size:11px;color:var(--muted)}
+.at-zone .registration-filters input, .at-zone .registration-filters select {width:100%}
+.at-zone .export-form {display:flex;justify-content:flex-end}
+.at-zone .chart-grid {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.at-zone .chart-grid>.panel {height:300px;min-width:0}
+.at-zone .chart-grid h3 {margin-bottom:14px}
+.at-zone .chart-wide {grid-column:1/-1;height:280px!important}
+.at-zone .dashboard-lists {margin:18px 0}
+.at-zone .dashboard-lists .panel {min-width:0}
+.at-zone .calendar-filters {display:flex;gap:10px;margin:0 0 14px}
+.at-zone .calendar-filters label {font-size:10px;color:var(--muted);display:grid;gap:4px}
+.at-zone .calendar-filters select {border:1px solid var(--line);border-radius:8px;padding:7px;background:#fff;color:var(--text)}
+@media (max-width: 768px) {
+.at-zone .workshop-detail, .at-zone .chart-grid {grid-template-columns:1fr}
+.at-zone .registration-filters {grid-template-columns:1fr}
+.at-zone .detail-meta {grid-template-columns:1fr}
+}

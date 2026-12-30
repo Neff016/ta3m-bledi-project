@@ -7,7 +7,7 @@
 </section>
 <section class="section" id="ateliers">
  <div class="container">
-  <div class="section-head"><div><div class="kicker">Apprendre & partager</div><h2>Nos prochains ateliers</h2><p>Choisissez une activité et réservez votre place.</p></div></div>
+  <div class="section-head"><div><div class="kicker">Apprendre & partager</div><h2>Nos ateliers</h2><p>Choisissez une activité, consultez les archives ou réservez une prochaine date.</p></div></div>
   <div class="filters">
    <input id="search" type="search" placeholder="Rechercher un atelier...">
    <select id="category"><option value="">Toutes les catégories</option>
@@ -18,17 +18,21 @@
   </div>
   <div class="cards" id="workshopCards">
    <?php foreach ($workshops as $w): ?>
+    <?php $isPast = $w['workshop_date'] < date('Y-m-d'); ?>
     <article class="card workshop-card" data-title="<?= e(mb_strtolower($w['title'])) ?>" data-description="<?= e(mb_strtolower($w['description'])) ?>" data-category="<?= e($w['category']) ?>">
-     <div class="card-art"><?= e($w['icon']) ?></div>
-     <div class="card-body"><span class="tag"><?= e($w['category']) ?></span>
+     <?php if (!empty($w['image'])): ?><img class="card-art workshop-image" src="../public/uploads/<?= e($w['image']) ?>" alt="<?= e($w['title']) ?>"><?php else: ?><div class="card-art"><?= e($w['icon']) ?></div><?php endif; ?>
+     <div class="card-body"><span class="tag"><?= e($w['category']) ?></span><?php if ($isPast): ?> <span class="tag tag-past">Atelier terminé</span><?php endif; ?>
       <h3><?= e($w['title']) ?></h3><p><?= e($w['description']) ?></p>
-      <div class="meta"><span>◷ <?= e(date('d/m/Y', strtotime($w['workshop_date']))) ?></span><span>⌖ <?= e($w['location']) ?></span></div>
+      <div class="meta"><span>◷ <?= e(date('d/m/Y', strtotime($w['workshop_date']))) ?> · <?= e(substr((string)$w['start_time'], 0, 5)) ?></span><span>⌖ <?= e($w['location']) ?></span><span><?= (int)$w['duration'] ?> min</span><span>Formateur : <?= e($w['trainer'] ?: 'à préciser') ?></span></div>
      </div>
      <div class="card-foot"><span class="places"><?= max(0, (int)$w['places_left']) ?> places disponibles</span>
-      <?php if (is_logged_in() && !is_admin()): ?>
+      <a class="btn btn-outline" href="index.php?page=atelier&amp;id=<?= (int)$w['id'] ?>">Détails</a>
+      <?php if ($isPast): ?>
+       <span class="places">Atelier terminé</span>
+      <?php elseif (is_logged_in() && !is_admin()): ?>
        <form method="post" action="index.php?page=inscription">
         <?= csrf_field() ?><input type="hidden" name="workshop_id" value="<?= (int)$w['id'] ?>">
-        <button class="btn" type="submit" <?= (int)$w['places_left'] <= 0 ? 'disabled' : '' ?>>S'inscrire</button>
+        <button class="btn" type="submit" <?= (int)$w['places_left'] <= 0 ? 'disabled' : '' ?>><?= (int)$w['places_left'] <= 0 ? 'Complet' : "S'inscrire" ?></button>
        </form>
       <?php elseif (!is_logged_in()): ?>
        <a class="btn" href="index.php?page=login&amp;workshop_id=<?= (int)$w['id'] ?>">Se connecter</a>
@@ -48,14 +52,10 @@
    <a class="btn" href="index.php?page=mes-inscriptions">Consulter mes inscriptions</a>
   </div>
   <div class="panel ai-panel">
-   <h3>Recommandation IA</h3><p>Choisis un domaine pour obtenir une suggestion adaptée.</p>
-   <select id="interest" class="form-control">
-    <?php foreach (array_unique(array_column($workshops, 'category')) as $category): ?>
-      <option value="<?= e($category) ?>"><?= e($category) ?></option>
-    <?php endforeach; ?>
-   </select>
-   <button class="btn" id="recommendBtn" type="button">Obtenir une recommandation →</button>
-   <div class="result" id="aiResult"></div>
+   <h3>Système de recommandation intelligent</h3><p>Suggestions calculées à partir des ateliers disponibles et, si vous êtes connecté, des catégories de vos inscriptions précédentes. Aucune API d’IA externe n’est utilisée.</p>
+   <?php if ($recommendations): foreach ($recommendations as $recommendation): ?>
+    <div class="registration"><div><strong><?= e($recommendation['title']) ?></strong><small><?= e($recommendation['recommendation_reason']) ?></small><small><?= e(date('d/m/Y', strtotime($recommendation['workshop_date']))) ?> · <?= (int)$recommendation['places_left'] ?> places disponibles</small></div><a class="btn" href="index.php?page=atelier&amp;id=<?= (int)$recommendation['id'] ?>">Découvrir</a></div>
+   <?php endforeach; else: ?><div class="empty">Connectez-vous pour obtenir des suggestions fondées sur vos réservations, ou parcourez les ateliers disponibles.</div><?php endif; ?>
   </div>
  </div>
 </section>

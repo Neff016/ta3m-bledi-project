@@ -1,0 +1,5 @@
+# Photos des ateliers : jamais de code exécuté ici
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes
