@@ -26,7 +26,22 @@
   const frDate = s => { const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
 
   const byDate = {};
-  events.forEach(ev => { (byDate[ev.date] = byDate[ev.date] || []).push(ev); });
+  const categoryFilter = document.getElementById('calendarCategory');
+  const statusFilter = document.getElementById('calendarStatus');
+  [...new Set(events.map(ev => ev.category).filter(Boolean))].sort().forEach(category => {
+    const option = document.createElement('option'); option.value = category; option.textContent = category; categoryFilter?.appendChild(option);
+  });
+  function applyFilters() {
+    Object.keys(byDate).forEach(key => delete byDate[key]);
+    events.filter(ev => (!categoryFilter?.value || ev.category === categoryFilter.value))
+      .filter(ev => {
+        const state = statusFilter?.value || '';
+        if (state === 'available') return ev.status === 'active' && Number(ev.places_left) > 0;
+        if (state === 'full') return Number(ev.places_left) <= 0;
+        return !state || ev.status === state;
+      }).forEach(ev => { (byDate[ev.date] = byDate[ev.date] || []).push(ev); });
+  }
+  applyFilters();
 
   const now = new Date();
   const todayIso = iso(now.getFullYear(), now.getMonth(), now.getDate());
@@ -45,7 +60,7 @@
   }
 
   function eventClass(ev) {
-    if (ev.status === 'draft') return 'cal-event draft';
+    if (ev.status === 'draft' || ev.status === 'cancelled') return 'cal-event draft';
     if (ev.registered) return 'cal-event registered';
     if (ev.places_left <= 0) return 'cal-event full';
     return 'cal-event';
@@ -69,7 +84,7 @@
       if (key === selected) cell.classList.add('selected');
       cell.appendChild(el('span', 'cal-num', String(d)));
       (byDate[key] || []).slice(0, 2).forEach(ev => {
-        cell.appendChild(el('span', eventClass(ev), `${ev.icon} ${ev.title}`));
+        cell.appendChild(el('span', eventClass(ev), `${ev.time ? ev.time.slice(0, 5) + ' ' : ''}${ev.icon} ${ev.title}`));
       });
       const extra = (byDate[key] || []).length - 2;
       if (extra > 0) cell.appendChild(el('span', 'cal-more', `+${extra} autre${extra > 1 ? 's' : ''}`));
@@ -120,7 +135,7 @@
       body.appendChild(el('span', 'tag', ev.category));
       if (ev.status === 'draft') body.appendChild(el('span', 'tag tag-draft', 'Brouillon'));
       body.appendChild(el('p', '', ev.description));
-      body.appendChild(el('small', '', `⌖ ${ev.location} · ${Math.max(0, ev.places_left)}/${ev.capacity} places disponibles`));
+      body.appendChild(el('small', '', `${ev.time ? ev.time.slice(0, 5) + ' · ' : ''}${ev.duration ? ev.duration + ' min · ' : ''}${ev.location} · ${Math.max(0, ev.places_left)}/${ev.capacity} places disponibles${ev.trainer ? ' · Formateur : ' + ev.trainer : ''}`));
       body.appendChild(actionFor(ev));
       item.appendChild(body);
       details.appendChild(item);
@@ -162,6 +177,9 @@
     cur = new Date(now.getFullYear(), now.getMonth(), 1);
     selected = null; render(); showMonthSummary();
   });
+
+  categoryFilter?.addEventListener('change', () => { applyFilters(); render(); showMonthSummary(); });
+  statusFilter?.addEventListener('change', () => { applyFilters(); render(); showMonthSummary(); });
 
   render();
   showMonthSummary();

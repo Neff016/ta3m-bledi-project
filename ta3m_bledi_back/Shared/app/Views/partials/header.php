@@ -10,7 +10,7 @@
      <a class="nav-link <?= $currentPage === 'admin-inscriptions' ? 'active' : '' ?>" href="index.php?page=admin-inscriptions">Inscriptions</a>
      <a class="nav-link" href="<?= e(FRONT_OFFICE_URL) ?>?page=ateliers" target="_blank" rel="noopener">Voir le Front Office</a>
      <span class="nav-user">Administrateur <?= e(current_user()['name']) ?></span>
-     <a class="nav-link" href="index.php?page=logout">Déconnexion</a>
+     <form class="nav-logout-form" method="post" action="index.php?page=logout"><?= csrf_field() ?><button class="nav-link nav-logout" type="submit">Déconnexion</button></form>
     <?php else: ?>
      <a class="nav-link active" href="index.php?page=login">Connexion Admin</a>
     <?php endif; ?>
@@ -20,7 +20,7 @@
     <?php if (is_logged_in() && !is_admin()): ?>
      <a class="nav-link <?= $currentPage === 'mes-inscriptions' ? 'active' : '' ?>" href="index.php?page=mes-inscriptions">Mes inscriptions</a>
      <span class="nav-user"><?= e(current_user()['name']) ?></span>
-     <a class="nav-link" href="index.php?page=logout">Déconnexion</a>
+     <form class="nav-logout-form" method="post" action="index.php?page=logout"><?= csrf_field() ?><button class="nav-link nav-logout" type="submit">Déconnexion</button></form>
     <?php elseif (is_admin()): ?>
      <a class="nav-link" href="index.php?page=login">Connexion</a>
     <?php else: ?>

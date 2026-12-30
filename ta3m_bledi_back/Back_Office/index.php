@@ -2,6 +2,8 @@
 declare(strict_types=1);
 // Session distincte : seul le Back Office utilise la session administrateur.
 session_name('TA3M_ADMIN_SESSION');
+ini_set('session.use_strict_mode', '1');
+session_set_cookie_params(['httponly' => true, 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'samesite' => 'Lax']);
 session_start();
 define('APP_AREA', 'backoffice');
 define('APP_BASE', '../Shared/');
@@ -16,7 +18,7 @@ require_once __DIR__ . '/../Shared/app/bootstrap.php';
 $routes = [
     'GET login' => [AuthController::class, 'loginForm'],
     'POST login' => [AuthController::class, 'login'],
-    'GET logout' => [AuthController::class, 'logout'],
+    'POST logout' => [AuthController::class, 'logout'],
     'GET admin' => [AdminController::class, 'dashboard'],
     'GET admin-ateliers' => [AdminController::class, 'workshops'],
     'POST admin-atelier-save' => [AdminController::class, 'saveWorkshop'],
@@ -24,6 +26,7 @@ $routes = [
     'GET admin-calendrier' => [AdminController::class, 'calendar'],
     'GET admin-inscriptions' => [AdminController::class, 'registrations'],
     'GET admin-inscriptions-export' => [AdminController::class, 'exportRegistrations'],
+    'POST admin-inscription-status' => [AdminController::class, 'updateRegistrationStatus'],
     'POST admin-inscription-delete' => [AdminController::class, 'deleteRegistration'],
 ];
 $key = ($_SERVER['REQUEST_METHOD'] ?? 'GET') . ' ' . ($_GET['page'] ?? 'admin');

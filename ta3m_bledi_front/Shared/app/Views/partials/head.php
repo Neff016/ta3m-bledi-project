@@ -3,4 +3,4 @@
 <title><?= e($pageTitle) ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(ASSET_BASE) ?>assets/css/style.css">
+<link rel="stylesheet" href="<?= e(ASSET_BASE) ?>assets/css/style.css?v=20261208-logout">

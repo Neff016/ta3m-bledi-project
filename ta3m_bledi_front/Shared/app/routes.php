@@ -1,12 +1,13 @@
 <?php
 return [
     'GET ateliers' => [WorkshopController::class, 'index'],
+    'GET atelier' => [WorkshopController::class, 'details'],
     'GET calendrier' => [WorkshopController::class, 'calendar'],
     'GET login' => [AuthController::class, 'loginForm'],
     'POST login' => [AuthController::class, 'login'],
     'GET register' => [AuthController::class, 'registerForm'],
     'POST register' => [AuthController::class, 'register'],
-    'GET logout' => [AuthController::class, 'logout'],
+    'POST logout' => [AuthController::class, 'logout'],
     'GET mes-inscriptions' => [RegistrationController::class, 'mine'],
     'POST inscription' => [RegistrationController::class, 'store'],
     'POST annuler-inscription' => [RegistrationController::class, 'cancel'],
