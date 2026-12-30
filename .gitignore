@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Fichiers sensibles
 ta3m_bledi_back/setup_admin.php
 ta3m_bledi_front/setup_admin.php
@@ -5,3 +6,7 @@ ta3m_bledi_front/setup_admin.php
 # Configuration locale
 **/.env
 **/.env.*
+=======
+# Images envoyées par les utilisateurs (photos de profil, icônes de badges)
+View/FrontOffice/assets/img/uploads/
+>>>>>>> origin/main

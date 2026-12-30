@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Taam Bledi – Backoffice</title>
+<meta name="claude:search" content="Page de connexion et d’inscription du backoffice Taam Bledi. On peut se connecter en tant qu’administrateur ou agriculteur, créer le premier administrateur ou un compte agriculteur. Mise en page en deux colonnes, thème vert olive, formulaire à onglets.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f2; --surface:#ffffff; --ink:#1c271e; --muted:#8a8bc2; --line:#dde2d9;
+  --brand:#8a8bc2; --brand-ink:#ffffff; --brand-soft:#e6eee3; --gold:#d8a93b;
+  --danger:#b3261e; --ok:#8a8bc2; --focus:#2e4d2c55;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121813; --surface:#1a221b; --ink:#eef2ec; --muted:#8a8bc2; --line:#2c372d;
+    --brand:#8a8bc2; --brand-ink:#10200f; --brand-soft:#243325; --gold:#e3b650;
+    --danger:#ff8a80; --ok:#8a8bc2; --focus:#8a8bc2; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121813; --surface:#1a221b; --ink:#eef2ec; --muted:#8a8bc2; --line:#2c372d;
+  --brand:#8a8bc2; --brand-ink:#10200f; --brand-soft:#8a8bc2; --gold:#e3b650;
+  --danger:#ff8a80; --ok:#8a8bc2; --focus:#8a8bc2; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5;min-height:100vh}
+.shell{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;min-height:100vh}
+
+/* Brand panel */
+.brand{background:#233d22;color:#f2f5ee;padding:56px 56px 40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.brand::after{content:"";position:absolute;inset:auto -80px -80px auto;width:320px;height:320px;border-radius:50%;border:48px solid rgba(216,169,59,.16)}
+.logo{display:flex;align-items:center;gap:12px;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:1.5rem}
+.logo i{width:40px;height:40px;border-radius:10px;background:var(--gold);color:#233d22;display:grid;place-items:center;font-style:normal;font-size:1.3rem}
+.brand h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(2rem,3.2vw,2.8rem);line-height:1.15;margin:0 0 18px;max-width:14ch}
+.brand p{margin:0;color:#cfd9c9;max-width:38ch}
+.roles{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:14px;max-width:40ch}
+.roles li{display:flex;gap:12px;align-items:flex-start;font-size:.95rem;color:#e6ece1}
+.roles svg{flex:none;margin-top:2px;color:var(--gold)}
+.brand small{color:#9fb09a;position:relative;z-index:1}
+
+/* Form panel */
+.panel{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.card{width:100%;max-width:440px}
+.card h2{font-family:Fraunces,Georgia,serif;font-size:1.9rem;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 24px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--brand-soft);padding:4px;border-radius:12px;margin-bottom:28px}
+.tabs button{border:0;background:transparent;color:var(--muted);font:600 .85rem/1.2 inherit;font-family:inherit;padding:10px 6px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs button:focus-visible,.btn:focus-visible,.eye:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+form{display:none}
+form.active{display:block}
+.field{margin-bottom:16px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:6px}
+.control{position:relative}
+input,select{width:100%;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:.97rem}
+input::placeholder{color:var(--muted);opacity:.7}
+input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--focus)}
+input[aria-invalid="true"]{border-color:var(--danger)}
+.control input[type="password"],.control input.pw{padding-right:84px}
+.eye{position:absolute;right:6px;top:6px;height:34px;padding:0 10px;border:0;background:transparent;color:var(--brand);font:600 .8rem inherit;font-family:inherit;cursor:pointer;border-radius:8px}
+.hint{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.err{font-size:.8rem;color:var(--danger);margin:6px 0 0;min-height:0}
+.btn{width:100%;height:48px;border:0;border-radius:10px;background:var(--brand);color:var(--brand-ink);font:700 1rem inherit;font-family:inherit;cursor:pointer;margin-top:6px;transition:filter .15s}
+.btn:hover{filter:brightness(1.1)}
+.note{display:flex;gap:10px;background:var(--brand-soft);border-radius:10px;padding:12px 14px;font-size:.85rem;color:var(--ink);margin-bottom:20px}
+.status{margin-top:16px;font-size:.9rem;padding:12px 14px;border-radius:10px;display:none}
+.status.ok{display:block;background:var(--brand-soft);color:var(--ok)}
+.foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:28px}
+
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .brand{padding:32px 24px 28px}
+  .brand h1{font-size:1.7rem;max-width:none}
+  .roles,.brand small{display:none}
+  .brand::after{display:none}
+  .panel{padding:28px 20px 40px;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="brand">
+    <div class="logo"><i aria-hidden="true">🌾</i>Taam Bledi</div>
+    <div>
+      <h1>Gérez vos variétés et consultez les témoignages</h1>
+      <p>Le backoffice est réservé aux administrateurs et aux agriculteurs.</p>
+      <ul class="roles">
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><span><strong>Administrateur</strong><br>Gestion complète des variétés, des comptes et des témoignages.</span></li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V10"/><path d="M12 10c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg><span><strong>Agriculteur</strong><br>Ajout et modification des variétés, consultation des témoignages.</span></li>
+      </ul>
+    </div>
+    <small>Les comptes « Simple utilisateur » n’ont pas accès au backoffice.</small>
+  </aside>
+
+  <main class="panel">
+    <div class="card">
+      <h2 id="title">Connexion</h2>
+      <p class="lead" id="lead">Accédez au backoffice avec votre compte administrateur ou agriculteur.</p>
+
+      <div class="tabs" role="tablist" aria-label="Choix du formulaire">
+        <button role="tab" id="t-login" aria-selected="true" aria-controls="f-login" data-target="login">Connexion</button>
+        <button role="tab" id="t-farmer" aria-selected="false" aria-controls="f-farmer" data-target="farmer">Compte agriculteur</button>
+        <button role="tab" id="t-admin" aria-selected="false" aria-controls="f-admin" data-target="admin">1er administrateur</button>
+      </div>
+
+      <!-- Connexion -->
+      <form id="f-login" class="active" role="tabpanel" aria-labelledby="t-login" novalidate>
+        <div class="field">
+          <label for="l-email">Adresse e-mail</label>
+          <input id="l-email" name="email" type="email" autocomplete="email" placeholder="nom@exemple.tn" required>
+          <p class="err"></p>
+        </div>
+        <div class="field">
+          <label for="l-pass">Mot de passe</label>
+          <div class="control">
+            <input id="l-pass" name="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
+            <button type="button" class="eye" data-toggle="l-pass">Afficher</button>
+          </div>
+          <p class="err"></p>
+        </div>
+        <button class="btn" type="submit">Se connecter</button>
+        <div class="status" role="status"></div>
+      </form>
+
+      <!-- Agriculteur -->
+      <form id="f-farmer" role="tabpanel" aria-labelledby="t-farmer" novalidate>
+        <div class="field">
+          <label for="f-name">Nom complet</label>
+          <input id="f-name" name="fullname" type="text" autocomplete="name" placeholder="Prénom Nom" required>
+          <p class="err"></p>
+        </div>
+        <div class="field">
+          <label for="f-email">Adresse e-mail</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" placeholder="nom@exemple.tn" required>
+          <p class="err"></p>
+        </div>
+        <div class="field">
+          <label for="f-role">Type de compte</label>
+          <select id="f-role" name="role">
+            <option value="farmer">Agriculteur (accès backoffice)</option>
+            <option value="user">Simple utilisateur (sans accès backoffice)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-pass">Mot de passe</label>
+          <div class="control">
+            <input id="f-pass" name="password" type="password" autocomplete="new-password" placeholder="6 caractères minimum" minlength="6" required>
+            <button type="button" class="eye" data-toggle="f-pass">Afficher</button>
+          </div>
+          <p class="err"></p>
+        </div>
+        <button class="btn" type="submit">Créer le compte</button>
+        <div class="status" role="status"></div>
+      </form>
+
+      <!-- Admin -->
+      <form id="f-admin" role="tabpanel" aria-labelledby="t-admin" novalidate>
+        <div class="note"><span aria-hidden="true">ℹ️</span><span>À utiliser une seule fois, à l’installation, pour créer le premier compte administrateur.</span></div>
+        <div class="field">
+          <label for="a-user">Nom d’utilisateur</label>
+          <input id="a-user" name="username" type="text" autocomplete="username" placeholder="admin" required>
+          <p class="err"></p>
+        </div>
+        <div class="field">
+          <label for="a-email">Adresse e-mail</label>
+          <input id="a-email" name="email" type="email" autocomplete="email" placeholder="admin@exemple.tn" required>
+          <p class="err"></p>
+        </div>
+        <div class="field">
+          <label for="a-pass">Mot de passe</label>
+          <div class="control">
+            <input id="a-pass" name="password" type="password" autocomplete="new-password" placeholder="6 caractères minimum" minlength="6" required>
+            <button type="button" class="eye" data-toggle="a-pass">Afficher</button>
+          </div>
+          <p class="err"></p>
+        </div>
+        <button class="btn" type="submit">Créer le compte administrateur</button>
+        <div class="status" role="status"></div>
+      </form>
+
+      <p class="foot">© Taam Bledi · Espace réservé</p>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var titles = {
+    login:["Connexion","Accédez au backoffice avec votre compte administrateur ou agriculteur."],
+    farmer:["Créer un compte agriculteur","Renseignez les informations du nouveau compte."],
+    admin:["Créer le premier administrateur","Configurez le compte qui gérera le backoffice."]
+  };
+  var tabs = document.querySelectorAll('.tabs button');
+  function show(key){
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', String(t.dataset.target===key)); });
+    document.querySelectorAll('form').forEach(function(f){ f.classList.toggle('active', f.id==='f-'+key); });
+    document.getElementById('title').textContent = titles[key][0];
+    document.getElementById('lead').textContent = titles[key][1];
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.dataset.target); }); });
+
+  document.querySelectorAll('.eye').forEach(function(b){
+    b.addEventListener('click', function(){
+      var i = document.getElementById(b.dataset.toggle);
+      var hidden = i.type === 'password';
+      i.type = hidden ? 'text' : 'password';
+      b.textContent = hidden ? 'Masquer' : 'Afficher';
+    });
+  });
+
+  function validate(form){
+    var ok = true;
+    form.querySelectorAll('input[required]').forEach(function(i){
+      var msg = '';
+      if(!i.value.trim()) msg = 'Ce champ est obligatoire.';
+      else if(i.type==='email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value)) msg = 'Saisissez une adresse e-mail valide.';
+      else if(i.minLength>0 && i.value.length < i.minLength) msg = 'Le mot de passe doit contenir au moins '+i.minLength+' caractères.';
+      var err = i.closest('.field').querySelector('.err');
+      err.textContent = msg;
+      i.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      if(msg) ok = false;
+    });
+    return ok;
+  }
+
+  document.querySelectorAll('form').forEach(function(f){
+    f.addEventListener('submit', function(e){
+      e.preventDefault();
+      var s = f.querySelector('.status');
+      s.className = 'status';
+      if(!validate(f)) return;
+      // TODO : appeler votre API ici (fetch vers votre backend) avec les valeurs du formulaire.
+      s.textContent = 'Informations valides. Branchez ce formulaire à votre API pour continuer.';
+      s.className = 'status ok';
+    });
+  });
+})();
+</script>
+</body>
+</html>
