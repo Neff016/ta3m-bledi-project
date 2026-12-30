@@ -17,3 +17,8 @@ Ateliers/setup_admin.php
 # Configuration locale
 **/.env
 **/.env.*
+
+# Photos envoyées pour les ateliers
+Ateliers/public/uploads/*
+!Ateliers/public/uploads/.htaccess
+!Ateliers/public/uploads/.gitkeep

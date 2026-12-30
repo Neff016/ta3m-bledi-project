@@ -88,6 +88,7 @@ class AuthController extends Controller
 
     public function logout(): void
     {
+        verify_csrf();
         $_SESSION = [];
         if (ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();

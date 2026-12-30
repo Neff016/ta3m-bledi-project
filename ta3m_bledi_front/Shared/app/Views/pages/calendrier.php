@@ -9,6 +9,7 @@
  <div class="container">
   <div class="cal-layout">
    <div class="panel cal-panel">
+    <div class="calendar-filters"><label>Catégorie<select id="calendarCategory"><option value="">Toutes les catégories</option></select></label><label>Disponibilité<select id="calendarStatus"><option value="">Tous les statuts</option><option value="available">Places disponibles</option><option value="full">Complet</option></select></label></div>
     <div id="calendar" data-mode="front" data-viewer="<?= e($viewer) ?>" data-login-url="index.php?page=login">
      <div class="cal-toolbar">
       <div class="cal-nav"><button type="button" class="btn btn-light" data-cal="prev" aria-label="Mois précédent">‹</button></div>
