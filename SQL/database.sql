@@ -2,15 +2,8 @@
 CREATE DATABASE IF NOT EXISTS ta3m_bledi CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE ta3m_bledi;
 
--- 1. Table des utilisateurs du backoffice produits/témoignages (admin, farmer, user)
-CREATE TABLE IF NOT EXISTS users (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(120) NOT NULL,
-  email VARCHAR(160) NOT NULL UNIQUE,
-  role ENUM('admin', 'farmer', 'user') NOT NULL DEFAULT 'farmer',
-  password_hash VARCHAR(255) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+-- 1. (Plus de table « users » ici : les comptes sont ceux du site, table « utilisateur ».
+--     La table « users » appartient au module Ateliers : Ateliers/Database/ta3m_bledi.sql)
 
 -- 2. Table des variétés (produits)
 CREATE TABLE IF NOT EXISTS varieties (
@@ -51,6 +44,27 @@ INSERT IGNORE INTO varieties (name, cat, regions, description, img, price, sales
 ('Piment', 'Légumes', 'Kairouan', 'Ingrédient de base de la harissa tunisienne.', 'piment.jpg', 14.00, 193, 110, 'admin'),
 ('Tomate', 'Légumes', 'Bizerte', 'Légume incontournable de la cuisine tunisienne.', 'tomate.jpg', 12.00, 167, 130, 'admin'),
 ('Henné', 'Plantes', 'Tozeur', 'Plante tinctoriale des oasis utilisée dans les soins traditionnels.', 'henne.jpg', 20.00, 146, 72, 'admin');
+
+
+-- Catalogue complet du Musée (16 variétés, avec leurs photos dans View/FrontOffice/assets/img/produit/).
+-- INSERT IGNORE : les variétés déjà présentes ci-dessus ne sont pas recréées (name est UNIQUE).
+INSERT IGNORE INTO varieties (name, cat, regions, description, img, created_by_role) VALUES
+  ('Blé dur', 'Céréales', 'Tunis, Kairouan', 'Céréale emblématique de la cuisine tunisienne, base du couscous et des pâtes.', 'bledur.jpg', 'admin'),
+  ('Blé tendre', 'Céréales', 'Béja', 'Cultivé dans les plaines du nord, utilisé pour le pain et la pâtisserie.', 'bletend.jpg', 'admin'),
+  ('Orge', 'Céréales', 'Tunis, Sfax, Béja, Médenine', 'Céréale rustique adaptée aux zones semi-arides, pour l’alimentation humaine et animale.', 'orge.jpg', 'admin'),
+  ('Olivier', 'Oliviers', 'Sfax, Médenine', 'Arbre emblématique de la Tunisie, source d’une huile d’olive très réputée.', 'olivier.jpg', 'admin'),
+  ('Agrumes', 'Fruits', 'Tunis', 'Oranges, citrons et clémentines cultivés dans la région de Tunis.', 'agrume.jpg', 'admin'),
+  ('Amandier', 'Fruits', 'Sfax', 'Arbre résistant à la sécheresse, cultivé pour ses amandes.', 'amande.jpg', 'admin'),
+  ('Pistachier', 'Fruits', 'Kairouan', 'Arbre des zones arides, cultivé pour ses pistaches.', 'pistachier.jpg', 'admin'),
+  ('Grenadier', 'Fruits', 'Gafsa, Tozeur', 'Grenade des oasis, appréciée pour sa douceur.', 'grenadier.jpg', 'admin'),
+  ('Abricotier', 'Fruits', 'Gafsa', 'Fruit de printemps parfumé, cultivé dans les vergers du centre-ouest.', 'abricotier.jpg', 'admin'),
+  ('Palmier dattier', 'Fruits', 'Gafsa, Tozeur', 'Palmier des oasis du sud tunisien, producteur de dattes.', 'palmier dattier.jpg', 'admin'),
+  ('Figuier', 'Fruits', 'Médenine', 'Arbre rustique dont les figues se consomment fraîches ou séchées.', 'figuier.jpg', 'admin'),
+  ('Piment', 'Légumes', 'Kairouan', 'Ingrédient de base de la harissa et de nombreux plats tunisiens.', 'piment.jpg', 'admin'),
+  ('Tomate', 'Légumes', 'Bizerte', 'Légume incontournable de la cuisine tunisienne, frais ou en concentré.', 'tomate.jpg', 'admin'),
+  ('Pomme de terre', 'Légumes', 'Bizerte', 'Culture du nord, consommée toute l’année.', 'pomme de terre.jpg', 'admin'),
+  ('Artichaut', 'Légumes', 'Bizerte', 'Légume de saison apprécié pour son cœur tendre.', 'artichaut.jpg', 'admin'),
+  ('Henné', 'Plantes', 'Tozeur', 'Plante tinctoriale des oasis, utilisée dans les soins et la décoration traditionnelle.', 'henné.jpg', 'admin');
 
 -- Données de démonstration (Témoignages clients)
 INSERT INTO testimonials (author, region, variety_name, rating, status, text) VALUES

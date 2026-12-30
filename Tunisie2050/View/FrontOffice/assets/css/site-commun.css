@@ -462,8 +462,3 @@
 .header { background: #fff; z-index: 997; }
 
 /* Barre du module (sous le menu du site) : outils Tunisie2050 */
-.t50-bar { background: #fff; border-bottom: 1px solid #e3e9e5; }
-.t50-bar .container { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
-.t50-bar .t50-titre { font-family: var(--heading-font); font-size: 1.15rem; color: #2f5d45; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
-.t50-bar .tb-tools { margin: 0 !important; }
-[data-theme="dark"] .t50-bar { background: transparent; border-color: rgba(255,255,255,.1); }

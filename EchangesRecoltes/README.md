@@ -3,7 +3,7 @@
 > **Intégré au site Taam Bledi (branche INTEGRETION-FINALE)** — dossier `EchangesRecoltes/`
 > - Adresse : `http://localhost/ta3m-bledi-project/EchangesRecoltes/index.php?page=annonces` (menu « Échanges » du site).
 > - Base : importer une fois `EchangesRecoltes/racines_de_demain.sql` dans phpMyAdmin (crée la base `racines_de_demain`, la base `ta3m_bledi` n'est pas modifiée).
-> - Connexion : le compte du site (`View/FrontOffice/connexion.php`). `Controllers/Auth.php` retrouve le compte par son email et le crée dans la table `utilisateur` du module la première fois. La connexion de démonstration `dev-login` est désactivée (`APP_DEV_LOGIN=1` pour la réactiver).
+> - Connexion : le compte du site (`View/FrontOffice/connexion.php`). `Controllers/Auth.php` retrouve le compte par son email et le crée dans la table `utilisateur` du module la première fois.
 > - Même en-tête, menu, pied de page, langue FR/EN/AR (cookie `taam_lang`), mode sombre et cloche de notifications que le reste du site. Back Office : section « Échanges de récoltes » dans le menu du Back Office Taam Bledi.
 
 ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4) ![Database](https://img.shields.io/badge/database-MySQL%20%2F%20PDO-00758f) ![Architecture](https://img.shields.io/badge/architecture-MVC-556b2f)
@@ -192,19 +192,17 @@ No configuration is needed on XAMPP: the defaults below are used when a variable
 | Variable | Default | Role |
 |----------|---------|------|
 | `APP_DEBUG` | `1` | `1` shows error details (local), `0` hides them (production) |
-| `APP_DEV_LOGIN` | `1` | `1` enables the demo login page `dev-login`, `0` disables it (production) |
 | `DB_HOST` | `localhost` | MySQL host |
 | `DB_PORT` | `3306` | MySQL port |
 | `DB_NAME` | `racines_de_demain` | database name |
 | `DB_USER` | `root` | MySQL user |
 | `DB_PASS` | _(empty)_ | MySQL password |
 
-### Demo accounts
-`index.php?page=dev-login` lets you log in as *Admin Racines* (admin), *Amel Ben Salah*, *Karim Jebali* or *Sonia Mansouri*.
-Back Office: `index.php?page=admin` (admin account).
+### Accounts
+Log in with a Taam Bledi account (`View/FrontOffice/connexion.php`); an ADMIN account opens the Back Office (Back Office Taam Bledi → Échanges de récoltes).
 
 ### Integrating with the other modules
-- **Module 1 (Utilisateurs):** the real login only has to store `idUtilisateur`, `nom`, `prenom`, `role` in `$_SESSION['user']` (see `Controllers/Auth.php`). Then disable the demo login with `APP_DEV_LOGIN=0`.
+- **Module 1 (Utilisateurs):** the real login only has to store `idUtilisateur`, `nom`, `prenom`, `role` in `$_SESSION['user']` (see `Controllers/Auth.php`). Done: `Controllers/Auth.php` reads the Taam Bledi session.
 - **Template:** `Views/FrontOffice/layout.php` and `Views/BackOffice/layout.php` assemble the `partials/` like in the workshop; replace the markup inside `partials/*` and the CSS in each office's `assets/css`, keeping the PHP variables (`$title`, `$currentPage`, `$content`).
 - **AI:** replace the body of `AnnonceController::suggestionsFor()` (FrontOffice) with a call to an AI service.
 

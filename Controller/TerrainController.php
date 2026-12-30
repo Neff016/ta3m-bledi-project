@@ -14,7 +14,7 @@ class TerrainController
         'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan',
     ];
 
-    // Centre de chaque wilaya (pour centrer la carte et pour la météo si pas de GPS)
+    // Centre de chaque ville (pour centrer la carte et pour la météo si pas de GPS)
     public const CENTRES = [
         'Ariana' => [36.8665, 10.1647], 'Béja' => [36.7256, 9.1817], 'Ben Arous' => [36.7531, 10.2189],
         'Bizerte' => [37.2744, 9.8739], 'Gabès' => [33.8815, 10.0982], 'Gafsa' => [34.4250, 8.7842],
@@ -122,7 +122,7 @@ class TerrainController
         return $req->fetch();
     }
 
-    // Position à utiliser pour la carte et la météo : GPS du terrain, sinon centre de la wilaya
+    // Position à utiliser pour la carte et la météo : GPS du terrain, sinon centre de la ville
     public static function position(array $terrain): array
     {
         if ($terrain['latitude'] !== null && $terrain['longitude'] !== null) {
@@ -245,9 +245,9 @@ class TerrainController
             $erreurs['nom'] = 'Le nom ne doit contenir que des lettres, chiffres, espaces, apostrophes ou tirets.';
         }
 
-        // Localisation : une des 24 wilayas
+        // Localisation : une des 24 villes
         if (!in_array($data['localisation'] ?? '', self::WILAYAS, true)) {
-            $erreurs['localisation'] = 'Veuillez choisir une wilaya.';
+            $erreurs['localisation'] = 'Veuillez choisir une ville.';
         }
 
         // Superficie : nombre > 0 et raisonnable
@@ -386,7 +386,7 @@ class TerrainController
         return ['lignes' => $req->fetchAll(), 'total' => $total];
     }
 
-    // Chiffres de la communauté : terrains partagés, agriculteurs, hectares, wilayas
+    // Chiffres de la communauté : terrains partagés, agriculteurs, hectares, villes
     public function statsCommunaute(): array
     {
         return config::getConnexion()->query(

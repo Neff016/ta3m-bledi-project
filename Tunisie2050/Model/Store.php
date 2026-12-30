@@ -4,7 +4,7 @@ class Store
     private const DIR = __DIR__ . '/../storage';
 
     // Tables that "reset" must never wipe
-    private const KEEP = ['utilisateurs', 'feedback'];
+    private const KEEP = ['feedback'];
 
     private static function path(string $key): string
     {

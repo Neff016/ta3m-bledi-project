@@ -1,6 +1,6 @@
 <section class="page-banner">
   <div>
-    <div class="eyebrow">Tunisie2050</div>
+    <div class="eyebrow">Tunisie 2050</div>
     <h1 data-i18n="nav.cultures">Cultures menacées</h1>
     <p data-i18n="cult.lead">Quelles cultures sont en danger, et dans quelles régions ? Choisissez un horizon.</p>
   </div>

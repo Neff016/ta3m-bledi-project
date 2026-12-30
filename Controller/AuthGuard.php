@@ -21,7 +21,7 @@ if (session_status() === PHP_SESSION_NONE && !defined('OAUTH_RETOUR')) {
 
 // Chemins (à adapter si le dossier du projet ou la page de connexion ont un autre nom)
 const LOGIN_PAGE = '/ta3m-bledi-project/View/FrontOffice/connexion.php';
-const HOME_PAGE  = '/ta3m-bledi-project/View/FrontOffice/index.html';
+const HOME_PAGE  = '/ta3m-bledi-project/View/FrontOffice/index.php';
 
 // Déconnexion automatique après 30 minutes sans activité
 const DUREE_INACTIVITE = 30 * 60;

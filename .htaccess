@@ -6,6 +6,11 @@
 ErrorDocument 404 /ta3m-bledi-project/View/FrontOffice/404.html
 ErrorDocument 403 /ta3m-bledi-project/View/FrontOffice/404.html
 
+# Anciennes adresses .html des pages du site (devenues .php pour partager le même menu et le même pied de page)
+RedirectMatch 301 ^(.*)/View/FrontOffice/(index|about|blog|blog-details|contact|services|testimonials)\.html$ $1/View/FrontOffice/$2.php
+# Adresse du dossier du site : la page d'accueil
+DirectoryIndex index.php index.html
+
 # Pas de liste des fichiers d'un dossier
 Options -Indexes
 

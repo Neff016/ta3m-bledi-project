@@ -1,4 +1,4 @@
-// Racines de Demain – Back Office
+// Échanges de récoltes – Back Office dans le Back Office Taam Bledi (SB Admin) : sans le menu du module
 document.addEventListener('DOMContentLoaded', function () {
     // ---- Menus déroulants (langue, compte) : se ferment au clic à côté ou avec Échap
     var dropdowns = document.querySelectorAll('.lang-switch, .user-menu');
@@ -6,79 +6,13 @@ document.addEventListener('DOMContentLoaded', function () {
         dropdowns.forEach(function (d) { if (!d.contains(ev.target)) { d.open = false; } });
     });
 
-    // ---- Menu mobile : tiroir, page bloquée derrière
-    var root = document.documentElement;
-    var sidebar = document.getElementById('sidebar');
-    var page = document.querySelector('.main');
-    var menuBtn = document.querySelector('[data-menu-open]');
-    var small = window.matchMedia('(max-width: 900px)');
-    function toggleMenu(open) {
-        sidebar.classList.toggle('open', open);
-        root.classList.toggle('menu-open', open);
-        page.inert = open;
-        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open) { sidebar.querySelector('.sidebar-close').focus(); } else { menuBtn.focus(); }
-    }
-    function closeMenu() { if (sidebar.classList.contains('open')) { toggleMenu(false); } }
-    menuBtn.addEventListener('click', function () { toggleMenu(true); });
-    document.querySelectorAll('[data-menu-close], .sidebar a').forEach(function (b) {
-        b.addEventListener('click', closeMenu);
-    });
-    small.addEventListener('change', closeMenu);   // fenêtre agrandie ou téléphone tourné
-
-    // ---- Menu réduit aux icônes (grand écran), choix mémorisé
-    var navBtn = document.querySelector('[data-nav-toggle]');
-    function isMini() { return root.classList.contains('nav-mini') && !small.matches; }
-    function labelNav() {
-        var mini = root.classList.contains('nav-mini');
-        var text = mini ? navBtn.dataset.expand : navBtn.dataset.collapse;
-        navBtn.setAttribute('aria-expanded', mini ? 'false' : 'true');
-        navBtn.setAttribute('aria-label', text);
-        navBtn.dataset.tip = text;
-    }
-    navBtn.addEventListener('click', function () {
-        var mini = root.classList.toggle('nav-mini');
-        try { localStorage.setItem('adminNav', mini ? 'mini' : 'full'); } catch (e) { /* stockage bloqué */ }
-        labelNav();
-        hideTip();
-    });
-    labelNav();
-
-    // Infobulles du menu réduit, à la souris et au clavier
-    var tip = document.createElement('div');
-    tip.className = 'nav-tip';
-    tip.hidden = true;
-    tip.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(tip);
-    function hideTip() { tip.hidden = true; }
-    function showTip(ev) {
-        if (!isMini()) { return; }
-        var box = ev.currentTarget.getBoundingClientRect();
-        tip.textContent = ev.currentTarget.dataset.tip;
-        tip.hidden = false;
-        tip.style.top = Math.max(4, box.top + (box.height - tip.offsetHeight) / 2) + 'px';
-        // largeur finale lue dans le CSS : juste aussi pendant l'animation et en arabe
-        tip.style.insetInlineStart = 'calc(' + getComputedStyle(sidebar).getPropertyValue('--nav') + ' + 6px)';
-    }
-    sidebar.querySelectorAll('[data-tip]').forEach(function (el) {
-        el.addEventListener('mouseenter', showTip);
-        el.addEventListener('mouseleave', hideTip);
-        el.addEventListener('focus', showTip);
-        el.addEventListener('blur', hideTip);
-    });
-    sidebar.querySelector('nav').addEventListener('scroll', hideTip);
-
     document.addEventListener('keydown', function (ev) {
         if (ev.key !== 'Escape') { return; }
-        dropdowns.forEach(function (d) {
-            if (d.open) { d.open = false; d.querySelector('summary').focus(); }
-        });
-        hideTip();
-        closeMenu();
+        dropdowns.forEach(function (d) { if (d.open) { d.open = false; } });
     });
 
     // ---- Messages : un succès disparaît après 5 s, sauf survol ou focus
-    document.querySelectorAll('.toast').forEach(function (toast) {
+    document.querySelectorAll('.er-toast').forEach(function (toast) {
         var timer = null;
         function close() {
             toast.classList.add('leaving');
@@ -87,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
         function start() { timer = setTimeout(close, 5000); }
         function stop() { clearTimeout(timer); }
         toast.querySelector('[data-toast-close]').addEventListener('click', close);
-        if (toast.classList.contains('toast-success')) {
+        if (toast.classList.contains('er-toast-success')) {
             start();
             toast.addEventListener('mouseenter', stop);
             toast.addEventListener('mouseleave', start);
@@ -140,16 +74,16 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('submit', function (ev) {
         var form = ev.target;
         var button = ev.submitter;
-        var source = button && button.dataset.confirm ? button : form;
-        if (!source.dataset.confirm || form.dataset.confirmed === '1') { return; }
+        var source = button && button.dataset.erConfirm ? button : form;
+        if (!source.dataset.erConfirm || form.dataset.confirmed === '1') { return; }
         ev.preventDefault();
 
         pending = { form: form, button: button };
-        modal.querySelector('[data-confirm-text]').textContent = fillBulk(source.dataset.confirm);
+        modal.querySelector('[data-confirm-text]').textContent = fillBulk(source.dataset.erConfirm);
         // Suppression en rouge, autres actions en vert.
         var danger = !button || button.classList.contains('btn-danger');
         modal.querySelector('[data-confirm-warning]').hidden = !danger;
-        modal.classList.toggle('modal-danger', danger);
+        modal.classList.toggle('er-modal-danger', danger);
         okBtn.className = danger ? 'btn btn-danger' : 'btn';
         okBtn.textContent = button ? button.textContent.trim() : okBtn.textContent;
         modal.showModal();

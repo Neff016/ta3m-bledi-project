@@ -1,29 +1,19 @@
-/* Arabe : chargé après style.css, seulement quand <html dir="rtl">.
-   Flexbox, grilles et tableaux s'inversent tout seuls ; ici, uniquement ce qui est écrit avec left / right. */
-:root { --sans: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif; --serif: var(--sans); }
-body { line-height: 1.7; }
-h1, h2, h3 { line-height: 1.4; }
-
-/* en-tête */
-.nav a:first-child { margin-left: 0; margin-right: auto; }
-.nav a::after { transform-origin: right; }
-.bell-badge { right: auto; left: -.45rem; direction: ltr; }
-
-/* notifications et messages */
-.notif.unread { border-left: 1px solid var(--line); border-right: 4px solid var(--green); }
-.notif-open, .chat-text { text-align: right; }
-.chat-msg.mine { text-align: left; }
-
-/* alertes et tableaux */
-.alert { border-left: 0; border-right: 5px solid; }
-.alert-success { border-color: var(--green); }
-.alert-error { border-color: var(--red); }
-.table th, .table td { text-align: right; }
-
-/* textes écrits par les membres : chaque texte garde son propre sens (français ou arabe) */
-.chat-text, .description, .card-body h3, .detail h1 { unicode-bidi: plaintext; }
-
+/* Arabe : ajustements du module Échanges de récoltes (classe .er-zone) */
+.er-zone { --sans: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif; --serif: var(--sans); }
+.er-zone { line-height: 1.7; }
+.er-zone h1, .er-zone h2, .er-zone h3 { line-height: 1.4; }
+.er-zone .nav a:first-child { margin-left: 0; margin-right: auto; }
+.er-zone .nav a::after { transform-origin: right; }
+.er-zone .bell-badge { right: auto; left: -.45rem; direction: ltr; }
+.er-zone .notif.unread { border-left: 1px solid var(--line); border-right: 4px solid var(--green); }
+.er-zone .notif-open, .er-zone .chat-text { text-align: right; }
+.er-zone .chat-msg.mine { text-align: left; }
+.er-zone .alert { border-left: 0; border-right: 5px solid; }
+.er-zone .alert-success { border-color: var(--green); }
+.er-zone .alert-error { border-color: var(--red); }
+.er-zone .table th, .er-zone .table td { text-align: right; }
+.er-zone .chat-text, .er-zone .description, .er-zone .card-body h3, .er-zone .detail h1 { unicode-bidi: plaintext; }
 @media (max-width: 960px) {
-    .user-box { margin-left: 0; margin-right: auto; }
-    .nav a:first-child { margin-right: 0; }
+.er-zone .user-box { margin-left: 0; margin-right: auto; }
+.er-zone .nav a:first-child { margin-right: 0; }
 }

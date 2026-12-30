@@ -9,7 +9,7 @@ $mapData = array_map(fn($c) => [
 <section class="page-banner">
   <div>
     <div class="eyebrow" data-i18n="home.eyebrow">Climat &amp; agriculture</div>
-    <h1>Tunisie2050</h1>
+    <h1>Tunisie 2050</h1>
     <p data-i18n="home.lead">Explorez comment le climat transformera l'agriculture dans chaque région.</p>
   </div>
   <a href="#regions" class="btn-dark-green" data-i18n="home.choose">Choisir une région</a>

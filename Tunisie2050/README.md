@@ -89,7 +89,7 @@ Supprimer `storage/*.json` régénère toutes les données depuis `Model/seed/`.
 ## Intégration avec les autres modules
 
 `Utilisateur` est la classe commune (Module 1). Ici elle est stockée en JSON ; à l'intégration,
-remplacer `Model/Utilisateur.php` par le modèle PDO du groupe : `AdminController::requireLogin()`
+les comptes sont ceux du site (session Taam Bledi) : `AdminController::requireLogin()`
 ne dépend que de `$_SESSION['user_id']` et de `Utilisateur::findById()`.
 `Ville.idAdmin` pointe vers l'`idUtilisateur` de l'administrateur qui gère la région.
 

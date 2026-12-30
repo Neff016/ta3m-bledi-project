@@ -1,6 +1,6 @@
 <?php
 /*
- * Back Office : carte de tous les terrains de la Tunisie (parcelles dessinées, points GPS, centres de wilaya)
+ * Back Office : carte de tous les terrains de la Tunisie (parcelles dessinées, points GPS, centres de ville)
  */
 require_once __DIR__ . '/../../Controller/AuthGuard.php';
 require_once __DIR__ . '/../../Controller/TerrainController.php';
@@ -28,7 +28,7 @@ require __DIR__ . '/partials/boHaut.php';
                     <p class="mb-4">
                         <i class="fas fa-draw-polygon text-success"></i> parcelle dessinée ·
                         <i class="fas fa-map-marker-alt text-primary"></i> point GPS ·
-                        <i class="fas fa-circle text-warning"></i> position approximative (centre de la wilaya)
+                        <i class="fas fa-circle text-warning"></i> position approximative (centre de la ville)
                     </p>
 
                     <div class="row">
@@ -36,13 +36,13 @@ require __DIR__ . '/partials/boHaut.php';
                             <div class="card shadow h-100">
                                 <div class="card-body p-2">
                                     <div id="carteTerrains" class="carte-admin" data-points='<?= e(json_encode($points)) ?>'
-                                         data-texte-approx="Position approximative (centre de la wilaya)"></div>
+                                         data-texte-approx="Position approximative (centre de la ville)"></div>
                                 </div>
                             </div>
                         </div>
                         <div class="col-xl-3 mb-4">
                             <div class="card shadow h-100">
-                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Terrains par wilaya</h6></div>
+                                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Terrains par ville</h6></div>
                                 <div class="card-body">
                                     <?php if (empty($parWilaya)): ?><p class="text-muted mb-0">Aucun terrain.</p><?php endif; ?>
                                     <?php $max = max(array_column($parWilaya, 'nb') ?: [1]); ?>

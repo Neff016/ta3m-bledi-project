@@ -50,7 +50,7 @@ require __DIR__ . '/partials/ubHaut.php';
           <p class="mb-0">Votre accord est demandé à l'inscription et sa date est enregistrée. Vous la retrouvez dans votre profil.</p>
         </div>
 
-        <p class="text-center mt-4"><a href="index.html" class="btn btn-outline-secondary"><i class="bi bi-house"></i> Accueil</a></p>
+        <p class="text-center mt-4"><a href="index.php" class="btn btn-outline-secondary"><i class="bi bi-house"></i> Accueil</a></p>
       </div>
     </section>
 <?php require __DIR__ . '/partials/ubBas.php'; ?>

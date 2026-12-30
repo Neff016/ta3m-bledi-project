@@ -32,7 +32,6 @@ return [
     'conversation-contact' => [FrontOffice\ConversationController::class, 'contact'],
     'message-send'         => [FrontOffice\ConversationController::class, 'send'],
 
-    'dev-login'            => [FrontOffice\AuthController::class, 'devLogin'],
     'logout'               => [FrontOffice\AuthController::class, 'logout'],
 
     // ---- Back Office (administrateur)

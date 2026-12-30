@@ -6,7 +6,7 @@
  *  - aucune page en cache → page « Vous êtes hors ligne »
  * Les pages sont effacées du cache à la déconnexion (sécurité sur un ordinateur partagé).
  */
-const VERSION = 'taambledi-v3';   // changer ce numéro efface les anciens fichiers en cache
+const VERSION = 'taambledi-v4';   // changer ce numéro efface les anciens fichiers en cache
 const CACHE_FICHIERS = VERSION + '-fichiers';
 const CACHE_PAGES = VERSION + '-pages';
 

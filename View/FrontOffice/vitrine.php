@@ -2,7 +2,7 @@
 /*
  * Données publiques de la page d'accueil (JSON) — aucune donnée personnelle :
  *  - chiffres de la plateforme (agriculteurs, terrains, hectares, récoltes, plantations, ateliers, variétés)
- *  - activité par wilaya (nombre de terrains et hectares) pour la carte de la communauté
+ *  - activité par ville (nombre de terrains et hectares) pour la carte de la communauté
  *  - saison actuelle et cultures conseillées (table culture)
  *  - prochains ateliers
  *  - 3 dernières annonces d'échange (module EchangesRecoltes)

@@ -69,11 +69,11 @@ require __DIR__ . '/partials/boHaut.php';
                             <!-- Filtres -->
                             <form method="GET" class="form-row mb-3">
                                 <div class="col-md-4 mb-2">
-                                    <input type="text" name="q" class="form-control" value="<?= e($filtres['q']) ?>" placeholder="Terrain, wilaya ou propriétaire...">
+                                    <input type="text" name="q" class="form-control" value="<?= e($filtres['q']) ?>" placeholder="Terrain, ville ou propriétaire...">
                                 </div>
                                 <div class="col-md-3 mb-2">
                                     <select name="wilaya" class="form-control">
-                                        <option value="">Toutes les wilayas</option>
+                                        <option value="">Toutes les villes</option>
                                         <?php foreach (TerrainController::WILAYAS as $w): ?>
                                             <option value="<?= e($w) ?>" <?= $filtres['wilaya'] === $w ? 'selected' : '' ?>><?= e($w) ?></option>
                                         <?php endforeach; ?>
@@ -100,7 +100,7 @@ require __DIR__ . '/partials/boHaut.php';
                                             <th><?= enteteTri('id', '#', $tri, $ordre, $params) ?></th>
                                             <th><?= enteteTri('nom', 'Nom', $tri, $ordre, $params) ?></th>
                                             <th><?= enteteTri('proprietaire', 'Propriétaire', $tri, $ordre, $params) ?></th>
-                                            <th><?= enteteTri('localisation', 'Wilaya', $tri, $ordre, $params) ?></th>
+                                            <th><?= enteteTri('localisation', 'Ville', $tri, $ordre, $params) ?></th>
                                             <th><?= enteteTri('superficie', 'Superficie (ha)', $tri, $ordre, $params) ?></th>
                                             <th><?= enteteTri('typeSol', 'Sol', $tri, $ordre, $params) ?></th>
                                             <th><?= enteteTri('nbRecoltes', 'Récoltes', $tri, $ordre, $params) ?></th>

@@ -25,7 +25,7 @@
   <div class="col-xl-3 col-lg-3 col-sm-6">
     <div class="icon-card mb-30">
       <div class="icon primary"><i class="lni lni-users"></i></div>
-      <div class="content"><h6 class="mb-10">Utilisateurs</h6><h3 class="text-bold mb-10"><?= count($users) ?></h3></div>
+      <div class="content"><h6 class="mb-10">Utilisateurs</h6><h3 class="text-bold mb-10"><?= (int) $nbUtilisateurs ?></h3></div>
     </div>
   </div>
   <div class="col-xl-3 col-lg-3 col-sm-6">

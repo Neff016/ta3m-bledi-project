@@ -8,9 +8,15 @@ class DashboardController extends AdminController
         $this->requireLogin();
         $villes = Store::all('villes');
         $projs  = Store::all('projections');
-        $users  = Utilisateur::all();
+        // Nombre réel de comptes du site (table utilisateur de la base ta3m_bledi), pas une copie
+        require_once __DIR__ . '/../../Config/config.php';
+        try {
+            $nbUtilisateurs = (int) config::getConnexion()->query("SELECT COUNT(*) FROM utilisateur WHERE statut IS NULL OR statut <> 'SUPPRIME'")->fetchColumn();
+        } catch (Throwable $e) {
+            $nbUtilisateurs = 0;
+        }
         $critiques = count(array_filter($projs, fn($p) => $p['stressHydrique'] === 'Critique'));
-        $this->renderAdmin('dashboard', 'dashboard', 'Tableau de bord', compact('villes', 'projs', 'users', 'critiques'));
+        $this->renderAdmin('dashboard', 'dashboard', 'Tableau de bord', compact('villes', 'projs', 'nbUtilisateurs', 'critiques'));
     }
 
     public function reset(): void

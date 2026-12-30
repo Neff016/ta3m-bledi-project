@@ -1,6 +1,6 @@
 <?php
 /*
- * Endpoint AJAX pour la page testimonials.html
+ * Endpoint AJAX pour la page testimonials.php
  * GET  ?action=me        -> { loggedIn, nom } de l'utilisateur connecté
  * GET  ?action=varietes  -> liste des noms de variétés
  * POST                   -> enregistre un témoignage (statut "En attente")

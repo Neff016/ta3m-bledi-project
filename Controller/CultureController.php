@@ -156,7 +156,7 @@ class CultureController
             $e['saisons'] = 'Cochez au moins une saison.';
         }
         $regions = $d['regions'] ?? [];
-        if (!is_array($regions) || array_diff($regions, TerrainController::WILAYAS)) {
+        if (!is_array($regions) || array_diff($regions, TerrainController::Ville)) {
             $e['regions'] = 'Région invalide.';
         }
         if (!isset(self::EAU[$d['besoinEau'] ?? ''])) {
@@ -236,9 +236,9 @@ class CultureController
                 $raisons[] = ['+', 'Se cultive dans toute la Tunisie', []];
             } elseif (in_array($terrain['localisation'], $regions, true)) {
                 $score += 20;
-                $raisons[] = ['+', 'Culture typique de la région de {wilaya}', ['wilaya' => $terrain['localisation']]];
+                $raisons[] = ['+', 'Culture typique de la région de {Ville}', ['Ville' => $terrain['localisation']]];
             } else {
-                $raisons[] = ['-', 'Peu cultivée à {wilaya}', ['wilaya' => $terrain['localisation']]];
+                $raisons[] = ['-', 'Peu cultivée à {Ville}', ['Ville' => $terrain['localisation']]];
             }
 
             // 4) Eau (15 points) : plus important dans les régions sèches

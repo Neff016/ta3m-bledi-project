@@ -46,7 +46,7 @@ if ($produit) {
 </head>
 <body class="tb-public <?= estRtl() ? 'rtl' : '' ?>">
   <header class="tb-public-entete">
-    <a href="index.html"><img src="assets/img/logo.png" alt="Taam Bledi"></a>
+    <a href="index.php"><img src="assets/img/logo.png" alt="Taam Bledi"></a>
     <span><i class="bi bi-patch-check-fill"></i> <?= te('Produit traçable') ?></span>
     <a class="tb-public-langue" href="langue.php?l=<?= estRtl() ? 'fr' : 'ar' ?>&amp;retour=<?= rawurlencode('tracabilite.php?code=' . $code) ?>"><?= estRtl() ? 'FR' : 'ع' ?></a>
   </header>
@@ -108,7 +108,7 @@ if ($produit) {
             <h2 class="tb-titre-panneau"><i class="bi bi-map"></i> <?= te('Lieu de production') ?></h2>
             <div id="carteTerrains" class="tb-carte tb-carte-petite"
                  data-points='<?= e(json_encode([['id' => null, 'nom' => $produit['terrainNom'], 'lat' => $lat, 'lng' => $lng, 'exact' => $exact, 'polygone' => $parcelle, 'info' => $produit['localisation']]])) ?>'
-                 data-texte-approx="<?= te('Position approximative (centre de la wilaya)') ?>"></div>
+                 data-texte-approx="<?= te('Position approximative (centre de la ville)') ?>"></div>
           </div>
         </div>
       </div>
@@ -137,7 +137,7 @@ if ($produit) {
         <div class="tb-panneau mt-4">
           <h2 class="tb-titre-panneau"><i class="bi bi-book"></i> <?= te('À propos de cette culture') ?></h2>
           <p class="mb-2"><?= te($culture['conseil']) ?></p>
-          <a href="services.html" class="tb-lien"><?= te('Découvrir les variétés tunisiennes au Musée') ?> <i class="bi bi-arrow-right"></i></a>
+          <a href="services.php" class="tb-lien"><?= te('Découvrir les variétés tunisiennes au Musée') ?> <i class="bi bi-arrow-right"></i></a>
         </div>
       <?php endif; ?>
     <?php endif; ?>

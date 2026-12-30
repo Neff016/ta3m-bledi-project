@@ -15,7 +15,7 @@ Ce projet a été développé dans le cadre du **Projet Technologies Web (2A)** 
 | **Musée des variétés** | Catalogue des variétés, adoption de graines, témoignages | Gestion des variétés et témoignages |
 | **Tunisie 2050** | Régions, carte interactive, cultures menacées, missions | Régions, projections climatiques, avis |
 | **Plantation et suivi** | Mes plantations, mes suivis | Plantations et suivis de tous les agriculteurs |
-| **Ateliers** | Liste et calendrier des ateliers, inscription (`ta3m_bledi_front/Front_Office/index.php?page=ateliers`, `?page=calendrier`) | Ateliers, calendrier, inscriptions, export PDF (`ta3m_bledi_back/Back_Office/index.php`) |
+| **Ateliers** | Liste et calendrier des ateliers, inscription (`Ateliers/Front_Office/index.php?page=ateliers`, `?page=calendrier`) | Ateliers, calendrier, inscriptions, export PDF (`Ateliers/Back_Office/index.php`) |
 | Échange de récoltes | *(autre membre de l'équipe)* | |
 
 ## Technologies
@@ -89,7 +89,7 @@ Si le dossier du projet n'a pas le nom `ta3m-bledi-project`, modifier aussi `LOG
 
 ## Exécution
 
-- **Front Office** : http://localhost/ta3m-bledi-project/View/FrontOffice/index.html
+- **Front Office** : http://localhost/ta3m-bledi-project/View/FrontOffice/index.php
 - **Connexion** : http://localhost/ta3m-bledi-project/View/FrontOffice/connexion.php
 - **Back Office** : se connecter avec un compte admin (redirection automatique)
 
@@ -118,7 +118,7 @@ Si le dossier du projet n'a pas le nom `ta3m-bledi-project`, modifier aussi `LOG
 | Satellite (NDVI) | onglet « Satellite » | Agromonitoring : santé de la parcelle dessinée sur 6 mois |
 | Prévision de récolte | tableau de bord | régression linéaire (moindres carrés) par culture et par terrain |
 | Rentabilité | onglet « Rentabilité » | dépenses saisies − (quantités × prix du marché géré par l'admin) |
-| Comparaison régionale | tableau de bord | rendement comparé aux autres agriculteurs de la wilaya (anonyme) |
+| Comparaison régionale | tableau de bord | rendement comparé aux autres agriculteurs de la ville (anonyme) |
 | Contrat foncier | onglet « Contrat et bio » | propriété, location, association (khammès) ou métayage ; le loyer ou la part du propriétaire est déduit de la rentabilité ; alerte 30 jours avant la fin du contrat |
 | Certification bio | onglet « Contrat et bio » | période de conversion (24 ou 36 mois), organisme, expiration ; une récolte est « bio » seulement si le terrain était certifié à sa date ; badge 🌿 sur le QR, prime +25 % |
 | Parcelles et rotation | onglet « Parcelles », `parcelle.php` | découpage du terrain (contour dessiné sur la carte) ; plan de rotation sur 4 ans : céréale → légumineuse → légume → jachère, alerte « même famille 2 ans de suite » |
@@ -172,12 +172,12 @@ Page `terrainsCommunaute.php` (menu *Terrains & Récoltes* → *Terrains de la c
 - Case « **Partager ce terrain avec la communauté** » dans le formulaire du terrain, cochée par défaut (colonne `terrain.partage`, script `SQL/ta3m_bledi_terrains_communaute.sql`)
 - Règles : seulement les terrains partagés d'agriculteurs **actifs** ; **lecture seule** pour les autres ; propriétaire affiché « Prénom N. » ;
   jamais la position GPS, la parcelle dessinée, l'email ni le téléphone ; badge « Nouveau » pendant 7 jours ; « Mon terrain » sur les siens
-- Chiffres de la communauté (terrains, agriculteurs, hectares, wilayas), recherche par nom ou culture (contrôle JS + PHP), filtres wilaya et type de sol, pagination (12 par page)
+- Chiffres de la communauté (terrains, agriculteurs, hectares, villes), recherche par nom ou culture (contrôle JS + PHP), filtres ville et type de sol, pagination (12 par page)
 
 ### Règles métiers simples
 
 - Récolte : date de plantation ≤ aujourd'hui et après 2000, date de récolte après la plantation et pas dans le futur, quantité > 0 et ≤ 1 000 000, unité kg / quintal / tonne (convertie en kg).
-- Terrain : nom de 3 à 100 caractères, wilaya et type de sol choisis dans une liste, superficie entre 0 et 100 000 ha, position GPS (facultative) en Tunisie ; un terrain appartient à un agriculteur **actif**.
+- Terrain : nom de 3 à 100 caractères, ville et type de sol choisis dans une liste, superficie entre 0 et 100 000 ha, position GPS (facultative) en Tunisie ; un terrain appartient à un agriculteur **actif**.
 - Un agriculteur ne voit, ne modifie et ne supprime que **ses** terrains, récoltes, parcelles, dépenses et contrats (vérifié côté serveur).
 - Supprimer un terrain supprime ses récoltes, parcelles, dépenses, contrat et certification ; supprimer une parcelle garde ses récoltes sur le terrain.
 - Parcelle : nom unique sur le terrain, surface > 0, somme des parcelles ≤ superficie du terrain, contour d'au moins 3 points en Tunisie (surface recalculée par le serveur).

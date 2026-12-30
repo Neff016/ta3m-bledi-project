@@ -1,11 +1,9 @@
 <?php
 // Front controller routing: index.php?page=<key>
 require_once __DIR__ . '/Controller/VilleController.php';
-require_once __DIR__ . '/Controller/AuthController.php';
 require_once __DIR__ . '/Controller/DashboardController.php';
 require_once __DIR__ . '/Controller/RegionsController.php';
 require_once __DIR__ . '/Controller/ProjectionsController.php';
-require_once __DIR__ . '/Controller/UsersController.php';
 require_once __DIR__ . '/Controller/ExploreController.php';
 require_once __DIR__ . '/Controller/FeedbackController.php';
 
@@ -14,15 +12,8 @@ $id   = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 // ---------- Back office: page => [Controller, method] ----------
 $adminRoutes = [
-    'admin-login'             => ['AuthController', 'login'],
-    'admin-logout'            => ['AuthController', 'logout'],
     'admin-dashboard'         => ['DashboardController', 'index'],
     'admin-reset'             => ['DashboardController', 'reset'],
-    'admin-users'             => ['UsersController', 'index'],
-    'admin-user-form'         => ['UsersController', 'form'],
-    'admin-user-save'         => ['UsersController', 'save'],
-    'admin-user-toggle'       => ['UsersController', 'toggle'],
-    'admin-user-delete'       => ['UsersController', 'delete'],
     'admin-regions'           => ['RegionsController', 'index'],
     'admin-region-form'       => ['RegionsController', 'form'],
     'admin-region-save'       => ['RegionsController', 'save'],
@@ -79,12 +70,6 @@ switch ($page) {
     case 'profil':
     case 'comparer':
         (new ExploreController())->$page();
-        break;
-    case 'connexion':
-        (new AuthController())->login();
-        break;
-    case 'deconnexion':
-        (new AuthController())->logout();
         break;
     case 'feedback-send':
         (new ExploreController())->feedback();

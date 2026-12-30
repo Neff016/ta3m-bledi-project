@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace Controllers;
 
 use Config;
-use Models\Utilisateur;
 use Throwable;
 
 /**
@@ -17,18 +16,6 @@ use Throwable;
  */
 final class Auth
 {
-    /** Connexion de démonstration (seulement si APP_DEV_LOGIN=1). */
-    public static function login(Utilisateur $u): void
-    {
-        session_regenerate_id(true);
-        $_SESSION['user'] = [
-            'idUtilisateur' => $u->getIdUtilisateur(),
-            'nom'           => $u->getNom(),
-            'prenom'        => $u->getPrenom(),
-            'role'          => $u->getRole(),
-        ];
-    }
-
     public static function logout(): void
     {
         unset($_SESSION['user'], $_SESSION['echange_site_id']);
@@ -40,10 +27,8 @@ final class Auth
 
         // Personne n'est connecté sur le site
         if ($idSite === 0) {
-            if (!Config::get('dev_login')) {
-                unset($_SESSION['user'], $_SESSION['echange_site_id']);
-            }
-            return $_SESSION['user'] ?? null;
+            unset($_SESSION['user'], $_SESSION['echange_site_id']);
+            return null;
         }
 
         $_SESSION['derniere_activite'] = time();   // le site ne déconnecte pas quelqu'un qui utilise les échanges
@@ -132,10 +117,6 @@ final class Auth
     public static function require(): void
     {
         if (!self::check()) {
-            if (Config::get('dev_login')) {
-                flash('error', t('auth.required'));
-                redirect('dev-login');
-            }
             header('Location: ' . self::loginUrl());
             exit;
         }

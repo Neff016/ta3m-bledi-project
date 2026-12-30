@@ -1,6 +1,6 @@
 <?php
 /*
- * Endpoint AJAX pour l'adoption de graines (page services.html)
+ * Endpoint AJAX pour l'adoption de graines (page services.php)
  * GET  ?action=me                 -> { loggedIn, id } de l'utilisateur connecté
  * GET  ?action=prix&name=...      -> prix unitaire de la variété (fixé par l'admin)
  * POST  variety + quantite        -> enregistre les points fidélité et renvoie le code promo

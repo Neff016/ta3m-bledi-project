@@ -12,12 +12,11 @@ abstract class Controller
         // Données communes à toutes les pages.
         $vars += [
             'user' => current_user(), 'currentPage' => '', 'flashes' => consume_flashes(),
-            'lang' => lang(), 'dir' => lang_dir(), 'langLinks' => lang_links(),
+            'lang' => lang(), 'dir' => lang_dir(),
         ];
         if ($office === 'FrontOffice') {
             $vars += [
                 'jsTexts'   => lang_js(),
-                'devLogin'  => (bool) config('dev_login'),
                 'nonLues'   => Auth::check() ? (new NotificationCRUD())->countUnread(Auth::id()) : 0,
                 'msgNonLus' => Auth::check() ? (new ConversationCRUD())->countUnread(Auth::id()) : 0,
             ];

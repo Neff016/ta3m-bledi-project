@@ -3,7 +3,7 @@
  * Terrains de la communauté : chaque terrain ajouté (et partagé) apparaît à tous les utilisateurs connectés
  * Règles métier :
  *  - seulement les terrains partagés (case « Partager » cochée, par défaut) d'agriculteurs ACTIFS
- *  - les autres voient le nom, la wilaya, la superficie, le sol, la photo et les cultures récoltées,
+ *  - les autres voient le nom, la ville, la superficie, le sol, la photo et les cultures récoltées,
  *    jamais la position GPS, la parcelle dessinée, l'email ni le téléphone ; le propriétaire est « Prénom N. »
  *  - lecture seule : on ne peut modifier ou supprimer que SES terrains (page Mes terrains)
  *  - « Nouveau » : terrain ajouté il y a moins de 7 jours
@@ -55,7 +55,7 @@ require __DIR__ . '/partials/haut.php';
           <div class="col-6 col-lg-3"><div class="tb-kpi"><i class="bi bi-geo-alt"></i><strong><?= (int) $stats['terrains'] ?></strong><span><?= te('Terrains partagés') ?></span></div></div>
           <div class="col-6 col-lg-3"><div class="tb-kpi"><i class="bi bi-people"></i><strong><?= (int) $stats['agriculteurs'] ?></strong><span><?= te('Agriculteurs') ?></span></div></div>
           <div class="col-6 col-lg-3"><div class="tb-kpi"><i class="bi bi-rulers"></i><strong><?= e(number_format((float) $stats['hectares'], 1, ',', ' ')) ?> ha</strong><span><?= te('Superficie totale') ?></span></div></div>
-          <div class="col-6 col-lg-3"><div class="tb-kpi"><i class="bi bi-map"></i><strong><?= (int) $stats['wilayas'] ?> / 24</strong><span><?= te('Wilayas') ?></span></div></div>
+          <div class="col-6 col-lg-3"><div class="tb-kpi"><i class="bi bi-map"></i><strong><?= (int) $stats['wilayas'] ?> / 24</strong><span><?= te('Villes') ?></span></div></div>
         </div>
 
         <!-- Filtres -->
@@ -67,7 +67,7 @@ require __DIR__ . '/partials/haut.php';
             <div class="erreur" id="erreur-q"></div>
           </div>
           <div class="col-md-3">
-            <label for="wilaya" class="form-label small mb-1"><?= te('Wilaya') ?></label>
+            <label for="wilaya" class="form-label small mb-1"><?= te('Ville') ?></label>
             <select class="form-select" id="wilaya" name="wilaya">
               <option value=""><?= te('Toutes') ?></option>
               <?php foreach (TerrainController::WILAYAS as $w): ?>

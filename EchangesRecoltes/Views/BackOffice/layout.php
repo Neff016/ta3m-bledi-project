@@ -19,7 +19,7 @@ $boActif   = '../../EchangesRecoltes/index.php?page=' . ($currentPage === 'admin
 ob_start();
 require __DIR__ . '/../../../View/BackOffice/partials/boHaut.php';
 $haut = $absolus(ob_get_clean());
-$haut = str_replace('</head>', '    <link href="' . e(asset('Views/BackOffice/assets/css/admin-integre.css')) . '" rel="stylesheet">' . "\n</head>", $haut);
+$haut = str_replace('</head>', '    <link href="' . e(asset('Views/BackOffice/assets/css/admin.css')) . '" rel="stylesheet">' . "\n</head>", $haut);
 echo $haut;
 ?>
 <div class="er-bo">
@@ -37,15 +37,15 @@ echo $haut;
     </div>
     <?php /* data-confirm → data-er-confirm : la fenêtre de confirmation du module remplace le confirm() du site */ ?>
     <?= str_replace(' data-confirm=', ' data-er-confirm=', $content) ?>
-    <?php require __DIR__ . '/partials/toasts-integre.php'; ?>
-    <?php require __DIR__ . '/partials/confirm-integre.php'; ?>
+    <?php require __DIR__ . '/partials/toasts.php'; ?>
+    <?php require __DIR__ . '/partials/confirm.php'; ?>
 </div>
 <?php
 ob_start();
 require __DIR__ . '/../../../View/BackOffice/partials/boBas.php';
 echo str_replace(['</body>', '</html>'], '', $absolus(ob_get_clean()));   // fermées après nos scripts
 ?>
-<script src="<?= e(asset('Views/BackOffice/assets/js/admin-integre.js')) ?>"></script>
+<script src="<?= e(asset('Views/BackOffice/assets/js/admin.js')) ?>"></script>
 <?php foreach ($scripts ?? [] as $script): /* fichiers demandés par la page (graphiques du tableau de bord) */ ?>
 <script src="<?= e(asset('Views/BackOffice/assets/js/' . $script)) ?>"></script>
 <?php endforeach; ?>

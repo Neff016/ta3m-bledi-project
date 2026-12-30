@@ -95,7 +95,7 @@
     [/^Date estimée · fiabilité (faible|moyenne|bonne) \(1 seule récolte\) · tendance (stable|hausse|baisse)$/, 'Estimated date · reliability *$1 (only 1 harvest) · trend *$2', 'تاريخ تقديري · موثوقية *$1 (محصول واحد) · اتجاه *$2'],
     [/^Date estimée · fiabilité (faible|moyenne|bonne) · tendance (stable|hausse|baisse)$/, 'Estimated date · reliability *$1 · trend *$2', 'تاريخ تقديري · موثوقية *$1 · اتجاه *$2'],
     [/^Dernière culture : (.+) \((.+)\)\. Le plan continue le cycle\.$/, 'Last crop: *$1 (*$2). The plan continues the cycle.', 'آخر زراعة: *$1 (*$2). المخطط يواصل الدورة.'],
-    [/^La culture proposée est choisie selon le sol \((.+)\) et la wilaya \((.+)\) du terrain\.$/, 'The suggested crop is chosen according to the soil (*$1) and governorate (*$2) of the field.', 'الزراعة المقترحة مختارة حسب التربة (*$1) والولاية (*$2) للأرض.']
+    [/^La culture proposée est choisie selon le sol \((.+)\) et la ville \((.+)\) du terrain\.$/, 'The suggested crop is chosen according to the soil (*$1) and city (*$2) of the field.', 'الزراعة المقترحة مختارة حسب التربة (*$1) والمدينة (*$2) للأرض.']
   ];
   function traduire(texte) {
     var cle = texte.replace(/\s+/g, ' ').trim();
@@ -402,17 +402,17 @@
   var RACINE = BASE.replace(/View\/FrontOffice\/$/, '');          // /ta3m-bledi-project/
   var PAGES = [
     // [groupe, icône, titre, adresse (depuis la racine du projet), mots-clés]
-    ['Pages', 'bi-house', 'Accueil', 'View/FrontOffice/index.html', 'home accueil'],
-    ['Pages', 'bi-info-circle', 'À propos', 'View/FrontOffice/about.html', 'equipe mission about'],
-    ['Pages', 'bi-flower2', 'Produits', 'View/FrontOffice/services.html', 'varietes musee graines adopter produits'],
-    ['Pages', 'bi-chat-quote', 'Témoignages', 'View/FrontOffice/testimonials.html', 'avis temoignages'],
-    ['Pages', 'bi-journal-text', 'Blog', 'View/FrontOffice/blog.html', 'articles conseils'],
-    ['Pages', 'bi-envelope', 'Contact', 'View/FrontOffice/contact.html', 'message aide question'],
+    ['Pages', 'bi-house', 'Accueil', 'View/FrontOffice/index.php', 'home accueil'],
+    ['Pages', 'bi-info-circle', 'À propos', 'View/FrontOffice/about.php', 'equipe mission about'],
+    ['Pages', 'bi-flower2', 'Produits', 'View/FrontOffice/services.php', 'varietes musee graines adopter produits'],
+    ['Pages', 'bi-chat-quote', 'Témoignages', 'View/FrontOffice/testimonials.php', 'avis temoignages'],
+    ['Pages', 'bi-journal-text', 'Blog', 'View/FrontOffice/blog.php', 'articles conseils'],
+    ['Pages', 'bi-envelope', 'Contact', 'View/FrontOffice/contact.php', 'message aide question'],
     ['Pages', 'bi-globe-europe-africa', 'Tunisie 2050', 'Tunisie2050/index.php?page=tounes', 'climat regions 2050'],
-    ['Pages', 'bi-map', 'Carte interactive', 'Tunisie2050/index.php?page=carte', 'carte wilaya climat'],
+    ['Pages', 'bi-map', 'Carte interactive', 'Tunisie2050/index.php?page=carte', 'carte ville climat'],
     ['Pages', 'bi-exclamation-triangle', 'Cultures menacées', 'Tunisie2050/index.php?page=cultures', 'menace climat'],
-    ['Pages', 'bi-calendar-event', 'Nos ateliers', 'ta3m_bledi_front/Front_Office/index.php?page=ateliers', 'ateliers formation'],
-    ['Pages', 'bi-calendar3', 'Calendrier', 'ta3m_bledi_front/Front_Office/index.php?page=calendrier', 'ateliers dates'],
+    ['Pages', 'bi-calendar-event', 'Nos ateliers', 'Ateliers/Front_Office/index.php?page=ateliers', 'ateliers formation'],
+    ['Pages', 'bi-calendar3', 'Calendrier', 'Ateliers/Front_Office/index.php?page=calendrier', 'ateliers dates'],
     ['Pages', 'bi-arrow-left-right', 'Annonces d’échange', 'EchangesRecoltes/index.php?page=annonces', 'echanges echange troc annonces surplus graines'],
     ['Pages', 'bi-map', 'Carte des échanges', 'EchangesRecoltes/index.php?page=carte', 'echanges carte annonces'],
     ['Mon espace', 'bi-speedometer2', 'Tableau de bord', 'View/FrontOffice/tableauDeBord.php', 'dashboard statistiques'],
@@ -426,7 +426,7 @@
     ['Mon espace', 'bi-droplet', "Consommation d'eau", 'View/FrontOffice/consommationEau.php', 'eau irrigation arrosage fao'],
     ['Mon espace', 'bi-globe2', 'Bilan environnemental', 'View/FrontOffice/bilanEnvironnemental.php', 'carbone eau environnement'],
     ['Mon espace', 'bi-people', 'Terrains de la communauté', 'View/FrontOffice/terrainsCommunaute.php', 'communaute partage'],
-    ['Mon espace', 'bi-calendar-check', 'Mes inscriptions', 'ta3m_bledi_front/Front_Office/index.php?page=mes-inscriptions', 'ateliers reservations'],
+    ['Mon espace', 'bi-calendar-check', 'Mes inscriptions', 'Ateliers/Front_Office/index.php?page=mes-inscriptions', 'ateliers reservations'],
     ['Mon espace', 'bi-megaphone', 'Publier une annonce', 'EchangesRecoltes/index.php?page=annonce-create', 'echange publier vendre donner'],
     ['Mon espace', 'bi-card-list', 'Mes annonces', 'EchangesRecoltes/index.php?page=mes-annonces', 'echanges annonces'],
     ['Mon espace', 'bi-arrow-left-right', 'Mes propositions', 'EchangesRecoltes/index.php?page=mes-propositions', 'echanges propositions offres'],
@@ -440,7 +440,7 @@
     ['Back Office', 'bi-geo-alt', 'Terrains', 'View/BackOffice/listeTerrains.php', 'admin terrains'],
     ['Back Office', 'bi-basket', 'Récoltes', 'View/BackOffice/listeRecoltes.php', 'admin recoltes'],
     ['Back Office', 'bi-flower1', 'Plantations', 'index.php?action=admin_plantations', 'admin plantations'],
-    ['Back Office', 'bi-calendar-event', 'Gérer les ateliers', 'ta3m_bledi_back/Back_Office/index.php?page=admin-ateliers', 'admin ateliers'],
+    ['Back Office', 'bi-calendar-event', 'Gérer les ateliers', 'Ateliers/Back_Office/index.php?page=admin-ateliers', 'admin ateliers'],
     ['Back Office', 'bi-arrow-left-right', 'Tableau de bord échanges', 'EchangesRecoltes/index.php?page=admin', 'admin echanges annonces'],
     ['Back Office', 'bi-flag', 'Annonces signalées', 'EchangesRecoltes/index.php?page=admin-signalements', 'admin signalements moderation'],
     ['Back Office', 'bi-chat-quote', 'Témoignages', 'View/BackOffice/listeTemoignages.php', 'admin moderation temoignages'],
@@ -533,7 +533,7 @@
     creerOutils();
     // Même en français : les textes anglais du modèle (Home, About Us…) sont traduits
     var s = document.createElement('script');
-    s.src = BASE + 'traductions.php?v=12';   // changer le numéro quand le dictionnaire change
+    s.src = BASE + 'traductions.php?v=13';   // changer le numéro quand le dictionnaire change
     s.onload = function () { D = (window.TB_DICO && window.TB_DICO[langue]) || {}; appliquerLangue(); };
     document.head.appendChild(s);
   }

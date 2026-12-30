@@ -101,7 +101,7 @@ require __DIR__ . '/partials/boHaut.php';
                                 </div>
                                 <div class="form-row">
                                     <div class="form-group col-md-4">
-                                        <label for="localisation">Wilaya</label>
+                                        <label for="localisation">Ville</label>
                                         <select class="form-control <?= isset($erreurs['localisation']) ? 'is-invalid' : '' ?>" id="localisation" name="localisation">
                                             <option value="">-- Choisir --</option>
                                             <?php foreach (TerrainController::WILAYAS as $w): ?>

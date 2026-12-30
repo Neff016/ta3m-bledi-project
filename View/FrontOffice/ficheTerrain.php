@@ -59,7 +59,7 @@ $qualites  = (new ControleQualiteController())->parRecolteDeUtilisateur($idUtili
     <section>
       <h2><?= te('Informations') ?></h2>
       <table class="infos">
-        <tr><th><?= te('Wilaya') ?></th><td><?= e($terrain['localisation']) ?></td><th><?= te('Type de sol') ?></th><td><?= te($terrain['typeSol']) ?></td></tr>
+        <tr><th><?= te('Ville') ?></th><td><?= e($terrain['localisation']) ?></td><th><?= te('Type de sol') ?></th><td><?= te($terrain['typeSol']) ?></td></tr>
         <tr><th><?= te('Superficie') ?></th><td><?= e($terrain['superficie']) ?> ha<?= $terrain['polygone'] ? ' (' . te('parcelle dessinée') . ')' : '' ?></td>
             <th><?= te('Position GPS') ?></th><td><?= $exact ? e(number_format($lat, 5) . ', ' . number_format($lng, 5)) : te('non renseignée') ?></td></tr>
         <tr><th><?= te('Production totale') ?></th><td><?= e(number_format($kg, 0, ',', ' ')) ?> kg</td>

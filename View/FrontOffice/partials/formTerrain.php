@@ -17,10 +17,10 @@
     </div>
 
     <div class="col-md-6 mb-4">
-      <label for="localisation" class="form-label"><?= te('Wilaya') ?></label>
+      <label for="localisation" class="form-label"><?= te('Ville') ?></label>
       <select class="form-select <?= isset($erreurs['localisation']) ? 'is-invalid' : '' ?>"
               id="localisation" name="localisation">
-        <option value=""><?= te('-- Choisir une wilaya --') ?></option>
+        <option value=""><?= te('-- Choisir une ville --') ?></option>
         <?php foreach (TerrainController::WILAYAS as $region): ?>
           <option value="<?= e($region) ?>" <?= $valeurs['localisation'] === $region ? 'selected' : '' ?>>
             <?= e($region) ?>
@@ -98,7 +98,7 @@
         <input class="form-check-input" type="checkbox" role="switch" id="partage" name="partage" value="1" <?= $valeurs['partage'] ? 'checked' : '' ?>>
         <label class="form-check-label" for="partage">
           <strong><?= te('Partager ce terrain avec la communauté') ?></strong><br>
-          <small class="text-muted"><?= te('Les autres agriculteurs verront le nom, la wilaya, la superficie, le type de sol et les cultures. Jamais la position GPS ni vos coordonnées.') ?></small>
+          <small class="text-muted"><?= te('Les autres agriculteurs verront le nom, la ville, la superficie, le type de sol et les cultures. Jamais la position GPS ni vos coordonnées.') ?></small>
         </label>
       </div>
     </div>

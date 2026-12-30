@@ -47,14 +47,9 @@ final class Config
 
     public static function get(string $key, mixed $default = null): mixed
     {
-        // debug : activé en local, désactivé en ligne avec APP_DEBUG=0
+        // debug : détails des erreurs seulement si APP_DEBUG=1 (jamais sur le site en ligne)
         if ($key === 'debug') {
-            return self::env('APP_DEBUG', '1') === '1';
-        }
-        // dev_login : activé en local, désactivé en ligne avec APP_DEV_LOGIN=0
-        if ($key === 'dev_login') {
-            // Intégré au site Taam Bledi : on se connecte avec le compte du site, donc désactivé par défaut.
-            return self::env('APP_DEV_LOGIN', '0') === '1';
+            return self::env('APP_DEBUG', '0') === '1';
         }
         return self::SETTINGS[$key] ?? $default;
     }

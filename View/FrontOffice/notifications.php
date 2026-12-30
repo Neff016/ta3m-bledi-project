@@ -168,7 +168,7 @@ if (strtoupper((string) ($_SESSION['role'] ?? '')) === 'ADMIN') {
                     JOIN workshops w ON w.id = r.workshop_id JOIN users us ON us.id = r.user_id
                     WHERE r.created_at >= ? ORDER BY r.created_at DESC LIMIT 10", [$depuis]) as $l) {
         $ajouter('a_atelier', 'a-ate-' . $l['id'], $l['created_at'],
-                 ['auteur' => $l['auteur'], 'nom' => $l['title']], '../../ta3m_bledi_back/Back_Office/index.php?page=admin-inscriptions');
+                 ['auteur' => $l['auteur'], 'nom' => $l['title']], '../../Ateliers/Back_Office/index.php?page=admin-inscriptions');
     }
     foreach ($lire("SELECT id, author, variety_name, status, created_at FROM testimonials
                     WHERE created_at >= ? ORDER BY created_at DESC LIMIT 10", [$depuis]) as $l) {

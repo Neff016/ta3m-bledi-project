@@ -38,8 +38,8 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (!/^[\p{L}0-9\s'\-]+$/u.test(nom)) valide = afficherErreur('nom', 'Le nom ne doit contenir que des lettres, chiffres, espaces, apostrophes ou tirets.') && valide;
     else afficherErreur('nom', '');
 
-    // Wilaya
-    valide = afficherErreur('localisation', document.getElementById('localisation').value === '' ? 'Veuillez choisir une wilaya.' : '') && valide;
+    // Ville
+    valide = afficherErreur('localisation', document.getElementById('localisation').value === '' ? 'Veuillez choisir une ville.' : '') && valide;
 
     // Superficie
     const texte = document.getElementById('superficie').value.trim().replace(',', '.');

@@ -576,7 +576,7 @@
     return { attach };
   })();
 
-  /* ---------- Témoignages (page testimonials.html) ---------- */
+  /* ---------- Témoignages (page testimonials.php) ---------- */
   (function testimonials() {
     const loginPrompt = $("#testiLoginPrompt");
     const formWrap    = $("#testiFormWrap");

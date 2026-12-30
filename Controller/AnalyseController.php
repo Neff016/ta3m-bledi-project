@@ -25,7 +25,7 @@ class AnalyseController
         $this->cultureC = new CultureController();
     }
 
-    // Récoltes terminées d'un utilisateur (avec superficie et wilaya du terrain)
+    // Récoltes terminées d'un utilisateur (avec superficie et ville du terrain)
     private function recoltesTerminees(int $idUtilisateur): array
     {
         $sql = "SELECT r.*, t.nom AS terrainNom, t.superficie, t.localisation
@@ -198,8 +198,8 @@ class AnalyseController
      * ========================================================= */
 
     /**
-     * Pour chaque culture × wilaya de l'utilisateur : son rendement moyen (t/ha)
-     * comparé à la moyenne des AUTRES agriculteurs de la même wilaya (aucun nom affiché).
+     * Pour chaque culture × ville de l'utilisateur : son rendement moyen (t/ha)
+     * comparé à la moyenne des AUTRES agriculteurs de la même ville (aucun nom affiché).
      * S'il n'y a pas d'autres agriculteurs : comparaison avec la moyenne nationale du catalogue.
      */
     public function comparaisonRegionale(int $idUtilisateur, ?array $recoltes = null): array

@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', function () {
       : (nom.length < 3 || nom.length > 100 ? 'Le nom doit contenir entre 3 et 100 caractères.'
       : (!/^[\p{L}0-9\s'\-]+$/u.test(nom) ? 'Le nom ne doit contenir que des lettres, chiffres, espaces, apostrophes ou tirets.' : ''))) && ok;
 
-    ok = erreur('localisation', valeur('localisation') === '' ? 'Veuillez choisir une wilaya.' : '') && ok;
+    ok = erreur('localisation', valeur('localisation') === '' ? 'Veuillez choisir une ville.' : '') && ok;
 
     const s = valeur('superficie').replace(',', '.');
     ok = erreur('superficie', s === '' ? 'La superficie est obligatoire.'

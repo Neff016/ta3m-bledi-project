@@ -2,7 +2,7 @@
 /*
  * BackOffice : modération des témoignages clients
  * Les témoignages "En attente" (ajoutés depuis le FrontOffice) sont validés ici
- * pour apparaître sur la page publique testimonials.html.
+ * pour apparaître sur la page publique testimonials.php.
  */
 require_once __DIR__ . '/../../Controller/AuthGuard.php';
 require_once __DIR__ . '/../../Config/config.php';

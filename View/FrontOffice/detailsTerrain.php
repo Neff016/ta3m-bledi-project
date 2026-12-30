@@ -270,9 +270,9 @@ require __DIR__ . '/partials/haut.php';
               <div class="col-lg-7">
                 <div id="carteTerrains" class="tb-carte" data-lien-details=""
                      data-points='<?= e(json_encode([['id' => null, 'nom' => $terrain['nom'], 'lat' => $lat, 'lng' => $lng, 'exact' => $positionExacte, 'polygone' => $parcelle, 'info' => $terrain['superficie'] . ' ha']])) ?>'
-                     data-texte-approx="<?= te('Position approximative (centre de la wilaya)') ?>"></div>
+                     data-texte-approx="<?= te('Position approximative (centre de la ville)') ?>"></div>
                 <?php if (!$positionExacte): ?>
-                  <p class="small text-muted mt-2"><i class="bi bi-info-circle"></i> <?= te('Position approximative (centre de la wilaya)') ?> — <a href="modifierTerrain.php?id=<?= e($id) ?>"><?= te('placer le terrain sur la carte') ?></a></p>
+                  <p class="small text-muted mt-2"><i class="bi bi-info-circle"></i> <?= te('Position approximative (centre de la ville)') ?> — <a href="modifierTerrain.php?id=<?= e($id) ?>"><?= te('placer le terrain sur la carte') ?></a></p>
                 <?php endif; ?>
               </div>
               <div class="col-lg-5">
@@ -448,7 +448,7 @@ require __DIR__ . '/partials/haut.php';
                 </tbody>
               </table>
             </div>
-            <p class="small text-muted mb-0"><i class="bi bi-info-circle"></i> <?= te('La culture proposée est choisie selon le sol ({sol}) et la wilaya ({w}) du terrain.', ['sol' => t($terrain['typeSol']), 'w' => $terrain['localisation']]) ?></p>
+            <p class="small text-muted mb-0"><i class="bi bi-info-circle"></i> <?= te('La culture proposée est choisie selon le sol ({sol}) et la ville ({w}) du terrain.', ['sol' => t($terrain['typeSol']), 'w' => $terrain['localisation']]) ?></p>
           </div>
 
           <!-- ===================== DÉPENSES ET RENTABILITÉ ===================== -->

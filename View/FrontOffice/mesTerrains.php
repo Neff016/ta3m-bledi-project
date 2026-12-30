@@ -74,11 +74,11 @@ require __DIR__ . '/partials/haut.php';
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
               <h2 class="tb-titre-panneau mb-0"><i class="bi bi-map"></i> <?= te('Mes terrains sur la carte') ?></h2>
               <?php if ($geolocalises < count($terrains)): ?>
-                <small class="text-muted"><i class="bi bi-info-circle"></i> <?= te('Les terrains sans position sont placés au centre de leur wilaya : modifiez-les pour les placer exactement.') ?></small>
+                <small class="text-muted"><i class="bi bi-info-circle"></i> <?= te('Les terrains sans position sont placés au centre de leur ville : modifiez-les pour les placer exactement.') ?></small>
               <?php endif; ?>
             </div>
             <div id="carteTerrains" class="tb-carte" data-points='<?= e(json_encode($pointsCarte)) ?>'
-                 data-texte-details="<?= te('Voir les détails') ?>" data-texte-approx="<?= te('Position approximative (centre de la wilaya)') ?>"></div>
+                 data-texte-details="<?= te('Voir les détails') ?>" data-texte-approx="<?= te('Position approximative (centre de la ville)') ?>"></div>
           </div>
 
           <!-- Cartes des terrains -->

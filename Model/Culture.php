@@ -11,7 +11,7 @@ class Culture
     private string $categorie;     // Céréales, Oliviers, Fruits, Légumes, Plantes
     private array $sols;           // types de sol adaptés
     private array $saisons;        // saisons de plantation
-    private array $regions;        // wilayas typiques (vide = toute la Tunisie)
+    private array $regions;        // villes typiques (vide = toute la Tunisie)
     private string $besoinEau;     // FAIBLE / MOYEN / ELEVE
     private float $kc;             // coefficient cultural FAO-56
     private float $rendement;      // t/ha

@@ -69,7 +69,7 @@ require __DIR__ . '/partials/boHaut.php';
                                 </div>
                                 <div class="col-md-2 mb-2">
                                     <select name="wilaya" class="form-control">
-                                        <option value="">Toutes les wilayas</option>
+                                        <option value="">Toutes les villes</option>
                                         <?php foreach (TerrainController::WILAYAS as $w): ?>
                                             <option value="<?= e($w) ?>" <?= $filtres['wilaya'] === $w ? 'selected' : '' ?>><?= e($w) ?></option>
                                         <?php endforeach; ?>

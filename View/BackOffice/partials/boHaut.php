@@ -71,10 +71,10 @@ $lienSidebar = function (string $fichier, string $icone, string $texte) use ($bo
 
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Ateliers</div>
-            <?= $lienSidebar('../../ta3m_bledi_back/Back_Office/index.php?page=admin', 'fa-chalkboard-teacher', 'Tableau de bord ateliers') ?>
-            <?= $lienSidebar('../../ta3m_bledi_back/Back_Office/index.php?page=admin-ateliers', 'fa-tools', 'Gérer les ateliers') ?>
-            <?= $lienSidebar('../../ta3m_bledi_back/Back_Office/index.php?page=admin-calendrier', 'fa-calendar-alt', 'Calendrier') ?>
-            <?= $lienSidebar('../../ta3m_bledi_back/Back_Office/index.php?page=admin-inscriptions', 'fa-user-check', 'Inscriptions') ?>
+            <?= $lienSidebar('../../Ateliers/Back_Office/index.php?page=admin', 'fa-chalkboard-teacher', 'Tableau de bord ateliers') ?>
+            <?= $lienSidebar('../../Ateliers/Back_Office/index.php?page=admin-ateliers', 'fa-tools', 'Gérer les ateliers') ?>
+            <?= $lienSidebar('../../Ateliers/Back_Office/index.php?page=admin-calendrier', 'fa-calendar-alt', 'Calendrier') ?>
+            <?= $lienSidebar('../../Ateliers/Back_Office/index.php?page=admin-inscriptions', 'fa-user-check', 'Inscriptions') ?>
 
             <hr class="sidebar-divider">
             <div class="sidebar-heading">Échanges de récoltes</div>
@@ -85,7 +85,7 @@ $lienSidebar = function (string $fichier, string $icone, string $texte) use ($bo
             <?= $lienSidebar('../../EchangesRecoltes/index.php?page=admin-membres', 'fa-users', 'Membres') ?>
 
             <hr class="sidebar-divider">
-            <li class="nav-item"><a class="nav-link" href="../FrontOffice/index.html"><i class="fas fa-fw fa-globe"></i> <span>Voir le site</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="../FrontOffice/index.php"><i class="fas fa-fw fa-globe"></i> <span>Voir le site</span></a></li>
             <hr class="sidebar-divider d-none d-md-block">
             <div class="text-center d-none d-md-inline"><button class="rounded-circle border-0" id="sidebarToggle"></button></div>
         </ul>

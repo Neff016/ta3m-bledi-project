@@ -84,7 +84,7 @@
       }).join('');
     }
 
-    // 4. Carte de la communauté (un cercle par wilaya, taille = nombre de terrains)
+    // 4. Carte de la communauté (un cercle par ville, taille = nombre de terrains)
     var carte = document.getElementById('tbCarteCommunaute');
     if (carte && window.L) {
       var map = L.map(carte, { scrollWheelZoom: false, attributionControl: true }).setView([34.2, 9.6], 6);

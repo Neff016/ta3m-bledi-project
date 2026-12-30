@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/Controller.php';
 require_once __DIR__ . '/../Model/Store.php';
-require_once __DIR__ . '/../Model/Utilisateur.php';
 
 // Base class of every back-office controller
 abstract class AdminController extends Controller

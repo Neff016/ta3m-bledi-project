@@ -17,15 +17,14 @@ $siteAssets = fn(string $f) => e(Config::siteBase() . '/View/FrontOffice/assets/
     <link href="<?= $siteAssets('css/main.css') ?>" rel="stylesheet">
     <link href="<?= $siteAssets('css/outils-site.css') ?>" rel="stylesheet">
     <!-- Styles du module, limités au contenu de la page (classe .er-zone) -->
-    <link rel="stylesheet" href="<?= e(asset('Views/FrontOffice/assets/css/style-integre.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('Views/FrontOffice/assets/css/style.css')) ?>">
     <?php if ($dir === 'rtl'): ?>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;display=swap">
-        <link rel="stylesheet" href="<?= e(asset('Views/FrontOffice/assets/css/rtl-integre.css')) ?>">
+        <link rel="stylesheet" href="<?= e(asset('Views/FrontOffice/assets/css/rtl.css')) ?>">
     <?php endif; ?>
-    <link rel="stylesheet" href="<?= e(asset('Views/FrontOffice/assets/css/echanges-integre.css')) ?>">
 </head>
 <body class="echanges-page">
-<?php require __DIR__ . '/partials/site-header.php'; ?>
+<?php require dirname(__DIR__, 3) . '/View/FrontOffice/partials/entete.php'; ?>
 <!-- notranslate : le module affiche déjà la bonne langue (FR / EN / AR), le site ne le retraduit pas -->
 <main class="main" id="contenu">
     <!-- Titre de page comme sur le reste du site -->
@@ -37,7 +36,7 @@ $siteAssets = fn(string $f) => e(Config::siteBase() . '/View/FrontOffice/assets/
             <?php endif; ?>
             <nav class="breadcrumbs">
                 <ol>
-                    <li><a href="<?= e(Config::siteBase()) ?>/View/FrontOffice/index.html">Accueil</a></li>
+                    <li><a href="<?= e(Config::siteBase()) ?>/View/FrontOffice/index.php">Accueil</a></li>
                     <?php if (($currentPage ?? '') !== 'annonces'): ?>
                         <li><a href="<?= e(url('annonces')) ?>">Échanges</a></li>
                     <?php endif; ?>
@@ -57,7 +56,7 @@ $siteAssets = fn(string $f) => e(Config::siteBase() . '/View/FrontOffice/assets/
         </div>
     </section>
 </main>
-<?php require __DIR__ . '/partials/site-footer.php'; ?>
+<?php require dirname(__DIR__, 3) . '/View/FrontOffice/partials/pied.php'; ?>
 <script type="application/json" id="i18n"><?= $jsTexts ?></script>
 <script src="<?= $siteAssets('vendor/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
 <!-- Langue FR/EN/AR, mode sombre, notifications, recherche : les mêmes que sur tout le site -->

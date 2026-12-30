@@ -68,7 +68,7 @@ $label = fn(string $key) => t('field.with_colon', ['field' => t($key)]); // « P
         <h2><?= e(t('exchange.make')) ?></h2>
         <?php if (!$user): ?>
             <p><?= t_html('exchange.login', [
-                'link' => '<a href="' . e(config('dev_login') ? url('dev-login') : \Controllers\Auth::loginUrl()) . '">' . e(t('exchange.login_link')) . '</a>',
+                'link' => '<a href="' . e(\Controllers\Auth::loginUrl()) . '">' . e(t('exchange.login_link')) . '</a>',
             ]) ?></p>
         <?php elseif ($hasPending): ?>
             <p class="muted"><?= e(t('exchange.already_pending')) ?></p>

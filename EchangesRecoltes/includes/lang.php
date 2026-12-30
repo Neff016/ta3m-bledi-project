@@ -162,22 +162,6 @@ function t_value(string $groupe, string $valeur): string
     return is_string($text) ? $text : $valeur;
 }
 
-/** Liens du sélecteur : même page et mêmes paramètres GET, seule la langue change. */
-function lang_links(): array
-{
-    $links = [];
-    foreach (LANGUES as $code => $infos) {
-        $links[$code] = [
-            'label'  => $infos['label'],
-            'flag'   => asset('Views/shared/flags/' . $infos['flag'] . '.svg'),
-            'dir'    => $infos['dir'],
-            'url'    => 'index.php?' . http_build_query(array_merge($_GET, ['lang' => $code])),
-            'active' => $code === lang(),
-        ];
-    }
-    return $links;
-}
-
 /** Textes JavaScript (clés « js.* »), en JSON sûr pour une balise <script>. */
 function lang_js(): string
 {
