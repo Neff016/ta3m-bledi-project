@@ -6,20 +6,27 @@ require_once __DIR__ . '/../Config/config.php';
 final class SuiviModel
 {
     private PDO $db;
+    private bool $demoMode;
 
-    public function __construct(?PDO $db = null)
+    public function __construct(?PDO $db = null, bool $demoMode = false)
     {
         $this->db = $db ?? config::getConnexion();
+        $this->demoMode = $demoMode;
     }
 
     private function selectSql(): string
     {
+        $ownerColumn = $this->demoMode
+            ? "CASE WHEN p.user_id IS NULL THEN 'Non attribuee' ELSE 'Agriculteur' END AS username "
+            : "CASE WHEN p.user_id IS NULL THEN 'Non attribuee' ELSE COALESCE(NULLIF(CONCAT_WS(' ', NULLIF(u.prenom, ''), NULLIF(u.nom, '')), ''), CONCAT('Utilisateur #', p.user_id)) END AS username ";
+        $ownerJoin = $this->demoMode ? '' : ' LEFT JOIN utilisateur u ON u.id = p.user_id';
+
         return 'SELECT s.id AS idSuivi, s.plantation_id AS idPlantation, s.followup_date AS dateSuivi, '
             . 's.stage AS stade, '
             . 's.height_cm AS hauteurCm, '
             . 's.photo, s.etat, s.condition_state AS etatNormalise, s.arrosage, s.observation, s.diagnosticIA, p.name AS plantationNom, '
-            . "CASE WHEN p.user_id IS NULL THEN 'Non attribuee' ELSE COALESCE(NULLIF(CONCAT_WS(' ', NULLIF(u.prenom, ''), NULLIF(u.nom, '')), ''), CONCAT('Utilisateur #', p.user_id)) END AS username "
-            . 'FROM suivis s JOIN plantations p ON p.id = s.plantation_id LEFT JOIN utilisateur u ON u.id = p.user_id';
+            . $ownerColumn
+            . 'FROM suivis s JOIN plantations p ON p.id = s.plantation_id' . $ownerJoin;
     }
 
     public function countHeightMeasurementsForUser(int $userId): int
@@ -54,11 +61,14 @@ final class SuiviModel
 
     public function plantationOverviewForUser(int $userId, string $search = '', string $state = ''): array
     {
+        $varietiesTable = $this->demoMode ? 'varietes' : 'varieties';
+        $varietyId = $this->demoMode ? 'idVariete' : 'id';
+        $varietyName = $this->demoMode ? 'nom' : 'name';
         $latestState = '(SELECT COALESCE(s.condition_state, s.etat) FROM suivis s '
             . 'WHERE s.plantation_id = p.id ORDER BY s.followup_date DESC, s.id DESC LIMIT 1)';
         $sql = 'SELECT p.id AS idPlantation, p.name AS nom, COALESCE(p.address, p.region) AS adresse, '
             . 'p.surface, p.planted_date AS dateCreation, p.type_support AS typeSupport, '
-            . 'COALESCE(v.name, p.variety) AS varieteNom, '
+            . 'COALESCE(v.' . $varietyName . ', p.variety) AS varieteNom, '
             . $latestState . ' AS etatActuel, '
             . '(SELECT s.stage FROM suivis s WHERE s.plantation_id = p.id '
             . 'ORDER BY s.followup_date DESC, s.id DESC LIMIT 1) AS stadeActuel, '
@@ -68,7 +78,7 @@ final class SuiviModel
             . '(SELECT s.photo FROM suivis s WHERE s.plantation_id = p.id '
             . 'ORDER BY s.followup_date DESC, s.id DESC LIMIT 1) AS photoActuelle, '
             . '(SELECT COUNT(*) FROM suivis s WHERE s.plantation_id = p.id) AS nombreSuivis '
-            . 'FROM plantations p LEFT JOIN varieties v ON v.id = p.variety_id '
+            . 'FROM plantations p LEFT JOIN ' . $varietiesTable . ' v ON v.' . $varietyId . ' = p.variety_id '
             . 'WHERE p.user_id = :user AND p.owner_verified = 1';
         $parameters = ['user' => $userId];
 

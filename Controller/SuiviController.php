@@ -10,11 +10,13 @@ final class SuiviController
 {
     private PlantationModel $plantations;
     private SuiviModel $suivis;
+    private bool $demoMode;
 
-    public function __construct(?PlantationModel $plantations = null, ?SuiviModel $suivis = null)
+    public function __construct(?PlantationModel $plantations = null, ?SuiviModel $suivis = null, bool $demoMode = false)
     {
         $this->plantations = $plantations ?? new PlantationModel();
         $this->suivis = $suivis ?? new SuiviModel();
+        $this->demoMode = $demoMode;
     }
 
     public function index(int $userId): void
@@ -502,12 +504,12 @@ final class SuiviController
 
     private function frontEntryPoint(): string
     {
-        return 'plantations.php';
+        return $this->demoMode ? 'plantation-demo.php' : 'plantations.php';
     }
 
     private function adminEntryPoint(): string
     {
-        return 'plantations.php';
+        return $this->demoMode ? 'plantation-demo-backoffice.php' : 'plantations.php';
     }
 
     private function notFound(): void
@@ -518,10 +520,21 @@ final class SuiviController
 
     private function render(string $view, array $data, string $title, string $activePage = 'dashboard', bool $admin = false): void
     {
-        $data['entryPoint'] = 'plantations.php';
+        $data['entryPoint'] = $admin ? $this->adminEntryPoint() : $this->frontEntryPoint();
         $data['adminMode'] = $admin;
-        $data['moduleAssetPrefix'] = $admin ? '../FrontOffice/assets/' : 'assets/';
-        $data['photoBasePath'] = '../../';
+        $data['moduleAssetPrefix'] = $this->demoMode
+            ? 'View/FrontOffice/assets/'
+            : ($admin ? '../FrontOffice/assets/' : 'assets/');
+        $data['photoBasePath'] = $this->demoMode ? './' : '../../';
+        $data['frontAssetPath'] = $this->demoMode ? 'View/FrontOffice/assets/' : 'assets/';
+        $data['frontPagePath'] = $this->demoMode ? 'View/FrontOffice/' : '';
+        $data['backOfficeAssetPath'] = $this->demoMode ? 'View/BackOffice/' : '';
+        $data['backOfficePagePath'] = $this->demoMode ? 'View/BackOffice/' : '';
+        $data['frontOfficePagePath'] = $this->demoMode ? 'View/FrontOffice/' : '../FrontOffice/';
+        $data['backOfficeHomeUrl'] = $this->demoMode
+            ? $this->adminEntryPoint() . '?action=admin_plantations'
+            : 'dashboard.php';
+        $data['displayName'] = $this->demoMode ? 'Administration' : null;
         $data['moduleAssets'] = true;
         extract($data, EXTR_SKIP);
         $viewDirectory = $admin ? 'View/BackOffice/PlantationSuivi' : 'View/FrontOffice/PlantationSuivi';

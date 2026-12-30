@@ -6,20 +6,26 @@ require_once __DIR__ . '/../Config/config.php';
 final class PlantationModel
 {
     private PDO $db;
+    private bool $demoMode;
 
-    public function __construct(?PDO $db = null)
+    public function __construct(?PDO $db = null, bool $demoMode = false)
     {
         $this->db = $db ?? config::getConnexion();
+        $this->demoMode = $demoMode;
     }
 
     public function varieties(): array
     {
-        return $this->db->query('SELECT id AS idVariete, name AS nom FROM varieties ORDER BY name')->fetchAll();
+        $sql = $this->demoMode
+            ? 'SELECT idVariete, nom FROM varietes ORDER BY nom'
+            : 'SELECT id AS idVariete, name AS nom FROM varieties ORDER BY name';
+        return $this->db->query($sql)->fetchAll();
     }
 
     public function countVarieties(): int
     {
-        return (int) $this->db->query('SELECT COUNT(*) FROM varieties')->fetchColumn();
+        $table = $this->demoMode ? 'varietes' : 'varieties';
+        return (int) $this->db->query('SELECT COUNT(*) FROM ' . $table)->fetchColumn();
     }
 
     public function trackingSummaryForUser(int $userId): array
@@ -48,14 +54,22 @@ final class PlantationModel
 
     private function selectSql(bool $includeOwner = false): string
     {
-        $ownerColumn = $includeOwner
-            ? ", CASE WHEN p.user_id IS NULL THEN 'Non attribuee' ELSE COALESCE(NULLIF(CONCAT_WS(' ', NULLIF(u.prenom, ''), NULLIF(u.nom, '')), ''), CONCAT('Utilisateur #', p.user_id)) END AS username"
-            : '';
+        $varietiesTable = $this->demoMode ? 'varietes' : 'varieties';
+        $varietyId = $this->demoMode ? 'idVariete' : 'id';
+        $varietyName = $this->demoMode ? 'nom' : 'name';
+        $ownerColumn = '';
+        $ownerJoin = '';
+        if ($includeOwner && $this->demoMode) {
+            $ownerColumn = ", CASE WHEN p.user_id IS NULL THEN 'Non attribuee' ELSE 'Agriculteur' END AS username";
+        } elseif ($includeOwner) {
+            $ownerColumn = ", CASE WHEN p.user_id IS NULL THEN 'Non attribuee' ELSE COALESCE(NULLIF(CONCAT_WS(' ', NULLIF(u.prenom, ''), NULLIF(u.nom, '')), ''), CONCAT('Utilisateur #', p.user_id)) END AS username";
+            $ownerJoin = ' LEFT JOIN utilisateur u ON u.id = p.user_id';
+        }
 
         return 'SELECT p.id AS idPlantation, p.name AS nom, COALESCE(p.address, p.region) AS adresse, '
             . 'p.latitude, p.longitude, p.surface, p.type_support AS typeSupport, '
             . 'p.planted_date AS dateCreation, p.user_id AS idUtilisateur, p.variety_id AS idVariete, '
-            . 'COALESCE(v.name, p.variety) AS varieteNom, p.status, '
+            . 'COALESCE(v.' . $varietyName . ', p.variety) AS varieteNom, p.status, '
             . '(SELECT COALESCE(s.condition_state, s.etat) FROM suivis s WHERE s.plantation_id = p.id '
             . 'ORDER BY s.followup_date DESC, s.id DESC LIMIT 1) AS etatActuel, '
             . '(SELECT s.stage FROM suivis s WHERE s.plantation_id = p.id '
@@ -66,8 +80,8 @@ final class PlantationModel
             . '(SELECT s.followup_date FROM suivis s WHERE s.plantation_id = p.id '
             . 'ORDER BY s.followup_date DESC, s.id DESC LIMIT 1) AS dernierSuivi, '
             . '(SELECT COUNT(*) FROM suivis s WHERE s.plantation_id = p.id) AS nombreSuivis' . $ownerColumn
-            . ' FROM plantations p LEFT JOIN varieties v ON v.id = p.variety_id'
-            . ' LEFT JOIN utilisateur u ON u.id = p.user_id';
+            . ' FROM plantations p LEFT JOIN ' . $varietiesTable . ' v ON v.' . $varietyId . ' = p.variety_id'
+            . $ownerJoin;
     }
 
     public function all(): array
@@ -160,7 +174,10 @@ final class PlantationModel
         if ($varietyId === '') {
             return 'Non precisee';
         }
-        $stmt = $this->db->prepare('SELECT name FROM varieties WHERE id = :id LIMIT 1');
+        $sql = $this->demoMode
+            ? 'SELECT nom FROM varietes WHERE idVariete = :id LIMIT 1'
+            : 'SELECT name FROM varieties WHERE id = :id LIMIT 1';
+        $stmt = $this->db->prepare($sql);
         $stmt->execute(['id' => (int) $varietyId]);
         return (string) ($stmt->fetchColumn() ?: 'Non precisee');
     }

@@ -22,6 +22,18 @@ switch ($action) {
     case 'plantation_report':
         $plantations->generateReport((int) ($_GET['id'] ?? 0), $userId);
         break;
+    case 'calendar_activity_create':
+        $plantations->createCalendarActivity($userId);
+        break;
+    case 'calendar_activity_update':
+        $plantations->updateCalendarActivity($userId);
+        break;
+    case 'calendar_activity_complete':
+        $plantations->completeCalendarActivity($userId);
+        break;
+    case 'calendar_activity_cancel':
+        $plantations->cancelCalendarActivity($userId);
+        break;
     case 'suivis':
         $suivis->index($userId);
         break;

@@ -82,6 +82,9 @@ $suiviDeleteAction = $adminMode ? 'admin_suivi_delete' : 'suivi_delete';
 $automaticReportState = $automaticReportState ?? [];
 $automaticReport = $automaticReportState['report'] ?? null;
 $automaticReportError = $automaticReportState['error'] ?? null;
+$aiReport = $automaticReportState['aiReport'] ?? null;
+$aiReportError = $automaticReportState['aiError'] ?? null;
+$aiReportDate = !empty($automaticReportState['aiGeneratedAt']) ? date('d/m/Y à H:i', strtotime((string) $automaticReportState['aiGeneratedAt'])) : '';
 $automaticReportAction = $entryPoint . '?action=' . ($adminMode ? 'admin_plantation_report' : 'plantation_report') . '&amp;id=' . (int) $plantation['idPlantation'];
 $automaticReportDate = !empty($automaticReportState['generatedAt'])
     ? date('d/m/Y à H:i', strtotime((string) $automaticReportState['generatedAt']))
@@ -133,23 +136,31 @@ $reportStateClass = ['Bon' => 'status-good', 'Moyen' => 'status-medium', 'À sur
 
 <nav class="detail-section-nav" aria-label="Sections de la fiche">
     <a href="#informations-generales">Vue d’ensemble</a>
+    <?php if (!$adminMode): ?><a href="#plantation-calendar">Calendrier agricole</a><?php endif; ?>
     <a href="#evolution-etat">État observé</a>
     <a href="#historique-suivis">Historique</a>
     <a href="#conseil-suivi">Conseil descriptif</a>
 </nav>
 
-<section class="detail-content-grid" id="informations-generales">
-    <article class="detail-panel">
-        <h2>Informations générales</h2>
-        <dl class="detail-information">
-            <div><dt>Nom</dt><dd><?= $e($plantation['nom']) ?></dd></div>
-            <div><dt>Culture / variété</dt><dd><?= $e($plantation['varieteNom'] ?: 'Non précisée') ?></dd></div>
-            <div><dt>Localisation</dt><dd><?= $e($plantation['adresse']) ?></dd></div>
-            <div><dt>Surface</dt><dd><?= $e($plantation['surface']) ?> m²</dd></div>
-            <div><dt>Type de support</dt><dd><?= $e($supportLabels[$plantation['typeSupport']] ?? $plantation['typeSupport']) ?></dd></div>
-            <div><dt>Date de plantation</dt><dd><?= $e($plantation['dateCreation']) ?></dd></div>
-        </dl>
-    </article>
+<section class="detail-content-grid plantation-calendar-layout" id="informations-generales">
+    <div class="detail-left-column">
+        <article class="detail-panel">
+            <h2>Informations générales</h2>
+            <dl class="detail-information">
+                <div><dt>Nom</dt><dd><?= $e($plantation['nom']) ?></dd></div>
+                <div><dt>Culture / variété</dt><dd><?= $e($plantation['varieteNom'] ?: 'Non précisée') ?></dd></div>
+                <div><dt>Localisation</dt><dd><?= $e($plantation['adresse']) ?></dd></div>
+                <div><dt>Surface</dt><dd><?= $e($plantation['surface']) ?> m²</dd></div>
+                <div><dt>Type de support</dt><dd><?= $e($supportLabels[$plantation['typeSupport']] ?? $plantation['typeSupport']) ?></dd></div>
+                <div><dt>Date de plantation</dt><dd><?= $e($plantation['dateCreation']) ?></dd></div>
+            </dl>
+        </article>
+    </div>
+
+    <?php if (!$adminMode): ?>
+        <?php if (is_string($calendarError ?? null) && $calendarError !== ''): ?><p class="calendar-feedback-error plantation-calendar" role="alert"><?= $e($calendarError) ?></p><?php endif; ?>
+        <?php require __DIR__ . '/calendar.php'; ?>
+    <?php endif; ?>
 
     <article class="detail-panel detail-chart-panel" id="evolution-etat">
         <h2>Évolution de la plantation</h2>
@@ -213,16 +224,17 @@ $reportStateClass = ['Bon' => 'status-good', 'Moyen' => 'status-medium', 'À sur
         <section class="followup-report-panel" aria-labelledby="followup-report-title">
             <div class="followup-report-heading">
                 <div>
-                    <p class="eyebrow">Rapport automatique · Suivi agricole</p>
-                    <h2 id="followup-report-title">Rapport de suivi agricole</h2>
-                    <p>Basé sur les données enregistrées et des règles simples, sans diagnostic.</p>
+                    <p class="eyebrow">Rapport généré par Ollama · IA locale</p>
+                    <h2 id="followup-report-title">Rapport IA de la plantation</h2>
+                    <p>Analyse locale des suivis enregistrés par Gemma 3. Les conseils restent prudents et ne remplacent pas un avis agronomique.</p>
                 </div>
                 <span class="followup-report-icon" aria-hidden="true">🌿</span>
             </div>
             <form method="post" action="<?= $automaticReportAction ?>" class="followup-report-form" data-followup-report-form>
                 <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
-                <button class="button button-primary followup-report-button" type="submit">Générer mon rapport</button>
-                <p class="followup-report-progress" data-followup-report-progress role="status" hidden>Génération du rapport à partir des suivis enregistrés…</p>
+                <label class="followup-report-photo-consent"><input type="checkbox" name="analyze_photo" value="1"> Consentement : analyser localement la dernière photo de suivi.</label>
+                <button class="button button-primary followup-report-button" type="submit">Générer mon rapport IA</button>
+                <p class="followup-report-progress" data-followup-report-progress role="status" hidden>Génération locale du rapport IA à partir des suivis enregistrés…</p>
             </form>
 
             <?php if (is_string($automaticReportError) && $automaticReportError !== ''): ?>
@@ -230,7 +242,8 @@ $reportStateClass = ['Bon' => 'status-good', 'Moyen' => 'status-medium', 'À sur
             <?php endif; ?>
 
             <?php if (is_array($automaticReport)): ?>
-                <article class="followup-report-result" aria-label="Rapport automatique de suivi agricole">
+                <article class="followup-report-result" aria-label="Rapport automatique calculé par PHP">
+                    <p class="eyebrow">Synthèse automatique PHP · règles descriptives</p>
                     <div class="followup-report-result-meta">
                         <strong>Rapport généré le <?= $e($automaticReportDate) ?></strong>
                         <span><?= count($suivis) ?> suivi(s) enregistré(s)</span>
@@ -270,6 +283,32 @@ $reportStateClass = ['Bon' => 'status-good', 'Moyen' => 'status-medium', 'À sur
                         <h3>🌿 Conseils personnalisés pour votre plantation</h3>
                         <ul class="followup-report-advice-list"><?php foreach ($automaticReport['advice'] as $item): ?><li><strong><?= $e($item['category']) ?></strong><?= $e($item['text']) ?></li><?php endforeach; ?></ul>
                     </section>
+                </article>
+            <?php endif; ?>
+            <?php if (is_string($aiReportError) && $aiReportError !== ''): ?>
+                <p class="followup-report-error" role="alert"><?= $e($aiReportError) ?></p>
+            <?php endif; ?>
+
+            <?php if (is_array($aiReport)): ?>
+                <article class="followup-report-result" aria-label="Rapport généré par le modèle IA local Gemma 3">
+                    <div class="followup-report-result-meta">
+                        <strong>Rapport IA Gemma 3 généré le <?= $e($aiReportDate) ?></strong>
+                        <span>Modèle local · Ollama · <?= count($suivis) ?> suivi(s)</span>
+                    </div>
+                    <section><h3>Résumé de l’état apparent</h3><p><?= nl2br($e($aiReport['resume'])) ?></p></section>
+                    <section><h3>Évolution observée</h3><p><?= nl2br($e($aiReport['evolution'])) ?></p></section>
+                    <section><h3>Problèmes possibles à surveiller</h3>
+                        <?php if (!empty($aiReport['signes_preoccupants'])): ?><ul><?php foreach ($aiReport['signes_preoccupants'] as $item): ?><li><?= $e($item) ?></li><?php endforeach; ?></ul><?php else: ?><p>Aucun signe préoccupant n’a été relevé dans les données fournies.</p><?php endif; ?>
+                    </section>
+                    <section><h3>Hypothèses possibles</h3>
+                        <?php if (!empty($aiReport['causes_possibles'])): ?><ul><?php foreach ($aiReport['causes_possibles'] as $item): ?><li><?= $e($item) ?></li><?php endforeach; ?></ul><?php else: ?><p>Aucune hypothèse particulière.</p><?php endif; ?>
+                    </section>
+                    <section><h3>Conseils agricoles prudents</h3>
+                        <?php if (!empty($aiReport['recommandations'])): ?><ul><?php foreach ($aiReport['recommandations'] as $item): ?><li><?= $e($item) ?></li><?php endforeach; ?></ul><?php else: ?><p>Aucun conseil supplémentaire.</p><?php endif; ?>
+                    </section>
+                    <?php if (!empty($aiReport['informations_manquantes'])): ?>
+                        <section><h3>Informations manquantes</h3><ul><?php foreach ($aiReport['informations_manquantes'] as $item): ?><li><?= $e($item) ?></li><?php endforeach; ?></ul></section>
+                    <?php endif; ?>
                 </article>
             <?php endif; ?>
         </section>
